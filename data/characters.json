@@ -768,5 +768,231 @@
     "visual_spec": "Devoted sacred bull guardian of Shiva, strong articulated pure-white bull body with warm shading, curved golden-tipped horns, crimson-and-gold decorative cloth drape over back, brass neck bell garland, gentle loyal eyes, visible pin joints.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
+  },
+  {
+    "name": "Eklavya",
+    "aliases": [
+      "eklavya",
+      "ekalavya"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Young tribal prince archer, warm dusky-brown skin, tied dark wild hair with feather accent, simple forest-earth brown-and-ochre dhoti, leather arm guard, wooden bow and quiver, intense devoted eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Dhritarashtra",
+    "aliases": [
+      "dhritarashtra",
+      "dhritrashtra"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Blind elder Kuru king, fair-tan skin, long silver-streaked beard, tall heavy gold crown, rich maroon-and-gold royal robes with heavy shoulder drape, closed or clouded serene eyes, holding a golden royal staff, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Subhadra",
+    "aliases": [
+      "subhadra",
+      "devi subhadra"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Graceful Yadava princess, warm golden-tan skin, long dark braided hair with gold tikka, royal blue-and-gold silk saree, delicate gold necklaces and bangles, calm affectionate expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Nakula",
+    "aliases": [
+      "nakula",
+      "nakul"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Handsome twin Pandava warrior, warm fair-tan skin, sleek gold crown, emerald-and-gold light battle dhoti and chest guard, holding a curved steel sword and shield, alert poised expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Sahadeva",
+    "aliases": [
+      "sahadeva",
+      "sahadev"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Wise youngest Pandava twin, warm fair-tan skin, modest gold crown, deep teal-and-gold dhoti and shawl, holding a short sword or palm-leaf astrology scroll, calm observant almond eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Jayadratha",
+    "aliases": [
+      "jayadratha",
+      "jayadrath"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Sindhu king, bronze-tan skin, thick dark moustache, tall pointed gold crown, dark brown-and-crimson battle armour with gold joint rings, heavy bow and quiver, fierce defiant gaze, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Dushasana",
+    "aliases": [
+      "dushasana",
+      "dushasan"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Aggressive Kuru prince, warm bronze skin, heavy gold crown, dark purple-and-crimson royal dhoti and armlets, thick arched eyebrows, holding a heavy iron mace or sword, proud sneering expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Kripacharya",
+    "aliases": [
+      "kripacharya",
+      "kripa",
+      "acharya kripa"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Immortal elder warrior-sage, fair-tan skin, long silver topknot hair and neat beard, white-and-gold dhoti, white janeu, wooden bow and quiver, calm disciplined eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Sanjaya",
+    "aliases": [
+      "sanjaya",
+      "sanjay"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Devoted royal charioteer and seer, warm medium skin, simple saffron-and-white royal tunic and dhoti, modest gold headband, gentle luminous almond eyes, holding a palm-leaf scroll, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Nalakuvera",
+    "aliases": [
+      "nalakuvera",
+      "nalakubara",
+      "nalakubera"
+    ],
+    "series": "Ramayana / Puranas",
+    "visual_spec": "Celestial Yaksha prince, luminous golden-tan skin, ornate gold crown, royal ivory-and-gold silk dhoti with floating crimson sash, stern wrathful eyes, right hand raised in a glowing golden curse gesture, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Angada",
+    "aliases": [
+      "angada",
+      "angad"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Fearless young vanara prince, golden-brown fur, ornate gold crown, saffron-and-crimson battle dhoti, heavy gold armlets and anklets, firm confident stance, curved tail, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Jambavan",
+    "aliases": [
+      "jambavan",
+      "jambavanta",
+      "jambavant"
+    ],
+    "series": "Ramayana / Puranas",
+    "visual_spec": "Ancient wise bear-king warrior, deep dark-brown layered fur with silver-grey muzzle and eyebrows, modest gold headband, ochre-and-brown waistcloth, broad muscular shoulders, calm commanding eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Mandodari",
+    "aliases": [
+      "mandodari",
+      "rani mandodari"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Wise dignified queen of Lanka, warm bronze-tan skin, tall delicate gold crown, deep maroon-and-gold silk saree, ornate gold necklaces, sorrowful yet strong almond eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Bharata",
+    "aliases": [
+      "bharata",
+      "bharat"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Devoted noble prince of Ayodhya, warm wheatish skin, simple ascetic topknot hair, modest saffron-and-cream draped dhoti, carrying Rama's wooden padukas (sandals) on a cloth, humble emotional eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Shatrughna",
+    "aliases": [
+      "shatrughna",
+      "shatrughan"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Loyal youngest Ayodhya prince, warm wheatish skin, royal gold crown, deep teal-and-gold dhoti with light battle armour, wooden bow and quiver, resolute calm expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Markandeya",
+    "aliases": [
+      "markandeya",
+      "markandey",
+      "rishi markandeya"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Devoted young sage, warm fair-tan skin, neat dark topknot with small rudraksha band, simple saffron-and-cream dhoti, sacred thread, arms wrapped around a dark stone Shiva Lingam in devotion, fearless serene eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Nachiketa",
+    "aliases": [
+      "nachiketa",
+      "nachiketas"
+    ],
+    "series": "Puranas / Upanishads",
+    "visual_spec": "Sharp fearless young Brahmin boy, warm medium skin, shaved head with neat shikha tuft, simple white-and-ochre dhoti, calm inquisitive almond eyes, hands folded respectfully, smaller youth puppet proportions, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Dhruva",
+    "aliases": [
+      "dhruva",
+      "bhakt dhruva"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Determined young royal prince turned star-devotee, warm fair-tan skin, small gold headband, simple saffron-and-gold silk dhoti, sitting or standing with hands folded and gaze fixed upward, glowing golden star aura, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Shukracharya",
+    "aliases": [
+      "shukracharya",
+      "shukra",
+      "guru shukracharya"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Supreme sage-guru of Asuras, warm bronze-tan skin, flowing silver-white hair and beard, one eye covered or squinted, deep crimson-and-black draped dhoti with gold border, rudraksha mala, holding a glowing kamandalu pot, sharp knowing eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Brihaspati",
+    "aliases": [
+      "brihaspati",
+      "devguru brihaspati",
+      "guru brihaspati"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Radiant sage-guru of Devas, warm golden-tan skin, tall topknot and neat silver-gold beard, golden-yellow and white silk dhoti, gold armlets, holding a palm-leaf scripture and mala beads, serene wise smile, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
   }
 ]
