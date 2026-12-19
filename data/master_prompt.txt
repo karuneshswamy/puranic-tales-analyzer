@@ -31,7 +31,9 @@
 
 ## 4. CAPTIONS
 - Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
-- Bold uppercase Montserrat, white with active word gold (#FFD21F), subtle shadow, smooth pop-in. Keep clear of face, branding, and platform UI.
+- Font & Size: Bold uppercase Montserrat, **42–48px** (compact, clean—never oversized), white with active word gold (#FFD21F), thin subtle shadow.
+- Safe Placement: Lock captions to `y=1380–1550px`, keeping character faces and chests above `y=1150px` so text never covers characters or touches platform UI.
+- Caption Stability (STRICT): Render captions on a SEPARATE fixed top overlay layer AFTER all camera shake, zoom, and parallax—captions, header, and watermark must NEVER shake or move with the camera. Keep all caption words the exact same font size/weight (color-only active word highlight in #FFD21F) and lock `(x, y)` center coordinates as fixed integers so lines never jitter horizontally or vertically. No scale-bounce pop-in.
 
 ## 5. CHARACTER CONSISTENCY REFERENCES
 {additional_references}
