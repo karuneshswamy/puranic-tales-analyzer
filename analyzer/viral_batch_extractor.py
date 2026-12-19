@@ -115,7 +115,13 @@ def process_uploaded_media(
         return np.frombuffer(proc.stdout, np.int16).flatten().astype(np.float32) / 32768.0
 
     audio_array = _load_audio_16k_mono(str(out_mp3))
-    raw_segments, info = model.transcribe(audio_array, beam_size=1, vad_filter=True)
+    raw_segments, info = model.transcribe(
+        audio_array,
+        language="hi",
+        beam_size=1,
+        vad_filter=True,
+        initial_prompt="Hindi Indian mythology story: Ramayan, Mahabharat, Hanuman, Ram, Lakshman, Ravan, Ahiravan, Panchmukhi, Patal, Narasimha, Hiranyakashipu.",
+    )
 
     segments: list[dict[str, Any]] = []
     plain_parts: list[str] = []
