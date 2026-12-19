@@ -247,25 +247,32 @@ def _get_gemini_api_key(api_key_override: str | None = None) -> str | None:
     return None
 
 
-def _find_available_flash_model(client: Any) -> str | None:
-    """Query client.models.list() for the first available flash/gemini model supporting generateContent."""
+def _list_available_gemini_models(client: Any) -> list[str]:
+    """Query client.models.list() for all available flash/gemini models supporting generateContent."""
     try:
         models = list(client.models.list())
-        flash_match = None
-        gemini_match = None
+        flash_models: list[str] = []
+        other_gemini: list[str] = []
         for m in models:
             name = getattr(m, "name", "") or ""
             actions = getattr(m, "supported_actions", None) or []
             if actions and "generateContent" not in actions:
                 continue
             short_name = name.replace("models/", "")
-            if "flash" in short_name.lower() and not flash_match:
-                flash_match = short_name
-            elif "gemini" in short_name.lower() and not gemini_match:
-                gemini_match = short_name
-        return flash_match or gemini_match
+            low = short_name.lower()
+            if "flash" in low:
+                flash_models.append(short_name)
+            elif "gemini" in low:
+                other_gemini.append(short_name)
+        return flash_models + other_gemini
     except Exception:
-        return None
+        return []
+
+
+def _find_available_flash_model(client: Any) -> str | None:
+    """Return the first available flash/gemini model supporting generateContent."""
+    avail = _list_available_gemini_models(client)
+    return avail[0] if avail else None
 
 
 def generate_hinglish_story_with_gemini(
@@ -418,7 +425,11 @@ def generate_fresh_story_with_gemini(
         from google.genai import types
 
         client = genai.Client(api_key=api_key)
-        candidates = [model_name, "gemini-2.5-flash"]
+        candidates = [model_name]
+        discovered_all = _list_available_gemini_models(client)
+        for d in discovered_all:
+            if d not in candidates:
+                candidates.append(d)
         last_err = "unknown error"
         for m in candidates:
             try:
@@ -435,28 +446,8 @@ def generate_fresh_story_with_gemini(
                 err_str = str(e)
                 if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                     return None, "Rate limit (429) hit on Gemini Free Tier — wait a few seconds and try again."
-                if ("404" in err_str or "NOT_FOUND" in err_str):
-                    discovered = _find_available_flash_model(client)
-                    if discovered and discovered not in candidates:
-                        try:
-                            resp = client.models.generate_content(
-                                model=discovered,
-                                contents=user_prompt,
-                                config=types.GenerateContentConfig(
-                                    system_instruction=system_instruction,
-                                    response_mime_type="application/json",
-                                ),
-                            )
-                            used_model = discovered
-                        except Exception as e2:
-                            last_err = str(e2).splitlines()[0][:100]
-                            continue
-                    else:
-                        last_err = err_str.splitlines()[0][:100]
-                        continue
-                else:
-                    last_err = err_str.splitlines()[0][:100]
-                    continue
+                last_err = err_str.splitlines()[0][:100]
+                continue
 
             raw = (getattr(resp, "text", None) or "").strip()
             if not raw:
