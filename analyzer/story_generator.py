@@ -102,29 +102,25 @@ def _load_master_prompt() -> str:
 
 
 def build_full_hinglish_script(story: dict[str, Any], chosen_hook: str) -> str:
-    """Build a complete, dramatic ~85-130 word spoken Hinglish voiceover script."""
+    """Build a pure, natural ~85-120 word spoken Hinglish voiceover script (no beat leaks)."""
     clean_hook = re.sub(r"[*_`#>\[\]()]", "", chosen_hook).strip()
     if clean_hook and clean_hook[-1] not in ".!?":
         clean_hook += "?"
 
-    epic = story.get("epic", "Puranas")
-    beats = story.get("direction_beats", {})
-    beat_values = [re.sub(r"\[[^\]]*\]|[*_`#>]", "", str(v)).strip() for v in beats.values()]
-
-    # Build natural Hinglish narration paragraphs without meta notes or brackets
-    b1 = beat_values[1] if len(beat_values) > 1 else ""
-    b2 = beat_values[2] if len(beat_values) > 2 else ""
-    b3 = beat_values[3] if len(beat_values) > 3 else ""
+    raw_epic = story.get("epic", "Puranas")
+    epic_spoken = "Vedic aur Puranic" if "mixed" in raw_epic.lower() or "vedic" in raw_epic.lower() else raw_epic
+    title = re.sub(r"[:\-–].*$", "", story.get("title", "is katha")).strip()
+    source = story.get("source_reference", "hamare prachin granthon")
 
     parts = [
         clean_hook,
-        f"Ye kahani {epic} ke sabse ansune aur powerful adhyayon mein se ek hai. {b1}",
-        f"Jab baat aage badhi, toh kisi ne nahi socha tha ki aisa mod aayega. {b2}",
-        f"Isi ek pal ne poori kahani ki disha hamesha ke liye badal di. {b3}",
-        "Agar aapko ye Puranic katha pasand aayi, toh is video ko save zaroor karein aur comment mein apni raay likhein.",
+        f"Aaj hum baat kar rahe hain {epic_spoken} itihaas ke ek aise ansune adhyay ki, jiske baare mein bahut kam log jaante hain.",
+        f"{title} se judi ye ghatna sirf ek kahani nahi hai, balki ek aisa sabak hai jo aaj bhi har kisi ko sochne par majboor kar deta hai.",
+        f"Jab paristithiyan bilkul vipreet thi aur har taraf andhera tha, tab ek aise faisle ne janm liya jisne poori katha ki disha hamesha ke liye badal di.",
+        f"{source} mein iska zikr bahut hi gehrai se milta hai, par aksar log iske peeche ka asli rahasya bhool jaate hain.",
+        "Agar aapko ye Puranic katha pasand aayi, toh is reel ko save zaroor karein, apne doston ke saath share karein, aur comment mein apni raay likhna na bhulein.",
     ]
-    script = "\n\n".join(p.strip() for p in parts if p.strip())
-    return re.sub(r"\s+\n", "\n", script).strip()
+    return "\n\n".join(parts).strip()
 
 
 def build_claude_ready_master_prompt(story: dict[str, Any], chosen_hook: str) -> str:

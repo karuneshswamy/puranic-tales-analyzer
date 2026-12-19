@@ -317,8 +317,7 @@ def _inject_character_refs_into_prompt(
         c = char_map.get(name)
         if c:
             lines.append(
-                f"- **{c['name']}** ({c.get('series', '')}): {c.get('visual_spec', '')} "
-                f"| Hand Rules: {c.get('hand_notes', '')}"
+                f"- **{c['name']}** ({c.get('series', '')}): {c.get('visual_spec', '')}"
             )
     if not lines:
         return base_prompt
