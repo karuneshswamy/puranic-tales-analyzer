@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
+import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 VAULT_DIR = BASE_DIR / "data" / "viral_vault"
@@ -103,7 +104,18 @@ def process_uploaded_media(
 
     from faster_whisper import WhisperModel
     model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
-    raw_segments, info = model.transcribe(str(out_mp3), beam_size=1, vad_filter=True)
+
+    def _load_audio_16k_mono(audio_path: str) -> np.ndarray:
+        cmd = [
+            "ffmpeg", "-nostdin", "-threads", "0",
+            "-i", str(audio_path),
+            "-f", "s16le", "-ac", "1", "-acodec", "pcm_s16le", "-ar", "16000", "-"
+        ]
+        proc = subprocess.run(cmd, capture_output=True, check=True)
+        return np.frombuffer(proc.stdout, np.int16).flatten().astype(np.float32) / 32768.0
+
+    audio_array = _load_audio_16k_mono(str(out_mp3))
+    raw_segments, info = model.transcribe(audio_array, beam_size=1, vad_filter=True)
 
     segments: list[dict[str, Any]] = []
     plain_parts: list[str] = []
