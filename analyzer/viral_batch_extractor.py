@@ -1,207 +1,165 @@
-"""100% local, API-key-free 100K+ Viral Reel Batch Extractor (yt-dlp + faster-whisper + ffmpeg)."""
+"""100% local, zero-API-key MP4/MP3 Upload -> Story Extractor -> Master Prompt Generator."""
 
 from __future__ import annotations
 
-import json
-import random
+import re
 import subprocess
-import time
+import tempfile
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 VAULT_DIR = BASE_DIR / "data" / "viral_vault"
-INDEX_CSV = VAULT_DIR / "viral_index.csv"
+MASTER_PROMPT_PATH = BASE_DIR / "data" / "master_prompt.txt"
 
-INDEX_COLUMNS = [
-    "reel_id",
-    "url",
-    "creator",
-    "views",
-    "likes",
-    "duration_sec",
-    "opening_hook",
-    "caption",
-    "audio_path",
-    "transcript_path",
-]
+VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm"}
+AUDIO_EXTS = {".mp3", ".wav", ".m4a"}
 
 
-def ensure_vault() -> None:
-    VAULT_DIR.mkdir(parents=True, exist_ok=True)
-    if not INDEX_CSV.exists():
-        pd.DataFrame(columns=INDEX_COLUMNS).to_csv(INDEX_CSV, index=False)
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", text.strip().lower()).strip("_")
+    return slug[:60] or "uploaded_media"
 
 
-def load_viral_index() -> pd.DataFrame:
-    """Load previously extracted Reels from data/viral_vault/viral_index.csv."""
-    ensure_vault()
-    try:
-        return pd.read_csv(INDEX_CSV)
-    except Exception:
-        return pd.DataFrame(columns=INDEX_COLUMNS)
+def _load_master_prompt() -> str:
+    if MASTER_PROMPT_PATH.exists():
+        return MASTER_PROMPT_PATH.read_text(encoding="utf-8")
+    return "## 5. CHARACTER CONSISTENCY REFERENCES\n{additional_references}\n\n## 6. STORY SCRIPT\n{story_script}"
 
 
-def build_claude_rewrite_prompt(transcript: str, caption: str, creator: str) -> str:
-    """Wrap an extracted viral transcript into the @puranic._tales 5-beat Hinglish rewrite prompt."""
-    return f"""Rewrite this viral mythology Reel into an original, high-retention 140–175 word Hinglish voiceover script for **@puranic._tales** following my strict 5-Beat Viral Formula:
-
-### Reference Inspiration
-- **Original Creator:** {creator}
-- **Original Caption:** {caption[:300]}
-
-### Original Spoken Transcript
-{transcript}
-
-### Strict 5-Beat Rewrite Rules
-1. **Beat 1 — Statement / Paradox Hook (0–3s, max 16 words):** Bold contradiction or unfair fate. NO "Aaj hum", "Kya aapko pata hai", or "3 secrets".
-2. **Beat 2 — Immediate Conflict (3–18s):** Drop straight into the crisis (max 2 named characters).
-3. **Beat 3 — Impossible Rule / Escalation (18–42s):** Short 8–14 word punchy sentences.
-4. **Beat 4 — Emotional / Divine Payoff (42–60s):** 2 crisp high-contrast lines.
-5. **Beat 5 — Share or Cliffhanger CTA (60–75s):** Part-2 Cliffhanger or Emotional DM Share Trigger (NO generic "Aisi hi aur kahaniyon ke liye follow karein").
-
-Output ONLY the revised spoken Hinglish script."""
-
-
-def _run_yt_dlp_json(target: str, cookies_path: str | None = None, max_scan: int = 20) -> list[dict[str, Any]]:
-    """Fetch metadata JSON entries using yt-dlp without downloading video."""
-    cmd = ["yt-dlp", "--dump-json", "--no-warnings", "--ignore-errors", "--playlist-end", str(max_scan)]
-    if cookies_path:
-        cmd.extend(["--cookies", cookies_path])
-    cmd.append(target)
-
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    entries: list[dict[str, Any]] = []
-    for line in res.stdout.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            entries.append(json.loads(line))
-        except Exception:
-            continue
-    return entries
-
-
-def _download_audio_mp3(url: str, out_mp3: Path, cookies_path: str | None = None) -> bool:
-    """Download audio-only MP3 using yt-dlp + ffmpeg."""
-    out_template = str(out_mp3.with_suffix("")) + ".%(ext)s"
-    cmd = [
-        "yt-dlp",
-        "-x",
-        "--audio-format",
-        "mp3",
-        "--no-warnings",
-        "-o",
-        out_template,
-    ]
-    if cookies_path:
-        cmd.extend(["--cookies", cookies_path])
-    cmd.append(url)
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    return res.returncode == 0 and out_mp3.exists()
-
-
-def _transcribe_mp3_local(mp3_path: Path, model_size: str = "base") -> str:
-    """Transcribe MP3 locally using faster-whisper (auto-detecting Hindi/Hinglish/English)."""
-    from faster_whisper import WhisperModel
-
-    model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(mp3_path), beam_size=1, vad_filter=True)
-    return " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
-
-
-def extract_viral_reels(
-    mode: str,
-    urls: list[str],
-    creator_handle: str,
-    min_views: int = 100000,
-    include_hidden_views: bool = False,
-    whisper_model: str = "base",
-    cookies_path: str | None = None,
-    max_scan: int = 20,
-) -> tuple[list[dict[str, Any]], list[str]]:
-    """Scan URLs or Creator Handle, filter by views, download MP3, transcribe, and save to vault."""
-    ensure_vault()
-    targets: list[str] = []
-    if mode == "Batch URLs":
-        targets = [u.strip() for u in urls if u.strip()]
+def build_master_prompt_from_transcript(
+    transcript: str,
+    segments: list[dict[str, Any]],
+    duration_sec: float,
+    story_title: str,
+    epic_source: str,
+) -> str:
+    """Populate data/master_prompt.txt Sections 5 and 6 using local Whisper segments & transcript."""
+    if segments:
+        beat_lines = [
+            f"- {seg['start']:.1f}s – {seg['end']:.1f}s: {seg['text']}"
+            for seg in segments
+        ]
     else:
-        handle = creator_handle.strip().lstrip("@")
-        if handle:
-            targets = [f"https://www.instagram.com/{handle}/reels/"]
+        beat_lines = [f"- 0.0s – {duration_sec:.1f}s: {transcript[:120]}"]
 
-    extracted: list[dict[str, Any]] = []
-    logs: list[str] = []
-    existing_df = load_viral_index()
+    beats_block = "\n".join(beat_lines)
+    additional_references = (
+        f"- **Story Title:** {story_title}\n"
+        f"- **Epic / Source:** {epic_source or 'Indian Mythology'}\n"
+        f"- **Exact Audio Duration:** {duration_sec:.2f}s\n\n"
+        f"Scene Direction / Timestamped Beats:\n{beats_block}"
+    )
 
-    for t_idx, target in enumerate(targets):
-        if t_idx > 0:
-            time.sleep(random.uniform(2.0, 4.0))
+    template = _load_master_prompt()
+    return template.format(
+        additional_references=additional_references.strip(),
+        story_script=transcript.strip(),
+    ).strip()
 
-        entries = _run_yt_dlp_json(target, cookies_path=cookies_path, max_scan=max_scan)
-        if not entries:
-            logs.append(f"No metadata returned for `{target}` (may require cookies.txt or be private).")
-            continue
 
-        for entry in entries:
-            reel_id = str(entry.get("id") or f"reel_{int(time.time())}")
-            url = entry.get("webpage_url") or target
-            views = entry.get("view_count")
-            likes = entry.get("like_count") or 0
-            duration = float(entry.get("duration") or 0.0)
-            creator = entry.get("uploader") or entry.get("channel") or creator_handle or "unknown"
-            caption = (entry.get("description") or "").strip()
+def process_uploaded_media(
+    file_bytes: bytes,
+    filename: str,
+    story_title: str = "",
+    epic_source: str = "",
+    whisper_model: str = "base",
+) -> dict[str, Any]:
+    """Extract/save MP3, transcribe locally with faster-whisper, and build Master Prompt."""
+    VAULT_DIR.mkdir(parents=True, exist_ok=True)
+    stem = Path(filename).stem
+    ext = Path(filename).suffix.lower()
+    title = story_title.strip() or stem.replace("_", " ").replace("-", " ").title()
+    slug = _slugify(stem)
 
-            if views is None:
-                if not include_hidden_views:
-                    logs.append(f"Skipped `{reel_id}` (hidden view count).")
-                    continue
-                views_val = -1
-            else:
-                views_val = int(views)
-                if views_val < min_views:
-                    logs.append(f"Skipped `{reel_id}` ({views_val:,} views < {min_views:,}).")
-                    continue
+    item_dir = VAULT_DIR / slug
+    item_dir.mkdir(parents=True, exist_ok=True)
+    out_mp3 = item_dir / "audio.mp3"
+    out_txt = item_dir / "transcript.txt"
+    out_prompt = item_dir / "master_prompt_ready.txt"
 
-            reel_dir = VAULT_DIR / reel_id
-            reel_dir.mkdir(parents=True, exist_ok=True)
-            mp3_path = reel_dir / "audio.mp3"
-            txt_path = reel_dir / "transcript.txt"
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_in = Path(tmp_dir) / f"input{ext}"
+        tmp_in.write_bytes(file_bytes)
 
-            if not mp3_path.exists():
-                time.sleep(random.uniform(2.0, 3.5))
-                ok = _download_audio_mp3(url, mp3_path, cookies_path=cookies_path)
-                if not ok:
-                    logs.append(f"Failed audio download for `{reel_id}`.")
-                    continue
+        if ext in VIDEO_EXTS:
+            cmd = [
+                "ffmpeg", "-y", "-i", str(tmp_in),
+                "-vn", "-acodec", "libmp3lame", "-q:a", "2", str(out_mp3),
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if res.returncode != 0:
+                raise RuntimeError(f"ffmpeg failed: {res.stderr.strip()}")
+        elif ext == ".mp3":
+            out_mp3.write_bytes(file_bytes)
+        else:
+            cmd = [
+                "ffmpeg", "-y", "-i", str(tmp_in),
+                "-acodec", "libmp3lame", "-q:a", "2", str(out_mp3),
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if res.returncode != 0:
+                raise RuntimeError(f"ffmpeg failed: {res.stderr.strip()}")
 
-            if txt_path.exists():
-                transcript = txt_path.read_text(encoding="utf-8").strip()
-            else:
-                transcript = _transcribe_mp3_local(mp3_path, model_size=whisper_model)
-                txt_path.write_text(transcript, encoding="utf-8")
+    from faster_whisper import WhisperModel
+    model = WhisperModel(whisper_model, device="cpu", compute_type="int8")
+    raw_segments, info = model.transcribe(str(out_mp3), beam_size=1, vad_filter=True)
 
-            opening_hook = " ".join(transcript.split()[:14]).strip()
-            row = {
-                "reel_id": reel_id,
-                "url": url,
-                "creator": creator,
-                "views": views_val if views_val >= 0 else "Hidden",
-                "likes": int(likes),
-                "duration_sec": round(duration, 1),
-                "opening_hook": opening_hook,
-                "caption": caption,
-                "audio_path": str(mp3_path),
-                "transcript_path": str(txt_path),
-            }
-            extracted.append(row)
+    segments: list[dict[str, Any]] = []
+    plain_parts: list[str] = []
+    ts_lines: list[str] = []
+    for seg in raw_segments:
+        txt = seg.text.strip()
+        if txt:
+            segments.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": txt})
+            plain_parts.append(txt)
+            ts_lines.append(f"[{seg.start:.2f}s - {seg.end:.2f}s] {txt}")
 
-            # Upsert into viral_index.csv
-            existing_df = existing_df[existing_df["reel_id"].astype(str) != reel_id]
-            existing_df = pd.concat([existing_df, pd.DataFrame([row])], ignore_index=True)
+    transcript = " ".join(plain_parts).strip()
+    duration_sec = round(float(getattr(info, "duration", 0.0) or 0.0), 2)
 
-    existing_df.to_csv(INDEX_CSV, index=False)
-    return extracted, logs
+    out_txt.write_text(
+        transcript + "\n\n--- TIMESTAMPED SEGMENTS ---\n" + "\n".join(ts_lines),
+        encoding="utf-8",
+    )
+
+    master_prompt = build_master_prompt_from_transcript(
+        transcript=transcript,
+        segments=segments,
+        duration_sec=duration_sec,
+        story_title=title,
+        epic_source=epic_source,
+    )
+    out_prompt.write_text(master_prompt, encoding="utf-8")
+
+    return {
+        "slug": slug,
+        "filename": filename,
+        "title": title,
+        "epic_source": epic_source,
+        "duration_sec": duration_sec,
+        "audio_path": str(out_mp3),
+        "transcript_path": str(out_txt),
+        "prompt_path": str(out_prompt),
+        "transcript": transcript,
+        "segments": segments,
+        "master_prompt": master_prompt,
+    }
+
+
+def list_saved_vault_items() -> list[dict[str, str]]:
+    """List previously saved folders inside data/viral_vault/."""
+    if not VAULT_DIR.exists():
+        return []
+    items: list[dict[str, str]] = []
+    for p in sorted(VAULT_DIR.iterdir()):
+        if p.is_dir():
+            items.append(
+                {
+                    "slug": p.name,
+                    "has_audio": "Yes" if (p / "audio.mp3").exists() else "No",
+                    "has_transcript": "Yes" if (p / "transcript.txt").exists() else "No",
+                    "has_prompt": "Yes" if (p / "master_prompt_ready.txt").exists() else "No",
+                }
+            )
+    return items
