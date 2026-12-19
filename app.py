@@ -48,12 +48,16 @@ def inject_dark_studio_css() -> None:
         """
         <style>
         .stApp {
-            background-color: #0b0e14;
-            color: #e6edf3;
+            background-color: #0B0D12;
+            color: #F2F4F8;
+        }
+        h1, h2, h3 {
+            color: #F5C518 !important;
+            letter-spacing: 0.02em;
         }
         .studio-card {
-            background: #141923;
-            border: 1px solid #262f40;
+            background: #141821;
+            border: 1px solid rgba(245, 197, 24, 0.25);
             border-radius: 12px;
             padding: 16px 18px;
             margin-bottom: 12px;
