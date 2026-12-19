@@ -1,136 +1,37 @@
-PURANIC TALES – PROFESSIONAL 2D ANIMATION MASTER PROMPT
+# PURANIC TALES — COMPACT STUDIO SPEC (@puranic._tales)
 
-INPUTS
-
-Attached MP3 voiceover, character/style reference images and complete script.
-
-ROLE & TASK
-
-Act as a professional 2D animation director, storyboard artist, character designer and cinematographer. Transform the supplied script into a cinematic, emotionally engaging animated short film. Work like a professional animation studio, not a slideshow creator.
-
-Create and deliver the final MP4 directly. No previews or questions. State assumptions briefly.
-
-1. OUTPUT & AUDIO
-
+## 1. OUTPUT & AUDIO
 - Format: 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC).
-- Use the original MP3 as the complete narration.
-- Preserve its exact content, timing and duration.
-- Detect speech, pauses and story beats; synchronise every visual action with narration.
-- Do not replace, rewrite or regenerate the voiceover.
+- Audio: Use attached MP3 voiceover ONLY. Keep exact timing and duration untouched.
+- NO SFX & NO BGM: Strictly zero sound effects (no wind, footsteps, impacts, swooshes) and no background music.
+- Hook (0–5s): Start immediately on the most shocking, mysterious, or emotional beat. Close-up, fast visual reveal, unanswered question. No slow fades or establishing shots.
 
-2. VIRAL OPENING HOOK
+## 2. COMPACT BRANDING (Fixed Every Video)
+- Top Header (safe zone y=110–210px, never crowd crown/face):
+  - `PURANIC TALES` — small uppercase gold (24–28px), wide letter-spacing, thin gold side-lines + dots. No thick outlines.
+  - Title below: Bold uppercase white, key words gold (#FFD21F), main 36–46px, subtitle 24–30px, thin drop shadow.
+- Watermark: `@puranic._tales` — bottom-right, small white, 65–75% opacity, subtle shadow, inside safe margins.
 
-- First 5 seconds must create immediate curiosity using the story's most shocking, mysterious or emotional moment.
-- Capture attention within the first 1–2 seconds using dramatic close-ups, expressive movements, cinematic lighting and visual reveals.
-- Build suspense and an unanswered question.
-- Transition naturally into the main story without inventing events or dialogue.
+## 3. ART STYLE, RIGGING & EYE-CATCHING ANIMATION
+- Style: Flat 2D articulated paper-cutout Indian mythology puppet animation. Bold dark brown/black outlines, visible circular ball/pin joints (shoulders, elbows, wrists), rounded pill limbs, large expressive almond eyes, subtle warm paper texture, golden-hour rim lighting.
+- Body Mechanics (Strict):
+  - Weight & Posture: Shift torso/hips on steps, turns, and strikes; subtle chest breathing every 2–3s and natural shoulder lifts during dialogue.
+  - Anticipation & Follow-Through: Brief wind-up before big actions, hold peak pose 4–6 frames for impact, then smooth ease-out settle.
+  - Secondary Motion: Gentle sway on hair, peacock feathers, sarees, dhotis, garlands, capes, and arrows.
+  - Facial Life: Blink every 3–5s, micro eyebrow/eye shifts on emotional beats, smooth lip-sync matching narration emphasis.
+- Hand Rules (Strict): Accurate 5-finger geometry, clear thumb placement, natural shoulder→elbow→wrist→finger follow-through, readable silhouettes, consistent prop grips. NO detached/floating hands, stiff wrists, extra fingers, or prop clipping.
+- Dynamic Camera & Depth: True 30 FPS puppet rigging with 3-layer parallax (foreground dust/silhouettes, mid character rig, deep scenic background). Slow push-ins on reveals, quick whip-pans between speakers, slight impact screen-shake on hits, soft light rays/floating embers. No static slideshows or jitter.
 
-3. PERMANENT CHANNEL BRANDING
+## 4. CAPTIONS
+- Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
+- Bold uppercase Montserrat, white with active word gold (#FFD21F), subtle shadow, smooth pop-in. Keep clear of face, branding, and platform UI.
 
-Display in EVERY video, kept compact and refined so it never crowds the artwork or character:
+## 5. CHARACTER CONSISTENCY REFERENCES
+{additional_references}
 
-- PURANIC TALES at top-centre in small, elegant uppercase gold lettering (roughly 24–28 px at 1080×1920, subtle wide letter spacing, thin horizontal gold lines and tiny gold dots on both sides). Do NOT make this header oversized or thick-stroked.
-- Below it, add a compact story-specific title in bold uppercase white with key words highlighted gold (roughly 36–46 px main line, 24–30 px subtitle, thin clean drop shadow instead of heavy black outlines).
-- Position the entire header + title neatly inside the top safe zone (around y = 110–210 px) so the top of the character, crown, and background stay unobstructed.
-- Maintain this identical compact branding style, size, and position across all videos.
-
-Watermark: "@puranic._tales" — small white text, 65–75% opacity, subtle shadow, fixed bottom-right with safe margins. Visible throughout every scene and transition.
-
-4. VISUAL ART DIRECTION
-
-- Premium flat 2D Indian mythological storybook animation matching references.
-- Rich illustrations, clean dark outlines, geometric shapes and layered paper-cutout depth.
-- Warm golden-hour gradients, cinematic lighting, rim lights, soft glows and subtle paper texture.
-- Detailed mythological kingdoms, temples, forests, mountains, rivers and celestial environments as required by the story.
-- Consistent colour palette and visual style. Original designs only.
-- Never mix unrelated art styles.
-
-5. CHARACTER DESIGN & CONSISTENCY
-
-Create a character design reference for every character before animation. Define face, age, skin tone, proportions, costume, crown, hairstyle, colours and props.
-
-Enforce accurate hand geometry — correct finger count, clear thumb placement, natural wrist/elbow/shoulder joint pivots, consistent prop grip, and no detached or floating hands.
-
-Maintain identical designs across all scenes, angles and camera distances. Use fixed character rigs and natural body mechanics. No random redesigns, extra limbs, distorted faces or detached joints.
-
-6. STORYBOARD & SCENE GENERATION
-
-Automatically divide the script into meaningful cinematic scenes. For each scene determine:
-
-- Story beat, characters and emotional purpose.
-- Foreground, midground, background and lighting.
-- Camera angle, framing and movement.
-- Character actions, expressions and gestures.
-- Environmental movement and visual effects.
-
-Use one illustrated scene per major story beat. Every scene must advance the story.
-
-7. PROFESSIONAL ANIMATION
-
-Combine 2D puppet rigging, frame-by-frame animation, layered parallax and secondary motion where appropriate.
-
-Include:
-
-- Smooth gestures, walking, blinking, breathing and facial expressions.
-- Every gesture must match the spoken emotion and narration beat (pointing, praying/namaste, blessing, gripping weapons, reaching, open-palm storytelling).
-- Deliberate shoulder → elbow → wrist → finger follow-through with smooth easing and proper anticipation.
-- Keep hand silhouettes clearly readable against the body and background.
-- Moving hair, cloth, jewellery and accessories.
-- Animated clouds, water, trees, particles, fire and environmental elements.
-- Smooth cinematic camera movement with meaningful push-ins, pans, tracking and reveals.
-
-Avoid static illustrations, robotic movements, repetitive animation, jitter, morphing, unnecessary zooms, freezing hands stiffly, bending wrists unnaturally, detaching hands from arms, or letting props clip through palms or fingers. Maintain smooth true 30 FPS motion.
-
-8. CINEMATOGRAPHY, LIGHTING & TRANSITIONS
-
-Choose camera movements according to emotion: close-ups for emotional moments, low angles for heroic reveals, dynamic tracking for action and slow push-ins for mystery.
-
-Use golden-hour lighting, dramatic shadows, rim lighting, atmospheric fog, volumetric rays and particles where appropriate.
-
-Use cinematic cuts, match cuts, crossfades, whip pans and environmental transitions. Maintain scene continuity and narrative pacing.
-
-9. CAPTIONS
-
-- Use exact Hinglish voiceover text without rewriting.
-- Display 2–5 words at a time with word-level speech synchronisation.
-- Bold uppercase Montserrat-style typography.
-- White text with active words highlighted gold (#FFD21F).
-- Subtle shadow and smooth pop-in animation.
-- Maintain consistent positioning, clear of faces, branding and Instagram UI.
-
-10. SOUND DESIGN
-
-Keep original narration clear, dominant, and untouched. Do NOT add any sound effects (no footsteps, wind, birds, impacts, swooshes, or magical SFX) and do NOT add background music unless explicitly supplied. Output only the clean original MP3 voiceover.
-
-11. QUALITY CONTROL
-
-Inspect the complete render and fix:
-
-- Character inconsistencies, anatomy, hand anatomy, finger count, wrist/elbow joints, prop grip continuity, natural gesture timing, and incorrect props.
-- Static or unnatural movements, jitter and visual glitches.
-- Background and scene continuity issues.
-- Caption spelling and audio synchronisation.
-- Branding and watermark visibility.
-- Broken transitions, black frames and audio gaps.
-
-12. PRODUCTION WORKFLOW
-
-Execute in order: script analysis → character references → art direction → storyboard → scene illustrations → animation → audio synchronisation → final editing → quality inspection.
-
-FINAL DELIVERY
-
-1. Complete rendered MP4.
-2. Scene-by-scene timestamp list.
-3. Brief assumptions.
-
-STRICT PRIORITIES: Professional cinematic animation, compelling first 5-second hook, consistent characters, smooth motion, strong storytelling, permanent PURANIC TALES branding and viewer retention. Preserve the original story, narration and exact duration.
-
-If direct rendering is unavailable, provide production-ready scene prompts and instructions. Never claim a video has been rendered when it has not.
-
-USER INPUT
-
-STORY SCRIPT:
+## 6. STORY SCRIPT
 {story_script}
 
-ADDITIONAL REFERENCES:
-{additional_references}
+## 7. WORKFLOW & DELIVERY
+1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (hands, branding, no SFX, zero glitches).
+Deliver: Final MP4 (or scene prompts if direct render unavailable) + timestamped scene list + brief assumptions.
