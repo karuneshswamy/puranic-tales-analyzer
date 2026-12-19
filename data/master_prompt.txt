@@ -47,6 +47,10 @@
 - Caption Stability (STRICT): Render captions on a SEPARATE fixed top overlay layer AFTER all camera shake, zoom, and parallax—captions, header, and watermark must NEVER shake or move with the camera. Keep all caption words the exact same font size/weight (color-only active word highlight in #FFD21F) and lock `(x, y)` center coordinates as fixed integers so lines never jitter horizontally or vertically. No scale-bounce pop-in.
 
 ## 6. CHARACTER CONSISTENCY REFERENCES
+- `[URMILA]` — Graceful princess of Mithila, luminous warm complexion, large expressive almond eyes with calm devotional resolve, flowing dark braid woven with tiny gold jasmine accents, deep ivory-and-saffron silk saree with subtle gold border, delicate kundan maang tikka, jhumkas, and bangles. Elegant upright posture; soft amber rim light.
+- `[NIDRA_DEVI]` — Ethereal goddess of sleep, serene dusky-indigo luminous glow, half-lidded starry almond eyes, crescent moon diadem, floating dark midnight hair fading into mist, draped deep twilight-blue and silver-gold translucent veil/saree, delicate lotus ornaments. Floating, graceful silhouette with subtle drifting gold dust.
+- `[MEGHNAD]` — Regal, imposing warrior prince (Indrajit), sharp sculpted jawline, fierce amber-lit eyes, tall ornate dark-bronze and gold crown, deep charcoal/crimson battle armor with gold filigree, broad shoulders, muscular build, flowing dark crimson cape. Carries an ornate glowing golden celestial bow anchored cleanly to his palm.
+- `[PANCHMUKHI_HANUMAN]` — Radiant, majestic five-headed divine form with heroic muscular build, rich golden-orange fur, glowing gold crown and heavy Vedic jewelry, saffron silk dhoti, sacred thread, glowing golden *gada* anchored to palm. Five crisp symmetrical faces: Hanuman (center/East, fierce devotion), Narasimha (South, golden lion mane), Garuda (West, sharp regal beak), Varaha (North, noble boar tusks), Hayagriva (top/Upward, serene radiant horse head). Intense `#FFD21F` rim glow and sacred aura.
 {additional_references}
 
 ## 7. STORY SCRIPT
