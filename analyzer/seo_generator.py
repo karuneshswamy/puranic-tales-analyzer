@@ -166,3 +166,41 @@ def generate_seo_package(
         "alt_text_suggestions": alt_text_suggestions,
         "pinned_comment": pinned_comment,
     }
+
+
+def generate_story_seo_package(
+    story: dict[str, Any],
+    chosen_hook: str,
+    hashtags_path: Path,
+) -> dict[str, Any]:
+    """Generate a ready-to-paste SEO caption, pinned comment, and 12-15 hashtags for a story card."""
+    title = story.get("title", "Indian Mythology")
+    epic = story.get("epic", "Puranas")
+    tags = story.get("avoid_overlap_tags", [])
+    kw_str = ", ".join(tags[:3]) if tags else epic
+
+    seo_caption = (
+        f"{chosen_hook}\n\n"
+        f"{epic} ki is ansuni katha mein {title} ka asli rahasya chhupa hai. "
+        f"Share with someone who loves {epic}! 🙏\n"
+        f"Follow @puranic._tales"
+    )
+
+    pinned_comment = (
+        f"Aapke hisaab se {title.split(':')[0]} ka sabse shocking moment kaunsa tha? "
+        f"Neeche comment karo! 👇🔥"
+    )
+
+    bank = load_hashtag_bank(hashtags_path)
+    tiered = _build_tiered_hashtags(title, tags, f"{title} {epic} {kw_str}", bank)
+    extra_hinglish = ["#puranikatha", "#hindugods", "#sanatan", "#indianstorytelling"]
+    combined_tags = list(tiered["all"])
+    for t in extra_hinglish:
+        if t not in combined_tags and len(combined_tags) < 15:
+            combined_tags.append(t)
+
+    return {
+        "seo_caption": seo_caption,
+        "pinned_comment": pinned_comment,
+        "hashtags": " ".join(combined_tags[:15]),
+    }

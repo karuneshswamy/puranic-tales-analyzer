@@ -16,11 +16,12 @@ from analyzer.audio_checks import analyze_audio, check_ffmpeg_available, extract
 from analyzer.diagnostics import apply_safe_zone_overlay, run_diagnostics
 from analyzer.hook_transcript import transcribe_hook
 from analyzer.prompt_generator import generate_claude_fix_prompt
-from analyzer.seo_generator import generate_seo_package, suggest_topic
+from analyzer.seo_generator import generate_seo_package, generate_story_seo_package, suggest_topic
 from analyzer.story_generator import (
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
     build_elevenlabs_narration,
+    build_full_hinglish_script,
     build_full_story_direction,
     estimate_narration_stats,
     generate_stories,
@@ -33,6 +34,7 @@ RULES_PATH = BASE_DIR / "rules.json"
 HASHTAGS_PATH = BASE_DIR / "hashtags.json"
 STORIES_BANK_PATH = BASE_DIR / "data" / "stories_bank.json"
 BACKLOG_PATH = BASE_DIR / "data" / "story_backlog.csv"
+FAVORITES_PATH = BASE_DIR / "data" / "favorites.json"
 HISTORY_PATH = BASE_DIR / "data" / "history.csv"
 
 
@@ -237,6 +239,20 @@ def append_history(row: dict[str, Any]) -> None:
     df = load_history()
     new_df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
     new_df.to_csv(HISTORY_PATH, index=False)
+
+
+def load_favorites() -> list[dict[str, Any]]:
+    if not FAVORITES_PATH.exists():
+        FAVORITES_PATH.write_text("[]", encoding="utf-8")
+        return []
+    try:
+        return json.loads(FAVORITES_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def save_favorites(items: list[dict[str, Any]]) -> None:
+    FAVORITES_PATH.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:
@@ -630,17 +646,23 @@ def main() -> None:
                 for ts, desc in story.get("direction_beats", {}).items():
                     st.markdown(f"- `{ts}`: {desc}")
 
-                elevenlabs_text = build_elevenlabs_narration(story, chosen_hook)
-                el_wc, el_dur = estimate_narration_stats(elevenlabs_text)
-                st.markdown("**🎙️ ElevenLabs Narration (Copy & Paste)**")
+                full_script = build_full_hinglish_script(story, chosen_hook)
+                el_wc, el_dur = estimate_narration_stats(full_script)
+                st.markdown("**📜 Full Story Script (ElevenLabs Ready)**")
                 st.caption(f"~{el_wc} words | {el_dur}")
-                st.code(elevenlabs_text, language="text", wrap_lines=True)
+                st.code(full_script, language="text", wrap_lines=True)
 
                 active_master_prompt = (
                     story["claude_master_prompt"]
                     if chosen_hook == story["best_hook"] and "claude_master_prompt" in story
                     else build_claude_ready_master_prompt(story, chosen_hook)
                 )
+
+                story_seo = generate_story_seo_package(story, chosen_hook, HASHTAGS_PATH)
+                st.markdown("**📈 Instagram SEO Caption, Pinned Comment & Hashtags**")
+                st.code(story_seo["seo_caption"], language="text", wrap_lines=True)
+                st.code(story_seo["pinned_comment"], language="text", wrap_lines=True)
+                st.code(story_seo["hashtags"], language="text", wrap_lines=True)
 
                 col_dir, col_prm = st.columns(2)
                 with col_dir:
@@ -657,23 +679,97 @@ def main() -> None:
                         key=f"dl_prompt_{idx}_{story['title'][:15]}",
                     )
 
-                if st.button("📌 Mark as Used / Save to Backlog", key=f"backlog_btn_{idx}_{story['title'][:15]}"):
-                    backlog_df = pd.read_csv(BACKLOG_PATH) if BACKLOG_PATH.exists() else pd.DataFrame()
-                    new_entry = pd.DataFrame(
-                        [
+                fav_col, blk_col = st.columns(2)
+                with fav_col:
+                    if st.button("⭐ Add to Favorites", key=f"fav_btn_{idx}_{story['title'][:15]}"):
+                        favs = load_favorites()
+                        favs.append(
                             {
+                                "id": f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}",
                                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
                                 "title": story["title"],
                                 "epic": story["epic"],
                                 "format": story["format"],
                                 "target_runtime": story["target_runtime"],
-                                "selected_hook": chosen_hook,
-                                "status": "Planned",
+                                "chosen_hook": chosen_hook,
+                                "full_script": full_script,
+                                "claude_master_prompt": active_master_prompt,
+                                "seo_caption": story_seo["seo_caption"],
+                                "pinned_comment": story_seo["pinned_comment"],
+                                "hashtags": story_seo["hashtags"],
+                                "status": "Working On",
                             }
-                        ]
-                    )
-                    pd.concat([backlog_df, new_entry], ignore_index=True).to_csv(BACKLOG_PATH, index=False)
-                    st.success(f"Saved '{story['title']}' to `data/story_backlog.csv`!")
+                        )
+                        save_favorites(favs)
+                        st.success(f"Added '{story['title']}' to ⭐ Favorites!")
+                with blk_col:
+                    if st.button("📌 Mark as Used / Save to Backlog", key=f"backlog_btn_{idx}_{story['title'][:15]}"):
+                        backlog_df = pd.read_csv(BACKLOG_PATH) if BACKLOG_PATH.exists() else pd.DataFrame()
+                        new_entry = pd.DataFrame(
+                            [
+                                {
+                                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                    "title": story["title"],
+                                    "epic": story["epic"],
+                                    "format": story["format"],
+                                    "target_runtime": story["target_runtime"],
+                                    "selected_hook": chosen_hook,
+                                    "status": "Planned",
+                                }
+                            ]
+                        )
+                        pd.concat([backlog_df, new_entry], ignore_index=True).to_csv(BACKLOG_PATH, index=False)
+                        st.success(f"Saved '{story['title']}' to `data/story_backlog.csv`!")
+
+    # Favorites (Working On)
+    st.markdown("---")
+    st.subheader("⭐ Favorites (Working On)")
+    favorites_list = load_favorites()
+    if favorites_list:
+        st.download_button(
+            label="📥 Download Favorites JSON (Backup)",
+            data=json.dumps(favorites_list, indent=2, ensure_ascii=False),
+            file_name="puranic_tales_favorites.json",
+            mime="application/json",
+        )
+        status_options = [
+            "Working On",
+            "ElevenLabs Audio Done",
+            "Animating in Claude",
+            "Ready to Post",
+            "Posted",
+        ]
+        for f_idx, fav in enumerate(favorites_list):
+            fav_id = fav.get("id", str(f_idx))
+            cur_status = fav.get("status", "Working On")
+            status_idx = status_options.index(cur_status) if cur_status in status_options else 0
+            with st.expander(f"⭐ {fav.get('title')}  •  [{cur_status}]  •  [{fav.get('epic')}]", expanded=False):
+                new_status = st.selectbox(
+                    "Status",
+                    options=status_options,
+                    index=status_idx,
+                    key=f"fav_status_{fav_id}",
+                )
+                if new_status != cur_status:
+                    favorites_list[f_idx]["status"] = new_status
+                    save_favorites(favorites_list)
+                    st.rerun()
+
+                with st.expander("🎙️ Full Script (ElevenLabs)", expanded=False):
+                    st.code(fav.get("full_script", ""), language="text", wrap_lines=True)
+                with st.expander("🎬 Claude Master Prompt", expanded=False):
+                    st.code(fav.get("claude_master_prompt", ""), language="markdown")
+                with st.expander("📝 SEO Caption + Pinned Comment + Hashtags", expanded=False):
+                    st.code(fav.get("seo_caption", ""), language="text", wrap_lines=True)
+                    st.code(fav.get("pinned_comment", ""), language="text", wrap_lines=True)
+                    st.code(fav.get("hashtags", ""), language="text", wrap_lines=True)
+
+                if st.button("🗑️ Remove", key=f"fav_del_{fav_id}"):
+                    updated = [item for i, item in enumerate(favorites_list) if i != f_idx]
+                    save_favorites(updated)
+                    st.rerun()
+    else:
+        st.info("No favorites saved yet. Click '⭐ Add to Favorites' on any generated story above.")
 
     # Local History Logger Table
     st.markdown("---")

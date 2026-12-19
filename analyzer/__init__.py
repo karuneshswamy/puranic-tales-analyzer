@@ -5,11 +5,12 @@ from .audio_checks import analyze_audio, check_ffmpeg_available
 from .hook_transcript import transcribe_hook
 from .diagnostics import run_diagnostics, apply_safe_zone_overlay
 from .prompt_generator import generate_claude_fix_prompt
-from .seo_generator import generate_seo_package, suggest_topic
+from .seo_generator import generate_seo_package, generate_story_seo_package, suggest_topic
 from .story_generator import (
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
     build_elevenlabs_narration,
+    build_full_hinglish_script,
     build_full_story_direction,
     estimate_narration_stats,
     generate_stories,

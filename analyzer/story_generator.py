@@ -101,18 +101,42 @@ def _load_master_prompt() -> str:
     return "USER INPUT\n\nSTORY SCRIPT:\n{story_script}\n\nADDITIONAL REFERENCES:\n{additional_references}"
 
 
+def build_full_hinglish_script(story: dict[str, Any], chosen_hook: str) -> str:
+    """Build a complete, dramatic ~85-130 word spoken Hinglish voiceover script."""
+    clean_hook = re.sub(r"[*_`#>\[\]()]", "", chosen_hook).strip()
+    if clean_hook and clean_hook[-1] not in ".!?":
+        clean_hook += "?"
+
+    epic = story.get("epic", "Puranas")
+    beats = story.get("direction_beats", {})
+    beat_values = [re.sub(r"\[[^\]]*\]|[*_`#>]", "", str(v)).strip() for v in beats.values()]
+
+    # Build natural Hinglish narration paragraphs without meta notes or brackets
+    b1 = beat_values[1] if len(beat_values) > 1 else ""
+    b2 = beat_values[2] if len(beat_values) > 2 else ""
+    b3 = beat_values[3] if len(beat_values) > 3 else ""
+
+    parts = [
+        clean_hook,
+        f"Ye kahani {epic} ke sabse ansune aur powerful adhyayon mein se ek hai. {b1}",
+        f"Jab baat aage badhi, toh kisi ne nahi socha tha ki aisa mod aayega. {b2}",
+        f"Isi ek pal ne poori kahani ki disha hamesha ke liye badal di. {b3}",
+        "Agar aapko ye Puranic katha pasand aayi, toh is video ko save zaroor karein aur comment mein apni raay likhein.",
+    ]
+    script = "\n\n".join(p.strip() for p in parts if p.strip())
+    return re.sub(r"\s+\n", "\n", script).strip()
+
+
 def build_claude_ready_master_prompt(story: dict[str, Any], chosen_hook: str) -> str:
-    """Insert a generated story + chosen hook verbatim into data/master_prompt.txt."""
+    """Insert a generated story + full Hinglish script verbatim into data/master_prompt.txt."""
     beats = story.get("direction_beats", {})
     beats_text = "\n".join(f"- {ts}: {desc}" for ts, desc in beats.items())
+    full_script = build_full_hinglish_script(story, chosen_hook)
 
     story_script = (
-        f"**Title:** {story.get('title')}\n"
-        f"**Chosen Viral Hook (0.0s–3.0s):** \"{chosen_hook}\"\n\n"
-        f"**Complete Hinglish Voiceover Script / Beat Outline** "
-        f"(preserve exact Hinglish wording for the MP3 voiceover and sync every visual action to narration):\n"
-        f"- 0.0s Hook: \"{chosen_hook}\"\n"
-        f"{beats_text}"
+        f"Title: {story.get('title')}\n"
+        f"Chosen Viral Hook (0.0s–3.0s): \"{chosen_hook}\"\n\n"
+        f"{full_script}"
     )
 
     additional_references = (
