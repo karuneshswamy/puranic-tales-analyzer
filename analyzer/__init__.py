@@ -1,6 +1,7 @@
 """PuranicTales Pre-Publish Reel Analyzer package."""
 
 from .video_checks import analyze_video
+from .voice_generator import VOICE_PRESETS, format_for_dramatic_tts, generate_voiceover_mp3
 from .audio_checks import analyze_audio, check_ffmpeg_available
 from .hook_transcript import transcribe_hook
 from .diagnostics import run_diagnostics, apply_safe_zone_overlay

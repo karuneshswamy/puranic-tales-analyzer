@@ -28,6 +28,7 @@ from analyzer.story_generator import (
     load_stories_bank,
 )
 from analyzer.video_checks import analyze_video
+from analyzer.voice_generator import VOICE_PRESETS, generate_voiceover_mp3
 
 BASE_DIR = Path(__file__).resolve().parent
 RULES_PATH = BASE_DIR / "rules.json"
@@ -257,6 +258,61 @@ def load_favorites() -> list[dict[str, Any]]:
 
 def save_favorites(items: list[dict[str, Any]]) -> None:
     FAVORITES_PATH.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _parse_int_setting(val: str, suffix: str) -> int:
+    return int(val.replace(suffix, "").replace("+", "").strip())
+
+
+def _render_voiceover_section(text: str, key_prefix: str) -> None:
+    """Render the free edge-tts voiceover generator with presets and fine-tune sliders."""
+    st.markdown("**🔊 Generate Free Voiceover (MP3)**")
+    preset_names = list(VOICE_PRESETS.keys())
+    selected_preset = st.selectbox(
+        "Voice Preset",
+        options=preset_names,
+        index=0,
+        key=f"vo_preset_{key_prefix}",
+    )
+    p = VOICE_PRESETS[selected_preset]
+    default_rate = _parse_int_setting(p["rate"], "%")
+    default_pitch = _parse_int_setting(p["pitch"], "Hz")
+    default_vol = _parse_int_setting(p["volume"], "%")
+
+    with st.expander("Fine-tune voice", expanded=False):
+        rate_val = st.slider("Speed (%)", -20, 30, default_rate, key=f"vo_rate_{key_prefix}")
+        pitch_val = st.slider("Pitch (Hz)", -15, 15, default_pitch, key=f"vo_pitch_{key_prefix}")
+        vol_val = st.slider("Volume boost (%)", 0, 30, default_vol, key=f"vo_vol_{key_prefix}")
+
+    st.caption(
+        "Tip: Use Devanagari for tricky mythological names (e.g., बर्बरीक, कुंभकर्ण) if a Latin spelling sounds off."
+    )
+
+    rate_str = f"{rate_val:+d}%"
+    pitch_str = f"{pitch_val:+d}Hz"
+    vol_str = f"{vol_val:+d}%"
+    cache_key = f"vo_mp3_{key_prefix}_{selected_preset}_{rate_str}_{pitch_str}_{vol_str}_{hash(text)}"
+
+    if st.button("🎙️ Generate Voiceover MP3", key=f"vo_btn_{key_prefix}"):
+        with st.spinner("Synthesizing energetic Hindi/Hinglish voiceover..."):
+            st.session_state[cache_key] = generate_voiceover_mp3(
+                text=text,
+                voice=p["voice"],
+                rate=rate_str,
+                pitch=pitch_str,
+                volume=vol_str,
+            )
+
+    mp3_bytes = st.session_state.get(cache_key)
+    if mp3_bytes:
+        st.audio(mp3_bytes, format="audio/mp3")
+        st.download_button(
+            label="📥 Download Voiceover (.mp3)",
+            data=mp3_bytes,
+            file_name=f"{key_prefix}_voiceover.mp3",
+            mime="audio/mpeg",
+            key=f"vo_dl_{key_prefix}",
+        )
 
 
 def main() -> None:
@@ -656,6 +712,8 @@ def main() -> None:
                 st.caption(f"~{el_wc} words | {el_dur}")
                 st.code(full_script, language="text", wrap_lines=True)
 
+                _render_voiceover_section(full_script, f"story_{idx}_{story['title'][:12]}")
+
                 active_master_prompt = (
                     story["claude_master_prompt"]
                     if chosen_hook == story["best_hook"] and "claude_master_prompt" in story
@@ -761,6 +819,7 @@ def main() -> None:
 
                 with st.expander("🎙️ Full Script (ElevenLabs)", expanded=False):
                     st.code(fav.get("full_script", ""), language="text", wrap_lines=True)
+                    _render_voiceover_section(fav.get("full_script", ""), f"fav_{fav_id}")
                 with st.expander("🎬 Claude Master Prompt", expanded=False):
                     st.code(fav.get("claude_master_prompt", ""), language="markdown")
                 with st.expander("📝 SEO Caption + Pinned Comment + Hashtags", expanded=False):
