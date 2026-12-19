@@ -118,9 +118,10 @@ def process_uploaded_media(
     raw_segments, info = model.transcribe(
         audio_array,
         language="hi",
-        beam_size=1,
+        task="transcribe",
+        beam_size=5,
         vad_filter=True,
-        initial_prompt="Hindi Indian mythology story: Ramayan, Mahabharat, Hanuman, Ram, Lakshman, Ravan, Ahiravan, Panchmukhi, Patal, Narasimha, Hiranyakashipu.",
+        initial_prompt="यह एक हिंदी पौराणिक कथा है। राम, लक्ष्मण, हनुमान, रावण, अहिरावण, पंचमुखी, पाताल, दीपक, नरसिंह, हिरण्यकशिपु।",
     )
 
     segments: list[dict[str, Any]] = []
