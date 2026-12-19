@@ -39,20 +39,20 @@
 - **Quality & QC:** Controlled 2D puppet joints, smooth easing, subtle breathing/blinking/cloth sway, readable expressions. Zero random loops or excess motion. Before each scene, verify: proportions, costume, weapon hand, orientation, pose continuity.
 - **Character-Driven Priority:** Every scene MUST show meaningful, narration-matched physical action—never substitute camera zooms, pans, lighting, or particles for character animation. Show reactions via full-body posture, interactions, and facial expressions; keep subtle motion on background characters. Static poses only for intentional dramatic stillness. Priority: **Character Actions → Storytelling → Camera → VFX**.
 
-## 4. CAPTIONS
+## 5. CAPTIONS
 - Script Lock (STRICT): ALL on-screen captions MUST be in uppercase Roman Hinglish ONLY (e.g., "KEHTE HAIN RAVAN SE BHI"). NEVER output Devanagari script, Urdu/Arabic script, or English translations.
 - Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
 - Font & Size: Bold uppercase Montserrat, **42–48px** (compact, clean—never oversized), white with active word gold (#FFD21F), thin subtle shadow.
 - Safe Placement: Lock captions to `y=1380–1550px`, keeping character faces and chests above `y=1150px` so text never covers characters or touches platform UI.
 - Caption Stability (STRICT): Render captions on a SEPARATE fixed top overlay layer AFTER all camera shake, zoom, and parallax—captions, header, and watermark must NEVER shake or move with the camera. Keep all caption words the exact same font size/weight (color-only active word highlight in #FFD21F) and lock `(x, y)` center coordinates as fixed integers so lines never jitter horizontally or vertically. No scale-bounce pop-in.
 
-## 5. CHARACTER CONSISTENCY REFERENCES
+## 6. CHARACTER CONSISTENCY REFERENCES
 {additional_references}
 
-## 6. STORY SCRIPT
+## 7. STORY SCRIPT
 {story_script}
 
-## 7. WORKFLOW & DELIVERY (Token-Efficient)
+## 8. WORKFLOW & DELIVERY (Token-Efficient)
 1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (downward elbow bend, no face clipping, locked weapon grip, branding, no SFX).
 - Output Rules: Zero fluff—no intros, outros, or restating these rules. Reference characters by short ID (e.g., [KRISHNA]) in scenes instead of repeating descriptions.
 - Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable) + max 3 short assumptions.
