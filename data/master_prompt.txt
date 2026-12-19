@@ -30,6 +30,13 @@
   - Depth & Texture: Layered temple arches, misty battlefields, torch-lit palaces, or dusk river ghats with subtle parchment grain, soft atmospheric haze, god-rays, and a gentle dark edge vignette so the characters pop clearly.
   - Mood Match: Use warm amber/saffron dusk for emotional/devotional beats, stormy charcoal/crimson haze for war/curses, and deep twilight indigo with gold moonlight for cosmic/divine reveals.
 
+## 4. CHARACTER MOVEMENT & CONSISTENCY (STRICT)
+- **Model Lock:** Treat refs as permanent model sheets. Identical face, eyes, proportions, colors, costume, ornaments, hair, crown, and weapons across all angles/lighting. Never redesign, age, scale, or add unscripted accessories.
+- **Full-Body Motion:** Coordinate head, torso, hips, limbs, and feet—not just arms/face. Clear start → anticipation → action → follow-through → settle. Maintain gravity/weight and ground contact (no sliding, floating, broken/rubber limbs, or detached hands/props).
+- **Continuity:** No teleporting, sudden pose pops, or unmotivated orientation flips. Preserve screen direction, eyelines, speed, and prop hand across cuts. Match next shot's start pose to previous end pose.
+- **Interaction:** Keep proper distance, eye contact, facing, and physical contact points. Combat hits/blocks/reactions must connect with zero unintended body clipping or dropped/swapped ownership.
+- **Quality & QC:** Controlled 2D puppet joints, smooth easing, subtle breathing/blinking/cloth sway, readable expressions. Zero random loops or excess motion. Before each scene, verify: proportions, costume, weapon hand, orientation, pose continuity.
+
 ## 4. CAPTIONS
 - Script Lock (STRICT): ALL on-screen captions MUST be in uppercase Roman Hinglish ONLY (e.g., "KEHTE HAIN RAVAN SE BHI"). NEVER output Devanagari script, Urdu/Arabic script, or English translations.
 - Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
