@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 from typing import Any
+import numpy as np
+import soundfile as sf
 from faster_whisper import WhisperModel
 
 _MODEL_CACHE: dict[str, WhisperModel] = {}
@@ -33,7 +35,10 @@ def transcribe_hook(
     ideal_max = int(hook_rules.get("ideal_word_count_max", 10))
 
     model = _get_whisper_model(model_size)
-    segments, info = model.transcribe(wav_path, beam_size=1, word_timestamps=True, vad_filter=True)
+    audio_array, _ = sf.read(wav_path, dtype="float32")
+    if audio_array.ndim > 1:
+        audio_array = np.mean(audio_array, axis=1)
+    segments, info = model.transcribe(audio_array, beam_size=1, word_timestamps=True, vad_filter=True)
 
     full_parts: list[str] = []
     hook_words: list[str] = []
