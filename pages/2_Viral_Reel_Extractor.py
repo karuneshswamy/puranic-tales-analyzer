@@ -29,7 +29,7 @@ with c1:
 with c2:
     epic_source = st.text_input("Optional Epic / Source", placeholder="e.g., Ramayana | Valmiki Ramayana")
 with c3:
-    whisper_model = st.selectbox("Whisper Model", options=["base", "small"], index=0)
+    whisper_model = st.selectbox("Whisper Model", options=["base", "small"], index=1)
 with c4:
     output_script = st.radio(
         "Output Script",

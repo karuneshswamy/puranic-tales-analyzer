@@ -48,11 +48,11 @@ def has_arabic_urdu_script(text: str) -> bool:
 
 
 def _collapse_repeats(text: str) -> str:
-    """Strip Whisper repetition loops like 'tititititi...'."""
+    """Strip Whisper repetition loops like 'jalatititititi...'."""
     if not text:
         return ""
-    # Collapse 3+ repeated 1-3 char syllables or repeated words
-    cleaned = re.sub(r"(\b\w{1,3})\1{2,}", r"\1", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"([a-zA-Z]{2,3})\1{2,}", r"\1", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(\b\w{1,3})\1{2,}", r"\1", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"(.)\1{3,}", r"\1\1", cleaned)
     return cleaned
 
