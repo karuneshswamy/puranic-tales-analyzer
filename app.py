@@ -36,6 +36,7 @@ HASHTAGS_PATH = BASE_DIR / "hashtags.json"
 STORIES_BANK_PATH = BASE_DIR / "data" / "stories_bank.json"
 BACKLOG_PATH = BASE_DIR / "data" / "story_backlog.csv"
 FAVORITES_PATH = BASE_DIR / "data" / "favorites.json"
+CHARACTERS_PATH = BASE_DIR / "data" / "characters.json"
 HISTORY_PATH = BASE_DIR / "data" / "history.csv"
 
 
@@ -258,6 +259,47 @@ def load_favorites() -> list[dict[str, Any]]:
 
 def save_favorites(items: list[dict[str, Any]]) -> None:
     FAVORITES_PATH.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def load_characters() -> list[dict[str, Any]]:
+    if not CHARACTERS_PATH.exists():
+        CHARACTERS_PATH.write_text("[]", encoding="utf-8")
+        return []
+    try:
+        return json.loads(CHARACTERS_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def save_characters(items: list[dict[str, Any]]) -> None:
+    CHARACTERS_PATH.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _inject_character_refs_into_prompt(
+    base_prompt: str,
+    selected_names: list[str],
+    characters: list[dict[str, Any]],
+) -> str:
+    """Prepend selected characters' locked visual_spec + hand_notes into Section 5."""
+    if not selected_names:
+        return base_prompt
+    char_map = {c.get("name"): c for c in characters}
+    lines = []
+    for name in selected_names:
+        c = char_map.get(name)
+        if c:
+            lines.append(
+                f"- **{c['name']}** ({c.get('series', '')}): {c.get('visual_spec', '')} "
+                f"| Hand Rules: {c.get('hand_notes', '')}"
+            )
+    if not lines:
+        return base_prompt
+
+    char_block = "Locked 2D Character References:\n" + "\n".join(lines) + "\n\nScene Direction / Visual Beats:\n"
+    marker = "## 5. CHARACTER CONSISTENCY REFERENCES\n"
+    if marker in base_prompt:
+        return base_prompt.replace(marker, marker + char_block, 1)
+    return base_prompt + "\n\n" + char_block
 
 
 def _parse_int_setting(val: str, suffix: str) -> int:
@@ -714,10 +756,20 @@ def main() -> None:
 
                 _render_voiceover_section(full_script, f"story_{idx}_{story['title'][:12]}")
 
-                active_master_prompt = (
+                characters_list = load_characters()
+                selected_chars = st.multiselect(
+                    "Select Characters for Consistency",
+                    options=[c["name"] for c in characters_list],
+                    key=f"chars_story_{idx}_{story['title'][:15]}",
+                )
+
+                base_master_prompt = (
                     story["claude_master_prompt"]
                     if chosen_hook == story["best_hook"] and "claude_master_prompt" in story
                     else build_claude_ready_master_prompt(story, chosen_hook)
+                )
+                active_master_prompt = _inject_character_refs_into_prompt(
+                    base_master_prompt, selected_chars, characters_list
                 )
 
                 story_seo = generate_story_seo_package(story, chosen_hook, HASHTAGS_PATH)
@@ -821,7 +873,16 @@ def main() -> None:
                     st.code(fav.get("full_script", ""), language="text", wrap_lines=True)
                     _render_voiceover_section(fav.get("full_script", ""), f"fav_{fav_id}")
                 with st.expander("🎬 Claude Master Prompt", expanded=False):
-                    st.code(fav.get("claude_master_prompt", ""), language="markdown")
+                    fav_chars_list = load_characters()
+                    fav_selected_chars = st.multiselect(
+                        "Select Characters for Consistency",
+                        options=[c["name"] for c in fav_chars_list],
+                        key=f"chars_fav_{fav_id}",
+                    )
+                    fav_prompt = _inject_character_refs_into_prompt(
+                        fav.get("claude_master_prompt", ""), fav_selected_chars, fav_chars_list
+                    )
+                    st.code(fav_prompt, language="markdown")
                 with st.expander("📝 SEO Caption + Pinned Comment + Hashtags", expanded=False):
                     st.code(fav.get("seo_caption", ""), language="text", wrap_lines=True)
                     st.code(fav.get("pinned_comment", ""), language="text", wrap_lines=True)
@@ -833,6 +894,30 @@ def main() -> None:
                     st.rerun()
     else:
         st.info("No favorites saved yet. Click '⭐ Add to Favorites' on any generated story above.")
+
+    # Characters Library
+    st.markdown("---")
+    st.subheader("🎭 Characters Library (2D Paper-Cutout Specs)")
+    chars_data = load_characters()
+    st.download_button(
+        label="📥 Download characters.json",
+        data=json.dumps(chars_data, indent=2, ensure_ascii=False),
+        file_name="characters.json",
+        mime="application/json",
+    )
+    if chars_data:
+        chars_df = pd.DataFrame(chars_data)
+        edited_chars_df = st.data_editor(
+            chars_df,
+            use_container_width=True,
+            num_rows="dynamic",
+            key="characters_editor",
+        )
+        if st.button("💾 Save Characters Library"):
+            save_characters(edited_chars_df.fillna("").to_dict(orient="records"))
+            st.success("Saved changes to `data/characters.json`!")
+    else:
+        st.info("No characters in `data/characters.json` yet.")
 
     # Local History Logger Table
     st.markdown("---")
