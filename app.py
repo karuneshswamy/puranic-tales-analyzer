@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -273,6 +274,33 @@ def load_characters() -> list[dict[str, Any]]:
 
 def save_characters(items: list[dict[str, Any]]) -> None:
     CHARACTERS_PATH.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def auto_detect_characters(text: str, characters: list[dict[str, Any]]) -> list[str]:
+    """Detect characters in text using word-boundary regex on name + aliases."""
+    if not text:
+        return []
+    lowered = text.lower()
+    matches: list[tuple[int, str]] = []
+    for c in characters:
+        name = c.get("name", "")
+        terms = [name.lower()] + [a.lower() for a in c.get("aliases", []) if a]
+        earliest_pos: int | None = None
+        for term in terms:
+            m = re.search(rf"\b{re.escape(term)}\b", lowered)
+            if m:
+                if earliest_pos is None or m.start() < earliest_pos:
+                    earliest_pos = m.start()
+        if earliest_pos is not None:
+            matches.append((earliest_pos, name))
+    matches.sort(key=lambda x: x[0])
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for _, name in matches:
+        if name not in seen:
+            seen.add(name)
+            ordered.append(name)
+    return ordered
 
 
 def _inject_character_refs_into_prompt(
@@ -757,9 +785,15 @@ def main() -> None:
                 _render_voiceover_section(full_script, f"story_{idx}_{story['title'][:12]}")
 
                 characters_list = load_characters()
+                combined_story_text = (
+                    f"{story.get('title', '')} {chosen_hook} {full_script} "
+                    + " ".join(str(v) for v in story.get("direction_beats", {}).values())
+                )
+                auto_detected = auto_detect_characters(combined_story_text, characters_list)
                 selected_chars = st.multiselect(
-                    "Select Characters for Consistency",
+                    "Detected Characters (auto-filled — edit only if needed)",
                     options=[c["name"] for c in characters_list],
+                    default=auto_detected,
                     key=f"chars_story_{idx}_{story['title'][:15]}",
                 )
 
@@ -874,9 +908,12 @@ def main() -> None:
                     _render_voiceover_section(fav.get("full_script", ""), f"fav_{fav_id}")
                 with st.expander("🎬 Claude Master Prompt", expanded=False):
                     fav_chars_list = load_characters()
+                    fav_combined_text = f"{fav.get('title', '')} {fav.get('chosen_hook', '')} {fav.get('full_script', '')}"
+                    fav_auto_detected = auto_detect_characters(fav_combined_text, fav_chars_list)
                     fav_selected_chars = st.multiselect(
-                        "Select Characters for Consistency",
+                        "Detected Characters (auto-filled — edit only if needed)",
                         options=[c["name"] for c in fav_chars_list],
+                        default=fav_auto_detected,
                         key=f"chars_fav_{fav_id}",
                     )
                     fav_prompt = _inject_character_refs_into_prompt(

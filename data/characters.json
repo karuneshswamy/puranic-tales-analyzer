@@ -4,173 +4,295 @@
     "series": "Mahabharata / Puranas",
     "visual_spec": "Dark-blue/cyan skin, peacock feather crown (morpankh), yellow-gold silk pitambara dhoti, Kaustubha gem, serene knowing smile, 2D paper-cutout rig with visible pin joints.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "krishna",
+      "shri krishna",
+      "kanha",
+      "govinda",
+      "madhava",
+      "vasudeva krishna"
+    ]
   },
   {
     "name": "Bal Krishna",
     "series": "Puranas",
     "visual_spec": "Chubby child proportions, dark-blue skin, curly black hair with single peacock feather, gold waist-chain, butter pot (makhan matki), playful almond eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "bal krishna",
+      "baby krishna",
+      "child krishna"
+    ]
   },
   {
     "name": "Devaki",
     "series": "Puranas",
     "visual_spec": "Warm wheatish skin, prison-worn muted crimson saree, simple gold bangles, expressive tearful almond eyes, dark braided hair.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "devaki"
+    ]
   },
   {
     "name": "Vasudeva",
     "series": "Puranas",
     "visual_spec": "Noble royal-turned-prisoner, medium-brown skin, short neat beard, weathered white-gold dhoti, protective posture, determined eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "vasudeva"
+    ]
   },
   {
     "name": "Kaikeyi",
     "series": "Ramayana",
     "visual_spec": "Sharp regal features, deep purple-and-gold silk saree, ornate gold crown, intense scheming almond eyes, pearl necklace.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "kaikeyi"
+    ]
   },
   {
     "name": "Dasharatha",
     "series": "Ramayana",
     "visual_spec": "Aging Ayodhya king, silver-streaked beard, heavy gold crown, royal maroon-gold angavastram, sorrowful dignified eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "dasharatha",
+      "dashrath"
+    ]
   },
   {
     "name": "Kaushalya",
     "series": "Ramayana",
     "visual_spec": "Gentle elder queen, warm cream-and-gold saree, soft silver-streaked hair bun, compassionate eyes, subtle gold jewelry.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "kaushalya",
+      "kausalya"
+    ]
   },
   {
     "name": "Yashoda",
     "series": "Puranas",
     "visual_spec": "Warm maternal figure, vibrant mustard-and-maroon saree, traditional bangles, loving expressive eyes, neatly tied hair with flowers.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "yashoda",
+      "yashomati"
+    ]
   },
   {
     "name": "Kansa",
     "series": "Puranas",
     "visual_spec": "Broad-shouldered tyrant king, dark-amber skin, thick curled mustache, jagged gold crown, dark crimson-black armor, fierce glaring eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "kansa",
+      "kamsa"
+    ]
   },
   {
     "name": "Barbarik",
     "series": "Mahabharata / Puranas",
     "visual_spec": "Young fierce warrior, glowing golden-bronze armor, three glowing divine arrows in quiver, sharp determined eyes, royal headband.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "barbarik",
+      "barbarika",
+      "khatu shyam"
+    ]
   },
   {
     "name": "Karna",
     "series": "Mahabharata",
     "visual_spec": "Radiant golden-skinned warrior, fused golden Kavach armor and Kundal earrings, crimson-gold dhoti, Vijaya bow, noble tragic expression.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "karna",
+      "suryaputra",
+      "radheya"
+    ]
   },
   {
     "name": "Kumbhakarna",
     "series": "Ramayana",
     "visual_spec": "Colossal towering rakshasa, massive broad chest, dark-olive/bronze skin, heavy gold armlets, spiked crown, giant iron mace (gada).",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "kumbhakarna",
+      "kumbhakaran"
+    ]
   },
   {
     "name": "Rama",
     "series": "Ramayana",
     "visual_spec": "Tall noble prince, serene blue-grey skin, matted-or-crowned dark hair, saffron-gold dhoti, Kodanda bow and quiver, calm righteous eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "rama",
+      "ram",
+      "shri ram"
+    ]
   },
   {
     "name": "Lakshmana",
     "series": "Ramayana",
     "visual_spec": "Athletic alert warrior, fair-golden skin, saffron-and-white forest dhoti, bow always drawn/ready, sharp protective eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "lakshmana",
+      "lakshman"
+    ]
   },
   {
     "name": "Hanuman",
     "series": "Ramayana / Puranas",
     "visual_spec": "Muscular vanara hero, warm golden-orange fur, glowing golden gada (mace), sacred thread, saffron dhoti, fierce yet devoted eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "hanuman",
+      "bajrangbali",
+      "maruti"
+    ]
   },
   {
     "name": "Ravana",
     "series": "Ramayana",
     "visual_spec": "Towering Lanka king, 10-head silhouette or main fierce crowned head with thick mustache, dark-purple & gold armor, Rudra Veena or Chandrahas sword.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "ravana",
+      "ravan",
+      "dashanana"
+    ]
   },
   {
     "name": "Shiva",
     "series": "Puranas",
     "visual_spec": "Ash-smeared pale-blue skin, crescent moon in matted jata hair, blue Neelkanth throat, tiger-skin dhoti, Trishula trident, calm Third Eye.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "shiva",
+      "shiv",
+      "mahadev",
+      "shankar"
+    ]
   },
   {
     "name": "Arjuna",
     "series": "Mahabharata",
     "visual_spec": "Lean master archer, medium-wheatish skin, ornate Pandava crown, emerald-gold armor, Gandiva bow, razor-focused eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "arjuna",
+      "arjun",
+      "partha"
+    ]
   },
   {
     "name": "Bhima",
     "series": "Mahabharata",
     "visual_spec": "Broad-shouldered powerhouse, muscular build, thick mustache, red-gold dhoti, massive golden-iron gada (mace), fierce confident grin.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "bhima",
+      "bhim",
+      "bheema"
+    ]
   },
   {
     "name": "Ashwatthama",
     "series": "Mahabharata",
     "visual_spec": "Gaunt intense warrior, glowing forehead mani gem (or bleeding wound post-curse), dark tattered armor, wild hair, haunted eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "ashwatthama",
+      "ashwathama"
+    ]
   },
   {
     "name": "Draupadi",
     "series": "Mahabharata",
     "visual_spec": "Regal fire-born queen, dark-radiant skin, flowing crimson-gold saree, long unbound dark hair, fierce dignified almond eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "draupadi",
+      "panchali"
+    ]
   },
   {
     "name": "Narasimha",
     "series": "Puranas",
     "visual_spec": "Half-man half-lion avatar, glowing golden-white mane, blazing amber eyes, sharp claws, ornate gold crown and pitambara dhoti.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "narasimha",
+      "narsimha"
+    ]
   },
   {
     "name": "Pandu",
     "series": "Mahabharata",
     "visual_spec": "Fair/pale royal warrior, gold crown, white-gold dhoti, bow.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "pandu"
+    ]
   },
   {
     "name": "Gandhari",
     "series": "Mahabharata",
     "visual_spec": "Regal queen, crimson-gold saree, signature white blindfold.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
-    "image_ref": ""
+    "image_ref": "",
+    "aliases": [
+      "gandhari"
+    ]
   },
   {
     "name": "Parashurama",
     "series": "Puranas / Mahabharata",
     "visual_spec": "Long matted hair, sage beard, saffron dhoti, battle axe Parashu, fierce eyes.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": "",
+    "aliases": [
+      "parashurama",
+      "parshuram",
+      "parashuram"
+    ]
+  },
+  {
+    "name": "Bhishma",
+    "aliases": [
+      "bhishma",
+      "bhisma",
+      "pitamah"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Towering elder warrior-sage, long silver beard, white-gold royal armor, bow and quiver, calm unshakeable eyes.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   }
