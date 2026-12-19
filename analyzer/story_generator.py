@@ -225,8 +225,15 @@ def _load_master_prompt() -> str:
     return "USER INPUT\n\nSTORY SCRIPT:\n{story_script}\n\nADDITIONAL REFERENCES:\n{additional_references}"
 
 
-def _get_gemini_api_key() -> str | None:
-    """Safely read GEMINI_API_KEY from environment or Streamlit secrets."""
+def _get_gemini_api_key(api_key_override: str | None = None) -> str | None:
+    """Safely read GEMINI_API_KEY from override, .env/environment, or Streamlit secrets."""
+    if api_key_override and api_key_override.strip():
+        return api_key_override.strip()
+    try:
+        from dotenv import load_dotenv
+        load_dotenv()
+    except Exception:
+        pass
     key = os.environ.get("GEMINI_API_KEY")
     if key:
         return key.strip()
@@ -334,6 +341,98 @@ def evaluate_viral_guardrails(script_text: str, cta_mode: str) -> dict[str, Any]
         "hook_score": hook_score,
         "badge_text": badge_text,
     }
+
+
+def generate_fresh_story_with_gemini(
+    topic: str = "",
+    model_name: str = "gemini-3.8-flash",
+    hook_archetype: str = "Auto / Rotate",
+    cta_mode: str = "Part-2 Cliffhanger",
+    api_key_override: str | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Generate a fresh, non-repeating structured 5-beat story JSON using google-genai."""
+    api_key = _get_gemini_api_key(api_key_override)
+    if not api_key:
+        return None, "GEMINI_API_KEY not found in .env, Streamlit secrets, or sidebar."
+
+    used_titles = load_used_stories()
+    used_list_str = ", ".join(used_titles[-40:]) if used_titles else "None"
+
+    system_instruction = (
+        "You are an expert Indian mythology Reels scriptwriter for @puranic._tales.\n"
+        "- Language: Natural, punchy Hinglish (Roman script) — NO formal textbook Hindi, NO English filler.\n"
+        "- Target Length: 140-175 words (~55-75s at 1.15x-1.2x voiceover pacing).\n"
+        "- Strict 5-Beat Structure:\n"
+        "  1. Beat 1 — Statement/Paradox Hook (0-3s, max 16 words): Immediate contradiction, unfair fate, or high-stakes mystery. NEVER start with 'Aaj hum', 'Kya aapko pata hai', '3 secrets', or 'Namaskar'.\n"
+        "  2. Beat 2 — Immediate Conflict (3-18s): Drop straight into crisis with max 2 named characters.\n"
+        "  3. Beat 3 — Impossible Rule/Escalation (18-42s): Exact curse, boon, or constraint.\n"
+        "  4. Beat 4 — Emotional/Divine Payoff (42-60s): Resolution in 2 crisp high-contrast lines.\n"
+        "  5. Beat 5 — Share or Cliffhanger CTA (60-75s): Part-2 cliffhanger bridge or emotional DM-share trigger. Strictly ban 'Aisi hi aur kahaniyon ke liye follow karein'.\n"
+        "Output ONLY valid JSON with keys: title, epic, scriptural_source, hook_archetype, hook_line, frame_1_visual, "
+        "beat_map (dict with keys '0-3s', '3-18s', '18-42s', '42-60s', '60-75s'), full_script, cta_type, word_count."
+    )
+
+    topic_line = f"Requested Topic: {topic.strip()}" if topic.strip() else "Topic: Pick a fresh, lesser-known, high-curiosity Puranic mystery."
+    user_prompt = (
+        f"{topic_line}\n"
+        f"Hook Archetype: {hook_archetype}\n"
+        f"CTA Mode: {cta_mode}\n"
+        f"NEVER repeat any of these already-used stories: [{used_list_str}]\n"
+        "Return ONLY the JSON object."
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        candidates = [model_name, "gemini-2.5-flash", "gemini-flash-latest"]
+        last_err = "unknown error"
+        for m in candidates:
+            try:
+                resp = client.models.generate_content(
+                    model=m,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        response_mime_type="application/json",
+                    ),
+                )
+                raw = (getattr(resp, "text", None) or "").strip()
+                if not raw:
+                    continue
+                data = json.loads(raw)
+                title = data.get("title", "Untitled Puranic Story")
+                if title and title not in used_titles:
+                    used_titles.append(title)
+                    save_used_stories(used_titles)
+
+                hook_line = data.get("hook_line", title)
+                beat_map = data.get("beat_map", {})
+                story_dict: dict[str, Any] = {
+                    "title": title,
+                    "epic": data.get("epic", "Puranas"),
+                    "format": data.get("hook_archetype", hook_archetype),
+                    "target_runtime": "55s–75s",
+                    "hook_options": [hook_line],
+                    "best_hook": hook_line,
+                    "frame_1_visual": data.get("frame_1_visual", ""),
+                    "direction_beats": beat_map,
+                    "viral_trigger": data.get("cta_type", cta_mode),
+                    "source_reference": data.get("scriptural_source", "Puranas"),
+                    "full_script_override": data.get("full_script", ""),
+                }
+                story_dict["claude_master_prompt"] = build_claude_ready_master_prompt(story_dict, hook_line)
+                return story_dict, f"Generated by `{m}`"
+            except Exception as e:
+                err_str = str(e)
+                if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                    return None, "Rate limit (429) hit on Gemini Free Tier — wait a few seconds and try again."
+                last_err = err_str.splitlines()[0][:100]
+                continue
+        return None, f"Gemini generation failed: {last_err}"
+    except Exception as e:
+        return None, f"Gemini SDK error: {str(e).splitlines()[0][:100]}"
 
 
 def generate_hinglish_story_with_meta(

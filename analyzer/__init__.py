@@ -17,6 +17,7 @@ from .story_generator import (
     build_full_story_direction,
     estimate_narration_stats,
     evaluate_viral_guardrails,
+    generate_fresh_story_with_gemini,
     generate_stories,
     get_next_unused_story,
     get_story_pool_stats,
