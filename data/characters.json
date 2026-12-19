@@ -530,5 +530,243 @@
     "visual_spec": "Fierce divine goddess, warm golden-bronze skin, long flowing dark hair with tall gold crown and radiant halo, deep crimson-and-gold silk saree, multiple articulated arms holding golden trishul, chakra, sword, and lotus, bold fearless eyes, visible pin joints.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
+  },
+  {
+    "name": "Indra",
+    "aliases": [
+      "indra",
+      "devraj indra",
+      "shakra",
+      "suresh"
+    ],
+    "series": "Puranas",
+    "visual_spec": "King of Devas, warm golden-tan skin, tall jewel-studded gold crown, royal blue-and-gold dhoti with billowing sash, glowing golden Vajra thunderbolt weapon in right hand, commanding royal posture, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Surya Dev",
+    "aliases": [
+      "surya",
+      "surya dev",
+      "bhaskara",
+      "aditya"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Radiant sun god, glowing golden-amber skin, fiery golden halo ring behind head, tall solar gold crown, bright orange-and-gold silk dhoti, holding two blooming pink lotuses, serene powerful gaze, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Yama",
+    "aliases": [
+      "yama",
+      "yamraj",
+      "dharmaraj yama"
+    ],
+    "series": "Puranas",
+    "visual_spec": "God of dharma and death, deep dark slate-blue skin, heavy spiked gold crown, dark crimson-and-black royal dhoti with gold trim, holding a gleaming black danda mace and coiled golden noose (pasha), stern solemn eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Agni",
+    "aliases": [
+      "agni",
+      "agni dev"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Fire deity, bright vermilion-orange skin with glowing yellow rim light, flame-shaped golden crown, fiery crimson-and-gold dhoti, sacred thread, holding flaming torch/spear, intense dynamic eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Vayu",
+    "aliases": [
+      "vayu",
+      "vayu dev",
+      "pavan",
+      "pavan dev"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Wind deity, pale sky-blue skin, sleek gold crown, flowing silver-white and teal silk dhoti with billowing scarf reacting to breeze, holding a white fluttering pennant flag, swift energetic stance, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Garuda",
+    "aliases": [
+      "garuda",
+      "garud",
+      "vainateya"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Divine eagle mount of Vishnu, golden-amber torso with crisp white-and-red layered feather wings, sharp curved golden beak, tall gold crown, crimson silk dhoti, broad articulated wing joints, noble fierce eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Hiranyakashipu",
+    "aliases": [
+      "hiranyakashipu",
+      "hiranyakashyap"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Tyrant asura king, towering muscular dark bronze body, tall spiked gold crown, thick dark moustache and furious arched eyebrows, deep maroon-and-black armour with heavy gold shoulder plates, holding a heavy studded mace, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Prahlada",
+    "aliases": [
+      "prahlada",
+      "prahlad",
+      "bhakt prahlad"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Young devoted boy, warm medium skin, soft curly dark hair with small gold headband, simple saffron-and-white silk dhoti, hands folded calmly in namaste, peaceful fearless almond eyes, smaller chibi-puppet proportions, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Mahishasura",
+    "aliases": [
+      "mahishasura",
+      "mahishasur"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Powerful buffalo-demon king, dusky charcoal-bronze skin, large curved dark buffalo horns beneath a gold crown, heavy crimson-and-black battle armour, thick gold armlets, holding a heavy curved sword, fierce defiant expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Shishupala",
+    "aliases": [
+      "shishupala",
+      "shishupal"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Arrogant Chedi king, warm tan skin, pointed dark moustache, tall gold royal crown, dark emerald-and-gold dhoti with crimson sash, sneering bold eyebrows, holding a royal sword, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Jarasandha",
+    "aliases": [
+      "jarasandha",
+      "jarasandh"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Massive Magadha emperor, broad dark bronze torso, heavy spiked gold crown, thick dark beard, dark brown-and-gold battle dhoti and armour, massive arms holding a heavy iron gada mace, imposing wrathful expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Surpanakha",
+    "aliases": [
+      "surpanakha",
+      "shurpanakha"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Rakshasi princess, dusky bronze-grey skin, long wild dark hair with sharp gold headpiece, deep purple-and-black saree with crimson border, dramatic curved eyebrows, expressive sharp eyes, gold bangles, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Kali",
+    "aliases": [
+      "kali",
+      "maa kali",
+      "mahakali",
+      "bhadrakali"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Fierce cosmic goddess, deep midnight-blue skin, long untamed flowing black hair, glowing crimson almond eyes, subtle red tilak, deep crimson-and-gold saree accent, four articulated arms holding curved sword and lotus, radiant aura, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Lakshmi",
+    "aliases": [
+      "lakshmi",
+      "maa lakshmi",
+      "mahalakshmi"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Goddess of prosperity, warm luminous golden skin, tall ornate gold crown with radiant halo, deep magenta-pink and gold silk saree, layered gold necklaces and jhumkas, holding two pink lotuses, gentle serene smile, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Saraswati",
+    "aliases": [
+      "saraswati",
+      "maa saraswati",
+      "sharda"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Goddess of wisdom, fair luminous skin, tall delicate gold crown, pure ivory-white saree with gold border, pearl garlands, holding a wooden veena instrument and palm-leaf scripture, calm graceful expression, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Parvati",
+    "aliases": [
+      "parvati",
+      "maa parvati",
+      "gauri",
+      "uma"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Divine mother and consort of Shiva, warm golden-tan skin, dark hair with crescent-shaped gold headpiece and red bindi, emerald-green and crimson silk saree with gold border, gold jhumkas and bangles, warm compassionate eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Narada Muni",
+    "aliases": [
+      "narada",
+      "narad",
+      "narad muni",
+      "devarshi narada"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Wandering celestial sage, warm fair-tan skin, high neatly tied topknot hair, white sandalwood tilak, simple saffron-and-white draped dhoti, holding a wooden ektara/veena and small brass kartal cymbals, joyful knowing smile, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Vishwamitra",
+    "aliases": [
+      "vishwamitra",
+      "vishwamitr",
+      "rishi vishwamitra"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Powerful royal sage, warm bronze-tan skin, long tied dark-grey matted hair and beard, saffron-orange dhoti, rudraksha mala, white janeu, wooden kamandalu water pot and tall staff, sharp commanding eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Valmiki",
+    "aliases": [
+      "valmiki",
+      "maharshi valmiki"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Revered epic poet-sage, warm tan skin, flowing silver-white hair and long beard, simple cream-and-saffron dhoti, rudraksha beads, holding a palm-leaf manuscript and stylus reed pen, serene wise eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Nandi",
+    "aliases": [
+      "nandi",
+      "nandi dev"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Devoted sacred bull guardian of Shiva, strong articulated pure-white bull body with warm shading, curved golden-tipped horns, crimson-and-gold decorative cloth drape over back, brass neck bell garland, gentle loyal eyes, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
   }
 ]
