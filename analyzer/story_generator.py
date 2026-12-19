@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from pathlib import Path
@@ -101,11 +102,79 @@ def _load_master_prompt() -> str:
     return "USER INPUT\n\nSTORY SCRIPT:\n{story_script}\n\nADDITIONAL REFERENCES:\n{additional_references}"
 
 
+def _get_gemini_api_key() -> str | None:
+    """Safely read GEMINI_API_KEY from environment or Streamlit secrets."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if key:
+        return key.strip()
+    try:
+        import streamlit as st
+        secret_key = st.secrets.get("GEMINI_API_KEY")
+        if secret_key:
+            return str(secret_key).strip()
+    except Exception:
+        pass
+    return None
+
+
+def generate_hinglish_story_with_gemini(
+    title: str,
+    epic: str,
+    hook: str,
+    beats: dict[str, Any],
+    source: str,
+) -> str:
+    """Generate an engaging spoken Hinglish script using Gemini 3.8 Flash, or return '' on fallback."""
+    api_key = _get_gemini_api_key()
+    if not api_key:
+        return ""
+
+    beats_summary = "\n".join(f"- {k}: {v}" for k, v in beats.items())
+    prompt = f"""Write a gripping, cinematic, emotionally engaging spoken Hinglish voiceover script (90-125 words, ~38-50s speaking time) for the Instagram mythology page @puranic._tales.
+
+Story Title: {title}
+Epic: {epic}
+Scriptural Source: {source}
+Required Opening Line (use this exact hook as the first line): {hook}
+
+Story Beats & Facts:
+{beats_summary}
+
+Strict Rules:
+- Open with the exact provided hook as the first line.
+- Include the real scriptural facts, dramatic twist, and character moments from the beats/source.
+- Strictly NO English outline notes, NO bullet numbers (1., 2., 3.), NO literal "CTA:" or "Hook:" labels, and NO generic filler sentences.
+- End with a short, natural story-specific question + follow line (@puranic._tales).
+- Output ONLY the spoken script text."""
+
+    try:
+        from google import genai
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=prompt,
+        )
+        text = (getattr(response, "text", None) or "").strip()
+        return text
+    except Exception:
+        return ""
+
+
 def build_full_hinglish_script(story: dict[str, Any], chosen_hook: str) -> str:
-    """Build a pure, natural ~85-120 word spoken Hinglish voiceover script (no beat leaks)."""
+    """Build a pure, natural ~90-125 word spoken Hinglish voiceover script."""
     clean_hook = re.sub(r"[*_`#>\[\]()]", "", chosen_hook).strip()
     if clean_hook and clean_hook[-1] not in ".!?":
         clean_hook += "?"
+
+    gemini_script = generate_hinglish_story_with_gemini(
+        title=story.get("title", ""),
+        epic=story.get("epic", "Puranas"),
+        hook=clean_hook,
+        beats=story.get("direction_beats", {}),
+        source=story.get("source_reference", ""),
+    )
+    if gemini_script:
+        return gemini_script
 
     raw_epic = story.get("epic", "Puranas")
     epic_spoken = "Vedic aur Puranic" if "mixed" in raw_epic.lower() or "vedic" in raw_epic.lower() else raw_epic
