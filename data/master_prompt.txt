@@ -36,6 +36,7 @@
 ## 6. STORY SCRIPT
 {story_script}
 
-## 7. WORKFLOW & DELIVERY
+## 7. WORKFLOW & DELIVERY (Token-Efficient)
 1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (hands, branding, no SFX, zero glitches).
-Deliver: Final MP4 (or scene prompts if direct render unavailable) + timestamped scene list + brief assumptions.
+- Output Rules: Zero fluff—no intros, outros, or restating these rules. Reference characters by short ID (e.g., [KRISHNA]) in scenes instead of repeating descriptions.
+- Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable) + max 3 short assumptions.
