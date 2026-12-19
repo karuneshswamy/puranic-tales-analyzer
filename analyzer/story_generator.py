@@ -18,6 +18,89 @@ DEFAULT_EXCLUDED_TOPICS = {
     "narayani sena",
 }
 
+USED_STORIES_PATH = Path(__file__).resolve().parent.parent / "data" / "used_stories.json"
+
+
+def load_used_stories(used_path: Path = USED_STORIES_PATH) -> list[str]:
+    """Load list of already-used story titles from data/used_stories.json."""
+    if not used_path.exists():
+        used_path.write_text("[]", encoding="utf-8")
+        return []
+    try:
+        return json.loads(used_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def save_used_stories(titles: list[str], used_path: Path = USED_STORIES_PATH) -> None:
+    """Persist list of used story titles to data/used_stories.json."""
+    used_path.write_text(json.dumps(titles, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def reset_used_stories(used_path: Path = USED_STORIES_PATH) -> None:
+    """Clear data/used_stories.json to start fresh."""
+    save_used_stories([], used_path)
+
+
+def get_next_unused_story(
+    bank_path: Path,
+    used_path: Path = USED_STORIES_PATH,
+    epic_filter: str = "All",
+    format_filter: str = "All",
+    exclude_already_posted: bool = True,
+    hook_intensity: str = "Shock / Paradox",
+) -> tuple[dict[str, Any] | None, bool]:
+    """Pick a random unused story, save it to used_stories.json, and auto-reset if exhausted."""
+    bank = load_stories_bank(bank_path)
+    filtered: list[dict[str, Any]] = []
+    for item in bank:
+        if epic_filter != "All" and item.get("epic") != epic_filter:
+            continue
+        if format_filter != "All" and item.get("format") != format_filter:
+            continue
+        if exclude_already_posted:
+            tags = {t.lower() for t in item.get("avoid_overlap_tags", [])}
+            title_l = item.get("title", "").lower()
+            if any(ex in title_l or ex in tags for ex in DEFAULT_EXCLUDED_TOPICS):
+                continue
+        filtered.append(item)
+
+    if not filtered:
+        return None, False
+
+    used = load_used_stories(used_path)
+    used_set = set(used)
+    unused = [s for s in filtered if s.get("title") not in used_set]
+
+    was_reset = False
+    if not unused:
+        # Exhausted all matching stories; reset history and reshuffle
+        used = []
+        unused = filtered
+        was_reset = True
+
+    chosen = random.choice(unused)
+    used.append(chosen.get("title", ""))
+    save_used_stories(used, used_path)
+
+    hooks = list(chosen.get("hook_options", []))
+    if hooks:
+        if hook_intensity == "Ranking / Curiosity" and len(hooks) > 1:
+            best_hook = hooks[1]
+        elif hook_intensity == "Emotional / Goosebumps" and len(hooks) > 2:
+            best_hook = hooks[2]
+        else:
+            best_hook = hooks[0]
+    else:
+        best_hook = chosen.get("title", "")
+
+    story_dict = {
+        **chosen,
+        "best_hook": best_hook,
+    }
+    story_dict["claude_master_prompt"] = build_claude_ready_master_prompt(story_dict, best_hook)
+    return story_dict, was_reset
+
 
 def load_stories_bank(bank_path: Path) -> list[dict[str, Any]]:
     """Load the local mythology story bank JSON."""

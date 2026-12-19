@@ -15,7 +15,9 @@ from .story_generator import (
     build_full_story_direction,
     estimate_narration_stats,
     generate_stories,
+    get_next_unused_story,
     load_stories_bank,
+    reset_used_stories,
 )
 
 __all__ = [

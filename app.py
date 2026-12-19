@@ -27,7 +27,9 @@ from analyzer.story_generator import (
     estimate_narration_stats,
     generate_hinglish_story_with_meta,
     generate_stories,
+    get_next_unused_story,
     load_stories_bank,
+    reset_used_stories,
 )
 from analyzer.video_checks import analyze_video
 from analyzer.voice_generator import VOICE_PRESETS, generate_voiceover_mp3
@@ -743,16 +745,39 @@ def main() -> None:
         )
 
     exclude_posted = st.checkbox("Exclude already-posted topics (e.g., Kumbhakarna, Jatayu, Narayani Sena)", value=True)
-    if st.button("✨ Generate Stories", type="primary"):
-        bank = load_stories_bank(STORIES_BANK_PATH)
-        st.session_state["generated_stories"] = generate_stories(
-            bank=bank,
-            count=int(story_count),
-            epic_filter=epic_filter,
-            format_filter=format_filter,
-            exclude_already_posted=exclude_posted,
-            hook_intensity=hook_intensity,
-        )
+    btn_c1, btn_c2, btn_c3 = st.columns([1.2, 1, 1])
+    with btn_c1:
+        if st.button("🎲 Generate New Story Idea", type="primary"):
+            next_story, was_reset = get_next_unused_story(
+                bank_path=STORIES_BANK_PATH,
+                epic_filter=epic_filter,
+                format_filter=format_filter,
+                exclude_already_posted=exclude_posted,
+                hook_intensity=hook_intensity,
+            )
+            if was_reset:
+                st.toast("All stories used! History reset & reshuffled.", icon="🔄")
+            if next_story:
+                st.session_state["generated_stories"] = [next_story]
+                st.session_state.pop("pasted_script_override", None)
+            else:
+                st.warning("No stories matched the selected filters.")
+    with btn_c2:
+        if st.button("✨ Generate Batch"):
+            bank = load_stories_bank(STORIES_BANK_PATH)
+            st.session_state["generated_stories"] = generate_stories(
+                bank=bank,
+                count=int(story_count),
+                epic_filter=epic_filter,
+                format_filter=format_filter,
+                exclude_already_posted=exclude_posted,
+                hook_intensity=hook_intensity,
+            )
+            st.session_state.pop("pasted_script_override", None)
+    with btn_c3:
+        if st.button("🔄 Reset Story History"):
+            reset_used_stories()
+            st.toast("Story history cleared! Fresh rotation ready.", icon="✅")
 
     generated_stories = st.session_state.get("generated_stories", [])
     if generated_stories:
