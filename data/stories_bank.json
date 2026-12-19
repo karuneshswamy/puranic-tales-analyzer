@@ -660,5 +660,388 @@
       "ravana",
       "ramayana"
     ]
+  },
+  {
+    "title": "Barbarika's Severed Head",
+    "epic": "Mahabharata",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "3 baan mein Mahabharata khatam karne wale ka sar kyun kata?",
+      "Krishna ne Barbarika se uska sar kyun maang liya?",
+      "Ek kata hua sar jisne poori Mahabharata live dekhi!"
+    ],
+    "frame_1_visual": "Severed crowned head of Barbarika glowing on a hilltop overlooking the burning Kurukshetra battlefield.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Close-up of Barbarika's glowing eyes on a hilltop watching Kurukshetra.",
+      "3.0s – 20.0s": "Barbarika arrives with 3 divine arrows; Krishna tests his vow to fight for the losing side.",
+      "20.0s – 50.0s": "The paradox: whichever side he joins becomes the stronger side, wiping out everyone.",
+      "50.0s – 80.0s": "Barbarika offers his head; Krishna places it on a hill to witness the war as Khatu Shyam."
+    },
+    "viral_trigger": "Overpowered paradox + Khatu Shyam devotion",
+    "source_reference": "Skanda Purana (Khatu Shyam / Barbarika lore)",
+    "avoid_overlap_tags": [
+      "barbarika",
+      "khatu shyam",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Ashwatthama's Cursed Immortal Walk",
+    "epic": "Mahabharata",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "5000 saal se Ashwatthama aaj bhi zinda kyun bhatak raha hai?",
+      "Krishna ne Ashwatthama ko maut se badtar saza kyun di?",
+      "Mathe se behta khoon aur amar shraap — Ashwatthama ka sach!"
+    ],
+    "frame_1_visual": "Shadowy figure in dense mist with a glowing bleeding wound on his forehead.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Forehead gem ripped out in crimson light; instant mystery hook.",
+      "3.0s – 20.0s": "Night raid on the Pandava camp and Brahmashirsha Astra aimed at Uttara's unborn child.",
+      "20.0s – 50.0s": "Krishna's terrifying curse: wander alone for 3,000 years with an unhealing forehead wound.",
+      "50.0s – 80.0s": "Why locals near Asirgarh Fort still claim to see him."
+    },
+    "viral_trigger": "Eerie Kaliyuga mystery",
+    "source_reference": "Mahabharata, Sauptika Parva",
+    "avoid_overlap_tags": [
+      "ashwatthama",
+      "curse",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Why Brahma Has Only One Temple",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Srishti ke rachiyata Brahma ki pooja kyun nahi hoti?",
+      "Ek jhooth aur Ketaki ke phool ne Brahma ko shraap dilwaya!",
+      "Duniya mein Brahma ji ka sirf ek hi mandir kyun hai?"
+    ],
+    "frame_1_visual": "Brahma's four heads shadowed by a towering pillar of infinite fire (Jyotirlinga).",
+    "direction_beats": {
+      "0.0s – 3.0s": "Infinite fiery pillar splitting the cosmos; Brahma and Vishnu racing.",
+      "3.0s – 20.0s": "Brahma and Vishnu argue over supremacy; Shiva appears as an endless pillar of light.",
+      "20.0s – 50.0s": "Brahma recruits the Ketaki flower to lie that he reached the top.",
+      "50.0s – 80.0s": "Shiva's curse: no temples for Brahma, and Ketaki banned from Shiva worship."
+    },
+    "viral_trigger": "Forbidden lore + Pushkar temple fact",
+    "source_reference": "Shiva Purana & Padma Purana",
+    "avoid_overlap_tags": [
+      "brahma",
+      "ketaki",
+      "shiva",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Takshaka & King Parikshit",
+    "epic": "Mahabharata",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Hawa mein bane ek-khambhe ke mahal mein bhi Raja Parikshit kaise mare?",
+      "7 din ka shraap aur ek chhota sa keeda — Takshaka ki chaal!",
+      "Maut se bachne ka sabse bada killa bhi Takshaka ko nahi rok paaya!"
+    ],
+    "frame_1_visual": "Single-pillar palace suspended in mid-air with a tiny glowing worm emerging from a fruit.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Mid-air single-pillar fortress surrounded by guards; tiny worm transforming.",
+      "3.0s – 20.0s": "Rishi Shringi's 7-day Takshaka curse; Parikshit builds an impenetrable mid-air pillar palace.",
+      "20.0s – 50.0s": "Takshaka disguises himself as a tiny worm inside a fruit offered to the king.",
+      "50.0s – 80.0s": "At sunset on day 7, Takshaka reveals his giant form; destiny cannot be outrun."
+    },
+    "viral_trigger": "Locked-room mystery + fate twist",
+    "source_reference": "Mahabharata, Adi Parva & Bhagavata Purana",
+    "avoid_overlap_tags": [
+      "parikshit",
+      "takshaka",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Ekalavya's Hidden Revenge",
+    "epic": "Mahabharata",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Angootha dene ke baad Ekalavya ke saath kya hua? Koi nahi jaanta!",
+      "Khud Shri Krishna ko Ekalavya ko kyun maarna pada?",
+      "Ekalavya ki kahani angoothe par khatam nahi hui thi!"
+    ],
+    "frame_1_visual": "Ekalavya shooting arrows with four fingers in dark storm clouds facing Krishna's silhouette.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Four-finger bow draw in storm light; shocking question hook.",
+      "3.0s – 20.0s": "After losing his thumb, Ekalavya mastered four-finger archery and became king of Nishadas.",
+      "20.0s – 50.0s": "He allied with Jarasandha and attacked Krishna's Dwarka/Mathura.",
+      "50.0s – 80.0s": "Why Krishna had to slay him before Kurukshetra so Pandavas could survive."
+    },
+    "viral_trigger": "Unknown sequel to a famous story",
+    "source_reference": "Mahabharata, Udyoga & Drona Parva",
+    "avoid_overlap_tags": [
+      "eklavya",
+      "krishna",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Shani Dev's Gaze on Ganesha",
+    "epic": "Puranas",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ganesh ji ke janm par Shani Dev ne apni nazar kyun jhuka li thi?",
+      "Shani Dev ki ek nazar ne baal Ganesh ka sar kaise uda diya?",
+      "Maa Parvati ke ek shraap ki kahani jab Shani Dev ne upar dekha!"
+    ],
+    "frame_1_visual": "Shani Dev staring strictly at the floor while Parvati insists he look at baby Ganesha.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Shani Dev's eyes locked to the floor with dark cosmic aura.",
+      "3.0s – 20.0s": "All gods celebrate Ganesha's birth; Shani Dev refuses to look because of his wife's curse.",
+      "20.0s – 50.0s": "Parvati insists; the moment Shani looks, Ganesha's head vanishes.",
+      "50.0s – 80.0s": "Vishnu brings the elephant head on Garuda and restores Ganesha."
+    },
+    "viral_trigger": "Lesser-known Puranic origin story",
+    "source_reference": "Brahma Vaivarta Purana (Ganapati Khanda)",
+    "avoid_overlap_tags": [
+      "shani",
+      "ganesha",
+      "parvati",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Why Tulsi Never Touches Ganesha",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Har pooja mein lagne wali Tulsi Ganesh ji ko kyun nahi chadhti?",
+      "Ganesh ji aur Tulsi ke beech ka wo shraap jo aaj bhi chalta hai!",
+      "Is ek wajah se Ganesh pooja mein Tulsi bilkul mana hai!"
+    ],
+    "frame_1_visual": "A glowing green Tulsi leaf stopped by a golden barrier in front of Ganesha.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Tulsi leaf hovering before Ganesha's lotus feet with a forbidden glow.",
+      "3.0s – 20.0s": "Tulsi sees Ganesha meditating by the Ganga and proposes marriage.",
+      "20.0s – 50.0s": "Ganesha politely refuses; Tulsi curses him to have two marriages.",
+      "50.0s – 80.0s": "Ganesha curses her to marry a demon (Shankhachuda) and become a plant banned from his worship."
+    },
+    "viral_trigger": "Everyday ritual explained",
+    "source_reference": "Ganesha Purana / Brahma Vaivarta Purana",
+    "avoid_overlap_tags": [
+      "tulsi",
+      "ganesha",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Kumbhakarna's Twisted Boon",
+    "epic": "Ramayana",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Kumbhakarna ne maanga tha Indrasana, par muh se Nidrasana kaise nikla?",
+      "Devi Saraswati ne Kumbhakarna ki jeebh kyun palat di?",
+      "Ek shabd ki galti jisne Kumbhakarna ko 6 mahine sula diya!"
+    ],
+    "frame_1_visual": "Colossal Kumbhakarna kneeling before Brahma as Saraswati's golden light touches his tongue.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Brahma glowing above kneeling Kumbhakarna; golden light on his tongue.",
+      "3.0s – 20.0s": "Indra panics that Kumbhakarna will ask for Indrasana (throne of Indra).",
+      "20.0s – 50.0s": "Devi Saraswati sits on Kumbhakarna's tongue; he says Nidrasana (eternal sleep).",
+      "50.0s – 80.0s": "Ravana begs Brahma to soften it to 6 months sleep, 1 day awake."
+    },
+    "viral_trigger": "Wordplay twist + Ramayana lore",
+    "source_reference": "Valmiki Ramayana, Uttara Kanda",
+    "avoid_overlap_tags": [
+      "ramayana",
+      "saraswati",
+      "brahma"
+    ]
+  },
+  {
+    "title": "The Curse of Gandhari's Blindfold",
+    "epic": "Mahabharata",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Jab Gandhari ne apni patti kholi toh Duryodhana ka sharir vajra ka kyun bana?",
+      "Ek chhoti si galti jisne Duryodhana ki maut tay kar di!",
+      "Gandhari ki aankhon ki wo shakti jo Krishna ne bhi maani!"
+    ],
+    "frame_1_visual": "Gandhari untying her white blindfold with blinding golden energy radiating from her eyes.",
+    "direction_beats": {
+      "0.0s – 3.0s": "White blindfold falling away; golden beams from Gandhari's eyes.",
+      "3.0s – 20.0s": "Gandhari tells Duryodhana to come completely unclothed so her tapasya turns his body to diamond.",
+      "20.0s – 50.0s": "Krishna tricks him into covering his waist/thighs with leaves.",
+      "50.0s – 80.0s": "His entire body becomes vajra except his thighs — the exact spot Bhima strikes."
+    },
+    "viral_trigger": "Tactical twist + dramatic reveal",
+    "source_reference": "Mahabharata, Shalya Parva",
+    "avoid_overlap_tags": [
+      "gandhari",
+      "duryodhana",
+      "krishna",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Sage Durvasa & Ambarisha",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Jab Sudarshana Chakra ne Sage Durvasa ko teeno lokon mein daudaya!",
+      "Ek bhakt ke liye Bhagwan Vishnu ne apne rishi ko bhi nahi bakhsha!",
+      "Durvasa Muni ka gussa jab unhi par bhari pad gaya!"
+    ],
+    "frame_1_visual": "Spinning blazing Sudarshana Chakra chasing a terrified sage across starry cosmos.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Blazing Sudarshana Chakra pursuing Durvasa across cosmic clouds.",
+      "3.0s – 20.0s": "King Ambarisha breaks his Ekadashi fast with a drop of water; Durvasa summons Kritya demon.",
+      "20.0s – 50.0s": "Sudarshana Chakra destroys the demon and chases Durvasa to Brahma and Shiva.",
+      "50.0s – 80.0s": "Vishnu says He is bound to His devotee; only Ambarisha's forgiveness stops the Chakra."
+    },
+    "viral_trigger": "Cosmic chase + devotee power",
+    "source_reference": "Bhagavata Purana, Skandha 9",
+    "avoid_overlap_tags": [
+      "durvasa",
+      "ambarisha",
+      "vishnu",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Rahu & Ketu's Silent Secret",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Surya aur Chandra grahan ke peeche Rahu-Ketu ka asli badla kya hai?",
+      "Amrit ki ek boond ne ek Asura ko do grahon mein kaise baant diya?",
+      "Mohini Avatar ka wo pal jab Sudarshana Chakra chala!"
+    ],
+    "frame_1_visual": "Dark shadow of Rahu's severed head eclipsing a blazing golden Sun.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Solar eclipse silhouette with glowing golden corona.",
+      "3.0s – 20.0s": "Samudra Manthan: Swarbhanu disguises as a Devta and drinks Amrita.",
+      "20.0s – 50.0s": "Surya and Chandra alert Vishnu; Sudarshana slices his head, creating immortal Rahu and Ketu.",
+      "50.0s – 80.0s": "Why Rahu and Ketu still swallow the Sun and Moon during eclipses."
+    },
+    "viral_trigger": "Astronomy + mythology connection",
+    "source_reference": "Bhagavata Purana & Mahabharata (Adi Parva)",
+    "avoid_overlap_tags": [
+      "rahu",
+      "ketu",
+      "surya",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Vikarna, the Only Kaurava Who Spoke Up",
+    "epic": "Mahabharata",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "100 Kauravon mein se sirf ek bhai Draupadi ke liye khada hua tha!",
+      "Vikarna ne sabha mein Duryodhana ka virodh kyun kiya?",
+      "Sabse nek Kaurava jise Bhima ko rote hue maarna pada!"
+    ],
+    "frame_1_visual": "Lone young Kaurava prince standing up in a silent dark royal court.",
+    "direction_beats": {
+      "0.0s – 3.0s": "One young prince standing alone against 99 seated brothers.",
+      "3.0s – 20.0s": "During Draupadi's vastraharan, even Bhishma and Drona stay silent — Vikarna speaks up.",
+      "20.0s – 50.0s": "He declares the dice game illegal; Karna silences him.",
+      "50.0s – 80.0s": "On Day 14, Vikarna fights out of duty and Bhima weeps after slaying him."
+    },
+    "viral_trigger": "Unsung hero + emotional respect",
+    "source_reference": "Mahabharata, Sabha & Drona Parva",
+    "avoid_overlap_tags": [
+      "vikarna",
+      "draupadi",
+      "bhima",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Surya's Shadow Wife Chhaya",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Surya Dev ki patni ne apni hi parchhai ko apni jagah kyun chhoda?",
+      "Chhaya aur Shani Dev ke janm ka sabse anokha rahasya!",
+      "Jab Surya Dev ko pata chala ki unki patni asli nahi thi!"
+    ],
+    "frame_1_visual": "A woman stepping out of her own glowing shadow in front of a blazing golden Sun.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Shadow figure separating from Sanjna in blazing golden light.",
+      "3.0s – 20.0s": "Sanjna cannot bear Surya's intense heat; she creates Chhaya from her shadow and leaves.",
+      "20.0s – 50.0s": "Chhaya raises Yama and gives birth to Shani Dev.",
+      "50.0s – 80.0s": "Yama's curse reveals the truth; Vishwakarma trims Surya's rays to reunite them."
+    },
+    "viral_trigger": "Mysterious Shani Dev origin",
+    "source_reference": "Markandeya Purana",
+    "avoid_overlap_tags": [
+      "surya",
+      "chhaya",
+      "shani",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Why Hanuman Forgot His Own Powers",
+    "epic": "Ramayana",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Hanuman ji apni hi shaktiyan kaise bhool gaye the?",
+      "Bachpan ki ek shararat jisne Hanuman ji ko sabse bada shraap dilwaya!",
+      "Jambavan ke ek shabd ne Hanuman ji ko Lanka paar karwa diya!"
+    ],
+    "frame_1_visual": "Little Bal Hanuman smiling innocently while sages cast a golden memory-lock aura.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Little Hanuman playfully floating near meditating sages.",
+      "3.0s – 20.0s": "Bal Hanuman's playful pranks disturb forest sages.",
+      "20.0s – 50.0s": "Sages curse him to forget his limitless strength until someone reminds him.",
+      "50.0s – 80.0s": "At the ocean shore, Jambavan reminds him — and Hanuman grows into a giant."
+    },
+    "viral_trigger": "Motivational metaphor + devotion",
+    "source_reference": "Valmiki Ramayana, Kishkindha & Sundara Kanda",
+    "avoid_overlap_tags": [
+      "hanuman",
+      "jambavan",
+      "ramayana"
+    ]
+  },
+  {
+    "title": "Jarasandha's Two-Half Body",
+    "epic": "Mahabharata",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Bhima ne Jarasandha ko do tukdon mein cheera, par wo phir kaise jud gaya?",
+      "Krishna ke ek patte ke ishare ne Jarasandha ka ant kaise kiya?",
+      "14 din ki kushti aur ek ajeeb sa vardaan — Jarasandha ka rahasya!"
+    ],
+    "frame_1_visual": "Krishna snapping a green leaf in half and throwing the two halves in opposite directions.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Krishna's hand tearing a leaf and tossing halves opposite ways.",
+      "3.0s – 20.0s": "Jarasandha was born in two halves and joined by demoness Jara.",
+      "20.0s – 50.0s": "Bhima tears him apart in wrestling, but the two halves snap back together!",
+      "50.0s – 80.0s": "Krishna signals with a leaf: Bhima tears him and throws the halves in opposite directions."
+    },
+    "viral_trigger": "Clever boss-fight mechanic",
+    "source_reference": "Mahabharata, Sabha Parva (Jarasandha-Vadha)",
+    "avoid_overlap_tags": [
+      "jarasandha",
+      "bhima",
+      "krishna",
+      "mahabharata"
+    ]
   }
 ]

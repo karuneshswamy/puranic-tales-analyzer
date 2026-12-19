@@ -16,6 +16,7 @@ from .story_generator import (
     estimate_narration_stats,
     generate_stories,
     get_next_unused_story,
+    get_story_pool_stats,
     load_stories_bank,
     reset_used_stories,
 )

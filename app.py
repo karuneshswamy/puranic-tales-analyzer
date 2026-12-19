@@ -28,6 +28,7 @@ from analyzer.story_generator import (
     generate_hinglish_story_with_meta,
     generate_stories,
     get_next_unused_story,
+    get_story_pool_stats,
     load_stories_bank,
     reset_used_stories,
 )
@@ -745,6 +746,14 @@ def main() -> None:
         )
 
     exclude_posted = st.checkbox("Exclude already-posted topics (e.g., Kumbhakarna, Jatayu, Narayani Sena)", value=True)
+    used_cnt, total_cnt = get_story_pool_stats(
+        bank_path=STORIES_BANK_PATH,
+        epic_filter=epic_filter,
+        format_filter=format_filter,
+        exclude_already_posted=exclude_posted,
+    )
+    st.caption(f"📊 **Used: {used_cnt} / {total_cnt} unique stories**")
+
     btn_c1, btn_c2, btn_c3 = st.columns([1.2, 1, 1])
     with btn_c1:
         if st.button("🎲 Generate New Story Idea", type="primary"):
@@ -756,10 +765,11 @@ def main() -> None:
                 hook_intensity=hook_intensity,
             )
             if was_reset:
-                st.toast("All stories used! History reset & reshuffled.", icon="🔄")
+                st.toast(f"All {total_cnt} stories used — reshuffling pool", icon="🔄")
             if next_story:
                 st.session_state["generated_stories"] = [next_story]
                 st.session_state.pop("pasted_script_override", None)
+                st.rerun()
             else:
                 st.warning("No stories matched the selected filters.")
     with btn_c2:
@@ -774,10 +784,12 @@ def main() -> None:
                 hook_intensity=hook_intensity,
             )
             st.session_state.pop("pasted_script_override", None)
+            st.rerun()
     with btn_c3:
         if st.button("🔄 Reset Story History"):
             reset_used_stories()
             st.toast("Story history cleared! Fresh rotation ready.", icon="✅")
+            st.rerun()
 
     generated_stories = st.session_state.get("generated_stories", [])
     if generated_stories:

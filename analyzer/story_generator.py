@@ -19,6 +19,33 @@ DEFAULT_EXCLUDED_TOPICS = {
 }
 
 USED_STORIES_PATH = Path(__file__).resolve().parent.parent / "data" / "used_stories.json"
+_SYS_RNG = random.SystemRandom()
+
+
+def get_story_pool_stats(
+    bank_path: Path,
+    used_path: Path = USED_STORIES_PATH,
+    epic_filter: str = "All",
+    format_filter: str = "All",
+    exclude_already_posted: bool = True,
+) -> tuple[int, int]:
+    """Return (used_count_in_pool, total_pool_count) for the current filters."""
+    bank = load_stories_bank(bank_path)
+    filtered_titles: set[str] = set()
+    for item in bank:
+        if epic_filter != "All" and item.get("epic") != epic_filter:
+            continue
+        if format_filter != "All" and item.get("format") != format_filter:
+            continue
+        if exclude_already_posted:
+            tags = {t.lower() for t in item.get("avoid_overlap_tags", [])}
+            title_l = item.get("title", "").lower()
+            if any(ex in title_l or ex in tags for ex in DEFAULT_EXCLUDED_TOPICS):
+                continue
+        filtered_titles.add(item.get("title", ""))
+
+    used_set = set(load_used_stories(used_path))
+    return len(filtered_titles & used_set), len(filtered_titles)
 
 
 def load_used_stories(used_path: Path = USED_STORIES_PATH) -> list[str]:
@@ -79,7 +106,7 @@ def get_next_unused_story(
         unused = filtered
         was_reset = True
 
-    chosen = random.choice(unused)
+    chosen = _SYS_RNG.choice(unused)
     used.append(chosen.get("title", ""))
     save_used_stories(used, used_path)
 
