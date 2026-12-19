@@ -21,6 +21,10 @@
   - Facial Life: Blink every 3–5s, micro eyebrow/eye shifts on emotional beats, smooth lip-sync matching narration emphasis.
 - Hand Rules (Strict): Accurate 5-finger geometry, clear thumb placement, natural shoulder→elbow→wrist→finger follow-through, readable silhouettes, consistent prop grips. NO detached/floating hands, stiff wrists, extra fingers, or prop clipping.
 - Dynamic Camera & Depth: True 30 FPS puppet rigging with 3-layer parallax (foreground dust/silhouettes, mid character rig, deep scenic background). Slow push-ins on reveals, quick whip-pans between speakers, slight impact screen-shake on hits, soft light rays/floating embers. No static slideshows or jitter.
+- Backgrounds & Color Palette (Cinematic, NOT Childish):
+  - Palette: Rich, moody, desaturated tones (~60% deep indigo/charcoal/burnt umber shadows, ~30% aged sandstone/misty bronze mid-tones, ~10% glowing gold #FFD21F rim lights, diya flames, or embers). NO neon colors, flat bright skies, pastel/candy tones, or pure white backgrounds.
+  - Depth & Texture: Layered temple arches, misty battlefields, torch-lit palaces, or dusk river ghats with subtle parchment grain, soft atmospheric haze, god-rays, and a gentle dark edge vignette so the characters pop clearly.
+  - Mood Match: Use warm amber/saffron dusk for emotional/devotional beats, stormy charcoal/crimson haze for war/curses, and deep twilight indigo with gold moonlight for cosmic/divine reveals.
 
 ## 4. CAPTIONS
 - Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
