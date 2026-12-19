@@ -1,0 +1,45 @@
+{
+  "account": "@puranic._tales",
+  "video": {
+    "target_width": 1080,
+    "target_height": 1920,
+    "target_aspect_ratio": "9:16",
+    "target_fps": 30,
+    "duration_green_min": 35,
+    "duration_green_max": 48,
+    "duration_yellow_max": 75,
+    "keyframe_timestamps": [0.0, 0.5, 1.5, 3.0],
+    "scene_cut_window_sec": 10.0,
+    "static_opening_threshold_sec": 4.0,
+    "scene_diff_threshold": 28.0
+  },
+  "audio": {
+    "dead_air_window_sec": 0.5,
+    "silence_threshold_db": -40.0,
+    "target_lufs": -14.0,
+    "quiet_warning_db_below_target": 6.0
+  },
+  "hook_transcript": {
+    "hook_window_sec": 5.0,
+    "ideal_word_count_min": 6,
+    "ideal_word_count_max": 10,
+    "default_model": "tiny"
+  },
+  "safe_zones": {
+    "top_px": 250,
+    "bottom_px": 320,
+    "left_px": 60,
+    "right_px": 120
+  },
+  "scoring_weights": {
+    "runtime_pacing": 25,
+    "audio_start": 25,
+    "hook_words": 20,
+    "visual_specs": 15,
+    "scene_cuts": 15
+  },
+  "verdicts": {
+    "strong_min": 80,
+    "trial_min": 60
+  }
+}

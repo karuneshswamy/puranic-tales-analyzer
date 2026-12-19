@@ -1,0 +1,32 @@
+{
+  "niche_brand": [
+    "#puranictales",
+    "#indianmythology",
+    "#sanatandharma",
+    "#hindumythology"
+  ],
+  "discovery_reach": [
+    "#mythologyfacts",
+    "#hinduhistory",
+    "#ancientindia",
+    "#reelsindia",
+    "#indianhistory",
+    "#puranas"
+  ],
+  "topic_map": {
+    "ramayana": ["#ramayana", "#valmikiramayana", "#jaishriram"],
+    "mahabharata": ["#mahabharata", "#mahabharat", "#kurukshetra"],
+    "kumbhakarna": ["#kumbhakarna", "#ramayana", "#valmikiramayana"],
+    "ravana": ["#ravana", "#lankapati", "#ramayana"],
+    "shani": ["#shanidev", "#shani", "#jyotish"],
+    "shiva": ["#mahadev", "#lordshiva", "#harharmahadev"],
+    "krishna": ["#lordkrishna", "#krishna", "#bhagavadgita"],
+    "hanuman": ["#hanuman", "#bajrangbali", "#hanumanji"],
+    "karna": ["#karna", "#suryaputra", "#mahabharata"],
+    "arjuna": ["#arjuna", "#mahabharata", "#gandiva"],
+    "vishnu": ["#lordvishnu", "#dashavatara", "#narayana"],
+    "astra": ["#brahmastra", "#divyastra", "#indianmythology"],
+    "kali": ["#maakali", "#shakti", "#tantra"],
+    "durga": ["#maadurga", "#navratri", "#shakti"]
+  }
+}

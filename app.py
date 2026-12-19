@@ -1,0 +1,675 @@
+"""PuranicTales Pre-Publish Reel Analyzer — Dark-Mode Streamlit Dashboard."""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+
+from analyzer.audio_checks import analyze_audio, check_ffmpeg_available, extract_audio_wav
+from analyzer.diagnostics import apply_safe_zone_overlay, run_diagnostics
+from analyzer.hook_transcript import transcribe_hook
+from analyzer.prompt_generator import generate_claude_fix_prompt
+from analyzer.seo_generator import generate_seo_package, suggest_topic
+from analyzer.story_generator import (
+    build_claude_ready_master_prompt,
+    build_claude_script_prompt,
+    build_full_story_direction,
+    generate_stories,
+    load_stories_bank,
+)
+from analyzer.video_checks import analyze_video
+
+BASE_DIR = Path(__file__).resolve().parent
+RULES_PATH = BASE_DIR / "rules.json"
+HASHTAGS_PATH = BASE_DIR / "hashtags.json"
+STORIES_BANK_PATH = BASE_DIR / "data" / "stories_bank.json"
+BACKLOG_PATH = BASE_DIR / "data" / "story_backlog.csv"
+HISTORY_PATH = BASE_DIR / "data" / "history.csv"
+
+
+def load_rules() -> dict[str, Any]:
+    with open(RULES_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def inject_dark_studio_css() -> None:
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            background-color: #0b0e14;
+            color: #e6edf3;
+        }
+        .studio-card {
+            background: #141923;
+            border: 1px solid #262f40;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+        }
+        .verdict-banner {
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin: 12px 0 18px 0;
+            font-weight: 600;
+        }
+        .verdict-strong {
+            background: linear-gradient(90deg, #0f2f24 0%, #143d2e 100%);
+            border: 1px solid #2ea043;
+            color: #7ee787;
+        }
+        .verdict-trial {
+            background: linear-gradient(90deg, #33270d 0%, #423210 100%);
+            border: 1px solid #d29922;
+            color: #f2cc60;
+        }
+        .verdict-recut {
+            background: linear-gradient(90deg, #381316 0%, #4a181c 100%);
+            border: 1px solid #f85149;
+            color: #ffa198;
+        }
+        .badge-green { color: #3fb950; font-weight: 700; }
+        .badge-yellow { color: #d29922; font-weight: 700; }
+        .badge-red { color: #f85149; font-weight: 700; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def compute_readiness_score(
+    video_res: dict[str, Any],
+    audio_res: dict[str, Any],
+    hook_res: dict[str, Any],
+    checklist_passed: int,
+    rules: dict[str, Any],
+) -> tuple[int, str, str, list[str]]:
+    """Compute weighted 0-100 readiness score, verdict, CSS class, and timestamped fixes."""
+    weights = rules.get("scoring_weights", {})
+    w_runtime = float(weights.get("runtime_pacing", 25))
+    w_audio = float(weights.get("audio_start", 25))
+    w_hook = float(weights.get("hook_words", 20))
+    w_visual = float(weights.get("visual_specs", 15))
+    w_cuts = float(weights.get("scene_cuts", 15))
+
+    fixes: list[str] = []
+
+    # 1. Runtime & pacing (25%)
+    dur_status = video_res["duration_status"]
+    if dur_status == "green":
+        s_runtime = w_runtime
+    elif dur_status == "yellow":
+        s_runtime = w_runtime * 0.65
+        fixes.append(
+            f"[00:35-00:48] Runtime is {video_res['duration_sec']}s ({video_res['duration_label']}). "
+            "Trim filler to hit the 35s-48s sweet spot."
+        )
+    else:
+        s_runtime = w_runtime * 0.2
+        fixes.append(
+            f"[00:48+] Runtime is {video_res['duration_sec']}s (>75s). "
+            "High skip-rate risk: cut mid-video exposition or split into Part 1 / Part 2."
+        )
+
+    # 2. Audio start delay / zero dead air (25%)
+    delay_ms = audio_res["start_delay_ms"]
+    if not audio_res["has_audio"]:
+        s_audio = 0.0
+        fixes.append("[00:00.0] No audio track detected. Add voiceover/hook audio starting at 0.0s.")
+    elif delay_ms <= 150:
+        s_audio = w_audio
+    elif delay_ms <= 500:
+        s_audio = w_audio * 0.7
+        fixes.append(
+            f"[00:00.0-00:00.{delay_ms:03d}] Minor {delay_ms}ms audio delay. "
+            "Trim leading silence so voice starts immediately at 0.0s."
+        )
+    else:
+        s_audio = w_audio * 0.2
+        fixes.append(
+            f"[00:00.0-00:00.500+] Dead air detected ({delay_ms}ms delay). "
+            "Cut the silent intro before exporting."
+        )
+
+    if audio_res.get("is_quiet"):
+        s_audio = max(0.0, s_audio - (w_audio * 0.2))
+        fixes.append(
+            f"[00:00-End] Audio loudness is {audio_res['rms_dbfs']} dBFS "
+            f"(target: {audio_res['target_lufs']} LUFS). Boost/normalize dialogue."
+        )
+
+    # 3. First-5s hook word count & speed (20%)
+    wc_status = hook_res["hook_pacing_status"]
+    if wc_status == "ideal":
+        s_hook = w_hook
+    elif wc_status == "short":
+        s_hook = w_hook * 0.55
+        fixes.append(
+            f"[00:00-00:05] Only {hook_res['hook_word_count']} spoken words detected. "
+            "Aim for 6-10 punchy words in the first 5 seconds."
+        )
+    else:
+        s_hook = w_hook * 0.65
+        fixes.append(
+            f"[00:00-00:05] {hook_res['hook_word_count']} spoken words detected. "
+            "Tighten the opening line to 6-10 words for instant clarity."
+        )
+
+    # 4. Visual specs & safe framing (15%)
+    spec_points = 0.0
+    if video_res["is_9_16"]:
+        spec_points += 0.4
+    else:
+        fixes.append(
+            f"[00:00] Aspect ratio is {video_res['resolution']} (not 9:16). "
+            "Export in 1080x1920 vertical 9:16."
+        )
+    if video_res["fps_match"]:
+        spec_points += 0.2
+    else:
+        fixes.append(f"[00:00] Frame rate is {video_res['fps']} FPS. Export at 30 FPS.")
+    spec_points += 0.4 * (checklist_passed / 3.0)
+    if checklist_passed < 3:
+        fixes.append("[00:00-00:03] Complete all 3 visual hook & safe-zone checklist items.")
+    s_visual = w_visual * spec_points
+
+    # 5. First-10s scene cut activity (15%)
+    if not video_res["static_opening"] and video_res["cut_count_10s"] >= 2:
+        s_cuts = w_cuts
+    elif not video_res["static_opening"] or video_res["cut_count_10s"] >= 1:
+        s_cuts = w_cuts * 0.65
+        fixes.append(
+            "[00:00-00:10] Moderate opening pacing. Add a visual cut or zoom-in before 4.0s."
+        )
+    else:
+        s_cuts = w_cuts * 0.2
+        fixes.append(
+            "[00:00-00:04] Opening 4 seconds are static/slow. "
+            "Add a dynamic cut, B-roll switch, or kinetic text pop by 2.0s."
+        )
+
+    total_score = int(round(s_runtime + s_audio + s_hook + s_visual + s_cuts))
+    total_score = max(0, min(100, total_score))
+
+    verdicts = rules.get("verdicts", {})
+    strong_min = int(verdicts.get("strong_min", 80))
+    trial_min = int(verdicts.get("trial_min", 60))
+
+    if total_score >= strong_min:
+        verdict = "Strong Main-Grid Candidate"
+        css_class = "verdict-strong"
+    elif total_score >= trial_min:
+        verdict = "Upload to Trial Tab First"
+        css_class = "verdict-trial"
+    else:
+        verdict = "Re-cut Opening Hook Before Uploading"
+        css_class = "verdict-recut"
+
+    return total_score, verdict, css_class, fixes
+
+
+def load_history() -> pd.DataFrame:
+    if HISTORY_PATH.exists():
+        return pd.read_csv(HISTORY_PATH)
+    return pd.DataFrame()
+
+
+def append_history(row: dict[str, Any]) -> None:
+    df = load_history()
+    new_df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
+    new_df.to_csv(HISTORY_PATH, index=False)
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="PuranicTales Pre-Publish Reel Analyzer",
+        page_icon="🎬",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+    inject_dark_studio_css()
+    rules = load_rules()
+
+    st.title("🎬 PuranicTales Pre-Publish Reel Analyzer")
+    st.caption(
+        f"Offline, zero-API pre-publish audit for **{rules.get('account', '@puranic._tales')}** "
+        "• Visual Hook • Audio Start • Spoken Hook • Pacing"
+    )
+
+    ffmpeg_ok, ffmpeg_info = check_ffmpeg_available()
+    if not ffmpeg_ok:
+        st.error(f"**Missing `ffmpeg`:** {ffmpeg_info}")
+
+    with st.sidebar:
+        st.header("⚙️ Audit Settings")
+        reel_title = st.text_input("Reel Title / Topic", placeholder="e.g., Why Shiva drank Halahala")
+        enable_whisper = st.checkbox(
+            "Enable Whisper Transcript",
+            value=True,
+            help="Uncheck on large videos if running on free 1GB RAM cloud tier.",
+        )
+        whisper_model = st.selectbox(
+            "Whisper Model (CPU Offline)",
+            options=["tiny", "base"],
+            index=0,
+            disabled=not enable_whisper,
+            help="`tiny` is fastest on CPU; `base` is slightly more accurate.",
+        )
+        with st.expander("🎯 Target Benchmarks", expanded=False):
+            st.write("• **Format:** 1080×1920 (9:16), 30 FPS")
+            st.write("• **Sweet Spot:** 35s – 48s (Stories: 45s–80s)")
+            st.write("• **Audio:** 0ms dead air, -14 LUFS")
+            st.write("• **5s Hook:** 6 – 10 punchy words")
+
+    uploaded_file = st.file_uploader("Upload Instagram Reel (.mp4)", type=["mp4"])
+
+    if uploaded_file is not None and ffmpeg_ok:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_video = os.path.join(tmp_dir, "input_reel.mp4")
+            tmp_wav = os.path.join(tmp_dir, "extracted_audio.wav")
+            with open(tmp_video, "wb") as f:
+                f.write(uploaded_file.getbuffer())
+
+            with st.spinner("Running local video, audio, and hook analysis..."):
+                video_res = analyze_video(tmp_video, rules)
+                extract_audio_wav(tmp_video, tmp_wav)
+                audio_res = analyze_audio(tmp_wav, rules)
+                if enable_whisper:
+                    hook_res = transcribe_hook(tmp_wav, rules, model_size=whisper_model)
+                else:
+                    hook_res = {
+                        "language": "skipped",
+                        "hook_text": "",
+                        "full_text": "",
+                        "hook_word_count": 0,
+                        "hook_3s_word_count": 0,
+                        "total_word_count": 0,
+                        "wpm": 0.0,
+                        "words": [],
+                        "hook_pacing_status": "short",
+                        "hook_pacing_note": "Whisper transcription skipped (disabled in settings).",
+                    }
+                diag_res = run_diagnostics(tmp_video, tmp_wav, video_res, audio_res, hook_res, rules)
+
+        # Manual visual hook checklist
+        st.subheader("1. Frame-1 Visual Hook Strip (0.0s – 3.0s)")
+        show_safe_zones = st.checkbox(
+            "Show IG 9:16 Safe Zone Guides (0.0s & 1.5s)",
+            value=False,
+            help="Overlays translucent boxes over top (~14%), bottom (~20%), and right (~15%) IG UI zones.",
+        )
+        col_frames, col_check = st.columns([3, 1.4])
+
+        with col_frames:
+            kf_cols = st.columns(len(video_res["keyframes"]))
+            for idx, kf in enumerate(video_res["keyframes"]):
+                with kf_cols[idx]:
+                    if kf["image"] is not None:
+                        img_to_show = kf["image"]
+                        if show_safe_zones and kf["timestamp"] in (0.0, 1.5):
+                            img_to_show = apply_safe_zone_overlay(img_to_show)
+                        st.image(img_to_show, caption=f"{kf['timestamp']:.1f}s", use_container_width=True)
+                    else:
+                        st.warning(f"No frame at {kf['timestamp']:.1f}s")
+
+        with col_check:
+            st.markdown('<div class="studio-card">', unsafe_allow_html=True)
+            st.markdown("**Manual Visual Hook Checklist**")
+            c1 = st.checkbox("Extreme close-up of face/eyes or best visual at 0.0s", value=False)
+            c2 = st.checkbox("Complete 6–8 word paradox/ranking title readable instantly", value=False)
+            c3 = st.checkbox("Text sits inside Instagram 9:16 safe zones", value=False)
+            checklist_passed = int(c1) + int(c2) + int(c3)
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        # Compute Readiness Score
+        score, verdict, css_class, fixes = compute_readiness_score(
+            video_res, audio_res, hook_res, checklist_passed, rules
+        )
+
+        # Verdict Banner & Score
+        st.markdown(
+            f'<div class="verdict-banner {css_class}">'
+            f'Hook Readiness Score: {score}/100 &nbsp;|&nbsp; Verdict: {verdict}'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        st.progress(score / 100.0)
+
+        # Weakness Diagnosis & Improvement Plan
+        st.subheader("🔍 Where It's Lacking & How to Fix It")
+        if diag_res["top_3_fixes"]:
+            st.markdown("**Top 3 Fixes Before Posting**")
+            for item in diag_res["top_3_fixes"]:
+                st.markdown(
+                    f'<div class="studio-card">'
+                    f'<strong>{item["badge"]} &nbsp;|&nbsp; {item["category"]}</strong> '
+                    f'<code>{item["where"]}</code><br/>'
+                    f'<span style="color:#9da7b3;">Why it hurts retention:</span> {item["why"]}<br/>'
+                    f'<span style="color:#7ee787;">Exact fix:</span> {item["fix"]}'
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.success("🟢 Good — No high or medium impact weaknesses detected!")
+
+        col_tl, col_cp = st.columns([1.2, 1])
+        with col_tl:
+            st.markdown("**Timeline Issue Strip**")
+            if diag_res["timeline_events"]:
+                st.dataframe(
+                    pd.DataFrame(diag_res["timeline_events"]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            else:
+                st.info("🟢 Clean timeline — no silence gaps or static stretches flagged.")
+
+        with col_cp:
+            st.markdown("**One-Click Copyable Improvement Checklist**")
+            st.code(diag_res["copyable_checklist"], language="markdown")
+
+        # Ready-to-Paste Claude Fix Prompt
+        st.subheader("🤖 Ready-to-Paste Claude Fix Prompt")
+        user_focus = st.text_input(
+            "What specific change do you want Claude to focus on? (optional)",
+            placeholder="e.g., Make it under 50s, or Start on the staircase shot",
+        )
+        manual_checks_map = {
+            "Extreme close-up of face/eyes or best visual at 0.0s": c1,
+            "Complete 6–8 word paradox/ranking title readable instantly": c2,
+            "Text sits inside Instagram 9:16 safe zones": c3,
+        }
+        claude_prompt = generate_claude_fix_prompt(
+            analysis_results={
+                "video": video_res,
+                "audio": audio_res,
+                "hook": hook_res,
+                "diagnostics": diag_res,
+            },
+            video_meta={
+                "title": reel_title.strip() or uploaded_file.name,
+                "filename": uploaded_file.name,
+                "readiness_score": score,
+                "verdict": verdict,
+            },
+            manual_checks=manual_checks_map,
+            user_focus=user_focus,
+        )
+        st.code(claude_prompt, language="markdown")
+        st.download_button(
+            label="⬇️ Download Prompt (.txt)",
+            data=claude_prompt,
+            file_name="claude_fix_prompt.txt",
+            mime="text/plain",
+        )
+
+        # Instagram SEO Caption & Hashtags Generator
+        st.markdown("---")
+        st.subheader("📈 Instagram SEO Caption & Hashtags")
+        default_topic = reel_title.strip() or suggest_topic(uploaded_file.name, hook_res.get("full_text", ""))
+
+        seo_c1, seo_c2, seo_c3 = st.columns([1.2, 1, 1.3])
+        with seo_c1:
+            seo_topic = st.text_input("Main Topic / Character", value=default_topic)
+        with seo_c2:
+            seo_style = st.selectbox(
+                "Format",
+                options=["Curiosity/Ranking Listicle", "Emotional/Lore Story", "Unknown Fact"],
+            )
+        with seo_c3:
+            seo_keywords = st.text_input(
+                "Optional Keyword(s) (comma-separated)",
+                placeholder="e.g., Kumbhakarna height, Burj Khalifa, Valmiki Ramayana",
+            )
+
+        seo_pkg = generate_seo_package(
+            topic=seo_topic,
+            reel_style=seo_style,
+            keywords_csv=seo_keywords,
+            full_text=hook_res.get("full_text", ""),
+            hook_text=hook_res.get("hook_text", ""),
+            hashtags_path=HASHTAGS_PATH,
+        )
+
+        cap_t1, cap_t2, cap_t3 = st.tabs(
+            ["Option 1: Curiosity / Hook-First", "Option 2: Story / Value-Driven", "Option 3: Short & Punchy"]
+        )
+        with cap_t1:
+            st.code(seo_pkg["caption_1"], language="text")
+        with cap_t2:
+            st.code(seo_pkg["caption_2"], language="text")
+        with cap_t3:
+            st.code(seo_pkg["caption_3"], language="text")
+
+        st.markdown("**Combined Caption + Tiered Hashtags (10–12 tags)**")
+        st.code(seo_pkg["combined_caption"], language="text")
+
+        seo_left, seo_right = st.columns(2)
+        with seo_left:
+            st.markdown("**Keyword Density & SEO Checklist**")
+            checks = seo_pkg["seo_checks"]
+            st.write(
+                f"{'🟢' if checks['in_first_line'] else '🟡'} Primary keyword (`{checks['primary_kw']}`) in first line"
+            )
+            st.write(
+                f"{'🟢' if checks['in_transcript'] else '🟡'} Spoken transcript mentions main keyword/topic"
+            )
+            st.markdown("**Alt-Text / Search Keyword Suggestions:**")
+            for alt in seo_pkg["alt_text_suggestions"]:
+                st.markdown(f"- `{alt}`")
+
+        with seo_right:
+            st.markdown("**Copyable Pinned Comment (Boost Early Comments)**")
+            st.code(seo_pkg["pinned_comment"], language="text")
+            st.caption(
+                f"Hashtag mix: {len(seo_pkg['hashtags']['niche_brand'])} Niche • "
+                f"{len(seo_pkg['hashtags']['topic_specific'])} Topic • "
+                f"{len(seo_pkg['hashtags']['discovery_reach'])} Discovery"
+            )
+
+        # Top Metric Cards
+        m1, m2, m3, m4 = st.columns(4)
+        dur_badge = f"badge-{video_res['duration_status']}"
+        with m1:
+            st.metric("Runtime", f"{video_res['duration_sec']}s", video_res["duration_label"])
+            st.markdown(f'<span class="{dur_badge}">● {video_res["duration_detail"]}</span>', unsafe_allow_html=True)
+        with m2:
+            st.metric("Video Specs", video_res["resolution"], f"{video_res['fps']} FPS")
+        with m3:
+            st.metric(
+                "Audio Start Delay",
+                f"{audio_res['start_delay_ms']} ms",
+                "Dead air!" if audio_res["dead_air_detected"] else "Instant start",
+            )
+        with m4:
+            st.metric(
+                "5s Hook Words",
+                f"{hook_res['hook_word_count']} words",
+                hook_res["hook_pacing_status"].title(),
+            )
+
+        # Detailed Sections
+        c_left, c_right = st.columns(2)
+        with c_left:
+            st.subheader("2. Scene-Cut & Pacing (First 10s)")
+            st.write(f"• **Detected Cuts (0–10s):** {video_res['cut_count_10s']}")
+            st.write(f"• **Cut Timestamps:** {video_res['cut_timestamps'] or 'None detected'}")
+            st.write(f"• **Avg Motion Score:** {video_res['avg_motion_score']}")
+            if video_res["static_opening"]:
+                st.warning("Opening 4 seconds are static/slow. Add a cut or zoom-in.")
+            else:
+                st.success("Opening 4 seconds have active visual movement.")
+
+            st.subheader("3. Audio Start & Loudness")
+            st.write(f"• **Start Delay:** {audio_res['start_delay_ms']} ms")
+            st.write(f"• **Estimated RMS Loudness:** {audio_res['rms_dbfs']} dBFS (Target: -14.0 LUFS)")
+            if audio_res["is_quiet"]:
+                st.warning(audio_res["loudness_note"])
+            else:
+                st.success(audio_res["loudness_note"])
+
+        with c_right:
+            st.subheader("4. Offline Hook Transcript (faster-whisper)")
+            st.info(f"**First 5s Hook ({hook_res['hook_word_count']} words):**\n\n{hook_res['hook_text'] or '(No speech detected in first 5s)'}")
+            st.caption(hook_res["hook_pacing_note"])
+            with st.expander("View Full Script Transcript"):
+                st.write(hook_res["full_text"] or "(No speech detected)")
+
+            st.subheader("5. Timestamped Fixes Before Exporting")
+            if fixes:
+                for fix in fixes:
+                    st.markdown(f"- {fix}")
+            else:
+                st.success("No critical fixes needed — ready for Main Grid!")
+
+        # Save to History
+        st.markdown("---")
+        if st.button("💾 Save Analysis to Local History (data/history.csv)", type="primary"):
+            append_history(
+                {
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "reel_title": reel_title.strip() or uploaded_file.name,
+                    "duration_sec": video_res["duration_sec"],
+                    "resolution": video_res["resolution"],
+                    "fps": video_res["fps"],
+                    "readiness_score": score,
+                    "verdict": verdict,
+                    "audio_delay_ms": audio_res["start_delay_ms"],
+                    "hook_word_count": hook_res["hook_word_count"],
+                    "scene_cuts_10s": video_res["cut_count_10s"],
+                    "ig_views": None,
+                    "ig_skip_rate_pct": None,
+                    "ig_watch_time_sec": None,
+                    "ig_share_rate_pct": None,
+                }
+            )
+            st.success("Saved to `data/history.csv`!")
+
+    # Viral Story & Hook Generator
+    st.markdown("---")
+    st.subheader("🔥 Viral Story & Hook Generator")
+    sg_c1, sg_c2, sg_c3, sg_c4 = st.columns([0.9, 1, 1.2, 1.2])
+    with sg_c1:
+        story_count = st.number_input("How many stories?", min_value=1, max_value=20, value=5, step=1)
+    with sg_c2:
+        epic_filter = st.selectbox(
+            "Epic",
+            options=["All", "Mahabharata", "Ramayana", "Puranas", "Vedic / Mixed"],
+        )
+    with sg_c3:
+        format_filter = st.selectbox(
+            "Format",
+            options=[
+                "All",
+                "Curiosity/Ranking Listicle",
+                "Emotional/Lore Story",
+                "Unknown Fact / Scale",
+                "What-If / Paradox",
+            ],
+        )
+    with sg_c4:
+        hook_intensity = st.selectbox(
+            "Target Hook Intensity",
+            options=["Shock / Paradox", "Ranking / Curiosity", "Emotional / Goosebumps"],
+        )
+
+    exclude_posted = st.checkbox("Exclude already-posted topics (e.g., Kumbhakarna, Jatayu, Narayani Sena)", value=True)
+    if st.button("✨ Generate Stories", type="primary"):
+        bank = load_stories_bank(STORIES_BANK_PATH)
+        st.session_state["generated_stories"] = generate_stories(
+            bank=bank,
+            count=int(story_count),
+            epic_filter=epic_filter,
+            format_filter=format_filter,
+            exclude_already_posted=exclude_posted,
+            hook_intensity=hook_intensity,
+        )
+
+    generated_stories = st.session_state.get("generated_stories", [])
+    if generated_stories:
+        for idx, story in enumerate(generated_stories, start=1):
+            with st.expander(
+                f"{idx}. {story['title']}  •  [{story['epic']}]  •  [{story['format']}]  •  ⏱️ {story['target_runtime']}",
+                expanded=(idx == 1),
+            ):
+                st.caption(f"**Scriptural Source:** {story['source_reference']}  |  **Viral Trigger:** {story['viral_trigger']}")
+                hook_opts = story.get("hook_options", [story["best_hook"]])
+                default_idx = hook_opts.index(story["best_hook"]) if story["best_hook"] in hook_opts else 0
+                chosen_hook = st.radio(
+                    "🔥 Choose 0.0s Viral Hook (updates Claude Master Prompt below):",
+                    options=hook_opts,
+                    index=default_idx,
+                    key=f"hook_radio_{idx}_{story['title'][:15]}",
+                )
+
+                st.markdown(f"**🎬 0.0s Frame-1 Visual Direction:** {story['frame_1_visual']}")
+                st.markdown("**⏱️ Timestamped Scene Beats:**")
+                for ts, desc in story.get("direction_beats", {}).items():
+                    st.markdown(f"- `{ts}`: {desc}")
+
+                active_master_prompt = (
+                    story["claude_master_prompt"]
+                    if chosen_hook == story["best_hook"] and "claude_master_prompt" in story
+                    else build_claude_ready_master_prompt(story, chosen_hook)
+                )
+
+                col_dir, col_prm = st.columns(2)
+                with col_dir:
+                    st.markdown("**Copy Full Story Direction**")
+                    st.code(build_full_story_direction(story, chosen_hook), language="markdown")
+                with col_prm:
+                    st.markdown("**Copy Complete Claude Master Prompt**")
+                    st.code(active_master_prompt, language="markdown")
+                    st.download_button(
+                        label="📥 Download Claude Prompt (.txt)",
+                        data=active_master_prompt,
+                        file_name=f"claude_prompt_{idx}.txt",
+                        mime="text/plain",
+                        key=f"dl_prompt_{idx}_{story['title'][:15]}",
+                    )
+
+                if st.button("📌 Mark as Used / Save to Backlog", key=f"backlog_btn_{idx}_{story['title'][:15]}"):
+                    backlog_df = pd.read_csv(BACKLOG_PATH) if BACKLOG_PATH.exists() else pd.DataFrame()
+                    new_entry = pd.DataFrame(
+                        [
+                            {
+                                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                "title": story["title"],
+                                "epic": story["epic"],
+                                "format": story["format"],
+                                "target_runtime": story["target_runtime"],
+                                "selected_hook": chosen_hook,
+                                "status": "Planned",
+                            }
+                        ]
+                    )
+                    pd.concat([backlog_df, new_entry], ignore_index=True).to_csv(BACKLOG_PATH, index=False)
+                    st.success(f"Saved '{story['title']}' to `data/story_backlog.csv`!")
+
+    # Local History Logger Table
+    st.markdown("---")
+    st.subheader("📊 Pre-Publish & Post-Publish History Logger")
+    history_df = load_history()
+    if not history_df.empty:
+        edited_df = st.data_editor(
+            history_df,
+            use_container_width=True,
+            num_rows="dynamic",
+            key="history_editor",
+        )
+        if st.button("Update History Table"):
+            edited_df.to_csv(HISTORY_PATH, index=False)
+            st.success("Updated `data/history.csv` with your Instagram stats!")
+    else:
+        st.info("No reels logged yet. Upload a `.mp4` above and click Save Analysis.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,664 @@
+[
+  {
+    "title": "Karna's Kavach-Kundal: The Most Unfair Trade in History",
+    "epic": "Mahabharata",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Karna ne apna sabse bada kavach kyun daan kar diya?",
+      "Indra Dev ne Karna ko kaise dhokha diya?",
+      "Mahabharata ka sabse dardnak daan jo sab bhool gaye!"
+    ],
+    "frame_1_visual": "Extreme close-up of Karna's glowing golden armor peeling off with blood-red rim light + 6-word title.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Extreme close-up of Karna's eyes + golden Kavach glowing; instant voiceover hook at 0.0s.",
+      "3.0s – 20.0s": "Indra Dev disguised as a Brahmin approaches at sunrise; Surya Dev's warning whisper.",
+      "20.0s – 50.0s": "Karna slices his own divine armor without flinching; Indra stunned by his generosity.",
+      "50.0s – 80.0s": "Indra gifts Vasavi Shakti for one use only; comment CTA: 'Kya Karna sach mein sabse bada daani tha?'"
+    },
+    "viral_trigger": "Emotional sacrifice + moral debate in comments",
+    "source_reference": "Mahabharata, Vana Parva (Kundalaharana Parva)",
+    "avoid_overlap_tags": [
+      "karna",
+      "kavach",
+      "indra",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "3 Warriors Who Could Defeat Bhishma Pitamah Alone",
+    "epic": "Mahabharata",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Bhishma Pitamah ko akele harane wale 3 maha-yoddha!",
+      "Ye 3 log Bhishma ko Kurukshetra mein rok sakte the!",
+      "Bhishma Pitamah bhi in 3 yoddhaon se darte the?"
+    ],
+    "frame_1_visual": "Split-screen silhouette of Bhishma with 3 glowing numbers (3, 2, 1) + bold ranking title.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Rapid zoom into Bhishma's fierce eyes; 3-2-1 counter flashes on screen.",
+      "3.0s – 20.0s": "#3 Parashurama — the guru who fought him for 23 days.",
+      "20.0s – 50.0s": "#2 Arjuna with Shikhandi's shield & #1 Lord Krishna's Sudarshana vow.",
+      "50.0s – 80.0s": "Quick recap + CTA: 'Inmein se sabse powerful kaun tha? Comment 1, 2 ya 3!'"
+    },
+    "viral_trigger": "Ranking debate + power-scaling curiosity",
+    "source_reference": "Mahabharata, Udyoga & Bhishma Parva",
+    "avoid_overlap_tags": [
+      "bhishma",
+      "mahabharata",
+      "arjuna",
+      "krishna"
+    ]
+  },
+  {
+    "title": "How Big Was Hanuman's Vishwaroopa Actually?",
+    "epic": "Ramayana",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Hanuman ji ka Vishwaroopa Mount Everest se kitna bada tha?",
+      "Lanka mein Hanuman ji ne apna sharir kitna bada kiya?",
+      "Hanuman ji ke asli aakar ka ye fact aapko hila dega!"
+    ],
+    "frame_1_visual": "Tiny Mount Everest silhouette next to a towering golden shadow of Hanuman ji.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Scale comparison visual: Everest vs Hanuman's feet; instant shock hook.",
+      "3.0s – 20.0s": "Sundara Kanda context: crossing the 100-yojana ocean & facing Surasa.",
+      "20.0s – 50.0s": "Yojana-to-km conversion & visual comparison with modern skyscrapers/mountains.",
+      "50.0s – 80.0s": "Closing awe shot + CTA: 'Jai Bajrangbali comments mein zaroor likhna!'"
+    },
+    "viral_trigger": "Scale comparison shock + devotion shares",
+    "source_reference": "Valmiki Ramayana, Sundara Kanda",
+    "avoid_overlap_tags": [
+      "hanuman",
+      "vishwaroopa",
+      "ramayana",
+      "scale"
+    ]
+  },
+  {
+    "title": "What If Abhimanyu Knew How to Exit the Chakravyuh?",
+    "epic": "Mahabharata",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Agar Abhimanyu Chakravyuh se bahar aa jaata toh kya hota?",
+      "16 saal ka yoddha jisne 7 Maharathiyon ko rula diya!",
+      "Abhimanyu ki maut ne Mahabharata ka ant kaise badla?"
+    ],
+    "frame_1_visual": "Top-down rotating glowing Chakravyuh maze with Abhimanyu's chariot at the center.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Spinning Chakravyuh rings closing in; bold What-If title at center.",
+      "3.0s – 20.0s": "How 7 Maharathis broke every war rule to stop one 16-year-old.",
+      "20.0s – 50.0s": "What-If butterfly effect: Jayadratha survives, Arjuna's vow never happens, Drona's fate shifts.",
+      "50.0s – 80.0s": "Emotional tribute + CTA: 'Kya Abhimanyu Arjuna se bhi bada yoddha tha?'"
+    },
+    "viral_trigger": "What-If curiosity + emotional respect",
+    "source_reference": "Mahabharata, Drona Parva (Abhimanyu-Vadha)",
+    "avoid_overlap_tags": [
+      "abhimanyu",
+      "chakravyuh",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "3 Curses That Actually Controlled the Entire Mahabharata",
+    "epic": "Mahabharata",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "3 shraap jinhone poori Mahabharata ki kismat likh di!",
+      "Mahabharata yuddh se pehle hi in 3 shraapon ne ant tay kiya!",
+      "Ye 3 shraap na hote toh Mahabharata kabhi nahi hoti!"
+    ],
+    "frame_1_visual": "Dark parchment scroll burning at edges with 3 glowing curse symbols.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Burning scroll + glowing red eyes; instant 3-curse hook.",
+      "3.0s – 20.0s": "#3 Rishi Kindama's curse on Pandu (birth of Pandavas).",
+      "20.0s – 50.0s": "#2 Parashurama's curse on Karna & #1 Gandhari's curse on Krishna's Yadava clan.",
+      "50.0s – 80.0s": "CTA: 'Sabse khatarnak shraap kaunsa tha? Comment karo!'"
+    },
+    "viral_trigger": "Hidden cause-and-effect lore",
+    "source_reference": "Mahabharata, Adi, Karna & Stri Parva",
+    "avoid_overlap_tags": [
+      "curse",
+      "shraap",
+      "mahabharata",
+      "gandhari"
+    ]
+  },
+  {
+    "title": "Why Lord Shiva Drank Halahala Poison (And Turned Blue)",
+    "epic": "Puranas",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Devtaon aur Asuron ke beech Shiva ne zeher kyun piya?",
+      "Samudra Manthan ka sabse khatarnak pal jo koi nahi batata!",
+      "Neelkanth banne ke peeche ki asli Puranic kahani!"
+    ],
+    "frame_1_visual": "Extreme close-up of Lord Shiva's throat glowing electric blue against dark cosmic waves.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Glowing blue throat + swirling black Halahala poison; instant hook.",
+      "3.0s – 20.0s": "Samudra Manthan erupts; Halahala threatens to burn all three worlds.",
+      "20.0s – 50.0s": "Both Devtas and Asuras flee; Shiva steps forward and holds it in His throat.",
+      "50.0s – 80.0s": "Maa Parvati holds His neck; CTA: 'Har Har Mahadev comments mein likho!'"
+    },
+    "viral_trigger": "Devotion + goosebumps storytelling",
+    "source_reference": "Shiva Purana & Bhagavata Purana (Skandha 8)",
+    "avoid_overlap_tags": [
+      "shiva",
+      "halahala",
+      "neelkanth",
+      "samudra manthan"
+    ]
+  },
+  {
+    "title": "The Hidden Reason Ravana Never Touched Sita",
+    "epic": "Ramayana",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ravana ne Mata Sita ko kabhi haath kyun nahi lagaya?",
+      "Ravana ki sabse badi majboori jo Valmiki Ramayana mein hai!",
+      "Ek shraap jisne Ravana ko Mata Sita se door rakha!"
+    ],
+    "frame_1_visual": "Ravana's shadow freezing in fear with a glowing golden curse seal.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Close-up of Ravana's crown & fearful eyes; instant paradox hook.",
+      "3.0s – 20.0s": "Common myth vs Valmiki Ramayana truth: Nalakuvera's curse.",
+      "20.0s – 50.0s": "What Nalakuvera's curse said: his head would shatter into 7 pieces.",
+      "50.0s – 80.0s": "CTA: 'Kya aapko ye Valmiki Ramayana fact pehle pata tha?'"
+    },
+    "viral_trigger": "Myth-busting + scriptural proof",
+    "source_reference": "Valmiki Ramayana, Uttara Kanda",
+    "avoid_overlap_tags": [
+      "ravana",
+      "sita",
+      "nalakuvera",
+      "ramayana"
+    ]
+  },
+  {
+    "title": "3 Weapons Even Stronger Than Brahmastra",
+    "epic": "Vedic / Mixed",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Brahmastra se bhi zyada khatarnak 3 Divya Astra!",
+      "Ye 3 Astra Brahmastra ko bhi pal bhar mein nasht kar sakte the!",
+      "Hindu mythology ke 3 sabse powerful weapons!"
+    ],
+    "frame_1_visual": "Glowing celestial trident, discus, and bow floating in dark space.",
+    "direction_beats": {
+      "0.0s – 3.0s": "3 glowing weapon silhouettes + bold ranking title.",
+      "3.0s – 20.0s": "#3 Narayanastra — multiplies with resistance.",
+      "20.0s – 50.0s": "#2 Pashupatastra & #1 Brahmanda Astra / Sudarshana.",
+      "50.0s – 80.0s": "CTA: 'Inmein se sabse unstoppable astra kaunsa hai?'"
+    },
+    "viral_trigger": "Power-scaling curiosity",
+    "source_reference": "Mahabharata & Puranas",
+    "avoid_overlap_tags": [
+      "astra",
+      "brahmastra",
+      "pashupatastra",
+      "narayanastra"
+    ]
+  },
+  {
+    "title": "Why Krishna Chose Not to Use Any Weapon in Mahabharata",
+    "epic": "Mahabharata",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Krishna ne bina hathiyar uthaye Mahabharata kaise jeet li?",
+      "Ek pratigya jo Krishna ne Bhishma ke liye tod di!",
+      "Bina shastra ke sabse bada yoddha: Shri Krishna!"
+    ],
+    "frame_1_visual": "Krishna holding a chariot wheel aloft with Sudarshana aura behind Him.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Close-up of Krishna's calm eyes turning fierce; chariot wheel silhouette.",
+      "3.0s – 20.0s": "His vow to not lift a weapon — and why strategy beat brute force.",
+      "20.0s – 50.0s": "The moment Bhishma forced Krishna to pick up the chariot wheel.",
+      "50.0s – 80.0s": "CTA: 'Hare Krishna comments mein zaroor likhna!'"
+    },
+    "viral_trigger": "Strategic genius + devotion",
+    "source_reference": "Mahabharata, Bhishma Parva",
+    "avoid_overlap_tags": [
+      "krishna",
+      "bhishma",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Narasimha Avatar: The Most Genius Loophole in Puranas",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Hiranyakashipu ka vardaan todne ke liye Vishnu ne kya kiya?",
+      "Na din, na raat, na ghar ke andar — sabse genius loophole!",
+      "Narasimha Avatar ke peeche ka 5-point masterplan!"
+    ],
+    "frame_1_visual": "Half-man, half-lion glowing golden eyes emerging from a cracked pillar at twilight.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Pillar cracking open with golden light; fierce lion eyes at 0.0s.",
+      "3.0s – 20.0s": "Hiranyakashipu's 5-part 'impossible' boon from Brahma.",
+      "20.0s – 50.0s": "How Narasimha bypassed every single condition at twilight on the threshold.",
+      "50.0s – 80.0s": "CTA: 'Kya isse smart loophole kisi kahani mein dekha hai?'"
+    },
+    "viral_trigger": "Cleverness + cosmic justice",
+    "source_reference": "Bhagavata Purana, Skandha 7",
+    "avoid_overlap_tags": [
+      "narasimha",
+      "vishnu",
+      "hiranyakashipu",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Barbarik: The Warrior Who Could End Mahabharata in 1 Minute",
+    "epic": "Mahabharata",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ek yoddha jo 1 minute mein poori Mahabharata khatam kar sakta tha!",
+      "Krishna ne Barbarik ka sar kyun maang liya?",
+      "3 baan aur poori sena saaf — Barbarik ki asli kahani!"
+    ],
+    "frame_1_visual": "3 glowing arrows hovering over a dark battlefield with Barbarik's silhouette.",
+    "direction_beats": {
+      "0.0s – 3.0s": "3 glowing arrows + '1 Minute' timer visual; instant hook.",
+      "3.0s – 20.0s": "Barbarik's 3-arrow boon and his vow to support the losing side.",
+      "20.0s – 50.0s": "Krishna's paradox test: if he joins the losing side, he wipes out everyone.",
+      "50.0s – 80.0s": "Khatu Shyam ji reveal + CTA: 'Jai Shri Shyam comments mein likho!'"
+    },
+    "viral_trigger": "Overpowered character + Khatu Shyam connection",
+    "source_reference": "Skanda Purana (Khatu Shyam / Barbarik lore)",
+    "avoid_overlap_tags": [
+      "barbarik",
+      "khatu shyam",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Why Lakshmana Didn't Sleep for 14 Years Straight",
+    "epic": "Ramayana",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Lakshmana 14 saal tak ek pal bhi kyun nahi soye?",
+      "Nidra Devi se Lakshmana ne kya sauda kiya tha?",
+      "Urmila ka wo tyag jo Ramayana mein sabse bada tha!"
+    ],
+    "frame_1_visual": "Lakshmana standing guard at night with glowing bow while Ram & Sita rest.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Close-up of Lakshmana's sleepless eyes in dark forest + hook.",
+      "3.0s – 20.0s": "Nidra Devi appears on night 1; Lakshmana asks her to leave him for 14 years.",
+      "20.0s – 50.0s": "Urmila accepts all 14 years of sleep in Ayodhya so Lakshmana can guard Ram.",
+      "50.0s – 80.0s": "How this helped him slay Meghnad + CTA: 'Urmila ke tyag ke liye ek ❤️!'"
+    },
+    "viral_trigger": "Unsung sacrifice + emotional shareability",
+    "source_reference": "Ramayana folk & regional traditions (Nidra Devi lore)",
+    "avoid_overlap_tags": [
+      "lakshmana",
+      "urmila",
+      "ramayana"
+    ]
+  },
+  {
+    "title": "3 Times Lord Shiva Lost His Temper and Changed History",
+    "epic": "Puranas",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "3 baar jab Mahadev ka gussa poori srishti par bhari pada!",
+      "Shiva ke Teesre Netra khulne ki 3 sabse khatarnak ghatnayein!",
+      "Jab Mahadev ne krodh mein brahmand hila diya!"
+    ],
+    "frame_1_visual": "Extreme close-up of Shiva's Third Eye opening with fiery orange light.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Third Eye opening flash + bold 3-item title.",
+      "3.0s – 20.0s": "#3 Kamadeva reduced to ashes.",
+      "20.0s – 50.0s": "#2 Daksha Yajna (Veerabhadra) & #1 Andhakasura.",
+      "50.0s – 80.0s": "CTA: 'Har Har Mahadev comments mein likho!'"
+    },
+    "viral_trigger": "Fierce Shiva energy + high saves",
+    "source_reference": "Shiva Purana",
+    "avoid_overlap_tags": [
+      "shiva",
+      "third eye",
+      "puranas"
+    ]
+  },
+  {
+    "title": "The Real Reason Ashwatthama Is Still Alive Today",
+    "epic": "Mahabharata",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ashwatthama aaj bhi zinda kyun bhatak raha hai?",
+      "Krishna ne Ashwatthama ko maut se bhi badtar saza kyun di?",
+      "5000 saal purana shraap jo aaj bhi khatam nahi hua!"
+    ],
+    "frame_1_visual": "Shadowy figure in mist with a bleeding forehead wound.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Forehead gem ripped away + mist silhouette; instant mystery hook.",
+      "3.0s – 20.0s": "Night raid on Pandava camp & Brahmashirsha Astra aimed at Uttara's womb.",
+      "20.0s – 50.0s": "Krishna's 3,000-year (Kaliyuga) wandering curse.",
+      "50.0s – 80.0s": "CTA: 'Kya aapko lagta hai Ashwatthama sach mein zinda hai?'"
+    },
+    "viral_trigger": "Mystery + Kaliyuga connection",
+    "source_reference": "Mahabharata, Sauptika Parva",
+    "avoid_overlap_tags": [
+      "ashwatthama",
+      "mahabharata",
+      "curse"
+    ]
+  },
+  {
+    "title": "3 Chiranjeevis Who Will Meet Kalki Avatar in Kaliyuga",
+    "epic": "Puranas",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Kaliyuga ke ant mein Kalki Avatar se milne wale 3 amar yoddha!",
+      "Ye 3 Chiranjeevi aaj bhi Kalki ka intezaar kar rahe hain!",
+      "7 Chiranjeeviyon mein se ye 3 sabse mysterious hain!"
+    ],
+    "frame_1_visual": "Silhouette of a white horse rider facing 3 glowing immortal figures.",
+    "direction_beats": {
+      "0.0s – 3.0s": "White horse silhouette + glowing '3' counter.",
+      "3.0s – 20.0s": "#3 Parashurama (Kalki's future guru).",
+      "20.0s – 50.0s": "#2 Hanuman ji & #1 Ashwatthama / Vibhishana.",
+      "50.0s – 80.0s": "CTA: 'Kaunse Chiranjeevi ki kahani aapko sabse pasand hai?'"
+    },
+    "viral_trigger": "Future prophecy + Kaliyuga curiosity",
+    "source_reference": "Kalki Purana & Mahabharata",
+    "avoid_overlap_tags": [
+      "chiranjeevi",
+      "kalki",
+      "kaliyuga"
+    ]
+  },
+  {
+    "title": "How Ghatotkacha Forced Karna to Waste His Only Divine Weapon",
+    "epic": "Mahabharata",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ghatotkacha ne apni jaan dekar Arjuna ko kaise bachaya?",
+      "Raat ke yuddh mein Ghatotkacha ne Kauravon ko kaise rula diya?",
+      "Krishna ki wo chaal jisne Karna ka sabse bada hathiyar cheen liya!"
+    ],
+    "frame_1_visual": "Giant shadowy Ghatotkacha towering over burning Kaurava chariots at midnight.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Midnight battlefield + giant shadow; instant hook.",
+      "3.0s – 20.0s": "Night 14: Ghatotkacha's maya grows stronger in darkness.",
+      "20.0s – 50.0s": "Duryodhana begs Karna to use Indra's Vasavi Shakti meant for Arjuna.",
+      "50.0s – 80.0s": "Krishna smiles as Arjuna is saved; CTA: 'Ghatotkacha ke liye ek salute!'"
+    },
+    "viral_trigger": "Tactical twist + emotional sacrifice",
+    "source_reference": "Mahabharata, Drona Parva (Ghatotkacha-Vadha)",
+    "avoid_overlap_tags": [
+      "ghatotkacha",
+      "karna",
+      "arjuna",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "Why Maa Kali Stepped on Lord Shiva",
+    "epic": "Puranas",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Maa Kali ne Bhagwan Shiva ke upar pair kyun rakha?",
+      "Jab Maa Kali ka krodh koi nahi rok paaya toh Shiva ne kya kiya?",
+      "Maa Kali ki bahar nikli jeebh ke peeche ka asli sach!"
+    ],
+    "frame_1_visual": "Fierce Maa Kali silhouette with glowing eyes + Shiva lying beneath.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Close-up of Maa Kali's fierce eyes + instant question hook.",
+      "3.0s – 20.0s": "Raktabija's blood-drop boon & Kali's unstoppable fury after battle.",
+      "20.0s – 50.0s": "Shiva lies in her path; she steps on Him and realizes, biting her tongue.",
+      "50.0s – 80.0s": "CTA: 'Jai Maa Kali comments mein zaroor likho!'"
+    },
+    "viral_trigger": "Iconic imagery explained + devotion",
+    "source_reference": "Devi Mahatmyam / Markandeya Purana",
+    "avoid_overlap_tags": [
+      "kali",
+      "shiva",
+      "raktabija",
+      "puranas"
+    ]
+  },
+  {
+    "title": "3 Secrets About Ravana That Most People Don't Know",
+    "epic": "Ramayana",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ravana ke baare mein 3 baatein jo koi nahi batata!",
+      "Ravana sirf ek rakshas nahi tha — ye 3 sach jaano!",
+      "Ravana ki 3 khasiyat jo Shri Ram ne bhi maani!"
+    ],
+    "frame_1_visual": "10-headed Ravana silhouette with glowing Rudra Veena.",
+    "direction_beats": {
+      "0.0s – 3.0s": "10-headed shadow + Veena string pluck; instant 3-secret hook.",
+      "3.0s – 20.0s": "#3 Master of Rudra Veena & Shiva Tandava Stotram.",
+      "20.0s – 50.0s": "#2 Great scholar of Vedas & #1 Why Ram sent Lakshmana to learn from him.",
+      "50.0s – 80.0s": "CTA: 'Kya aapne ye 3 baatein pehle suni thi?'"
+    },
+    "viral_trigger": "Nuanced villain lore",
+    "source_reference": "Ramayana traditions",
+    "avoid_overlap_tags": [
+      "ravana",
+      "ramayana",
+      "shiva tandava"
+    ]
+  },
+  {
+    "title": "How Ganesha Got His Elephant Head (And Lost His Original One)",
+    "epic": "Puranas",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ganesh ji ko haathi ka sar kaise mila?",
+      "Shiva aur Ganesh ji ke beech yuddh kyun hua tha?",
+      "Ganesh ji ke ek daant tootne ki asli kahani!"
+    ],
+    "frame_1_visual": "Trident flash against a young boy guardian silhouette at a cave door.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Trident flash + doorway stand-off; instant hook.",
+      "3.0s – 20.0s": "Maa Parvati creates Ganesha to guard the door; Shiva arrives.",
+      "20.0s – 50.0s": "Parvati's fury & Shiva sending Ganas north to bring an elephant's head.",
+      "50.0s – 80.0s": "CTA: 'Ganpati Bappa Morya comments mein likho!'"
+    },
+    "viral_trigger": "Classic lore + devotion",
+    "source_reference": "Shiva Purana (Rudra Samhita)",
+    "avoid_overlap_tags": [
+      "ganesha",
+      "shiva",
+      "parvati",
+      "puranas"
+    ]
+  },
+  {
+    "title": "Why Vibhishana Left Lanka — Betrayal or Dharma?",
+    "epic": "Ramayana",
+    "format": "What-If / Paradox",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Vibhishana gaddar tha ya dharmik? Asli sach jaano!",
+      "Bhai ko chhodkar Shri Ram ke paas kyun gaya Vibhishana?",
+      "Ghar ka bhedi Lanka dhaaye — par kya Vibhishana sahi tha?"
+    ],
+    "frame_1_visual": "Split frame: Ravana's golden throne on left, Ram's camp on right, Vibhishana in center.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Split-screen moral dilemma + bold question hook.",
+      "3.0s – 20.0s": "Vibhishana warned Ravana 4 times in court; Ravana kicked him out.",
+      "20.0s – 50.0s": "Dharma vs family loyalty: what Valmiki Ramayana says.",
+      "50.0s – 80.0s": "CTA: 'Aapke hisaab se Vibhishana sahi tha ya galat? Comment!'"
+    },
+    "viral_trigger": "Moral debate drives massive comment volume",
+    "source_reference": "Valmiki Ramayana, Yuddha Kanda",
+    "avoid_overlap_tags": [
+      "vibhishana",
+      "ravana",
+      "ramayana"
+    ]
+  },
+  {
+    "title": "The Cosmic Speed of Garuda vs. Mind",
+    "epic": "Puranas",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Garuda ki speed light se bhi tez thi?",
+      "Bhagwan Vishnu ke vaahan Garuda ki asli taqat!",
+      "Ek pankh ki hawa se parvat hil jaate the — Garuda!"
+    ],
+    "frame_1_visual": "Massive golden wings spanning across dark clouds with lightning.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Giant golden wingbeat + lightning; instant scale hook.",
+      "3.0s – 20.0s": "Garuda's birth & quest to free his mother Vinata by stealing Amrita.",
+      "20.0s – 50.0s": "Defeating Indra's army alone & earning Vishnu's eternal respect.",
+      "50.0s – 80.0s": "CTA: 'Garuda ki kahani kaisi lagi? Comment karo!'"
+    },
+    "viral_trigger": "Epic scale + lesser-known hero lore",
+    "source_reference": "Mahabharata, Adi Parva (Astika Parva)",
+    "avoid_overlap_tags": [
+      "garuda",
+      "vishnu",
+      "indra"
+    ]
+  },
+  {
+    "title": "3 Times Hanuman Ji Outsmarted Death & Demons",
+    "epic": "Ramayana",
+    "format": "Curiosity/Ranking Listicle",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "3 baar jab Hanuman ji ne dimaag se shatruon ko haraya!",
+      "Sirf taqat nahi, Hanuman ji ki buddhi ke 3 saboot!",
+      "Surasa se lekar Lankini tak — Hanuman ji ke 3 smart moves!"
+    ],
+    "frame_1_visual": "Hanuman ji shrinking to thumb-size in front of giant Surasa.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Giant monster mouth vs tiny glowing Hanuman; instant hook.",
+      "3.0s – 20.0s": "#3 Outsmarting Surasa by shrinking to thumb-size.",
+      "20.0s – 50.0s": "#2 Defeating Simhika's shadow-trap & #1 Breaking Lankini's pride.",
+      "50.0s – 80.0s": "CTA: 'Jai Hanuman comments mein zaroor likhna!'"
+    },
+    "viral_trigger": "Intelligence + devotion",
+    "source_reference": "Valmiki Ramayana, Sundara Kanda",
+    "avoid_overlap_tags": [
+      "hanuman",
+      "surasa",
+      "ramayana"
+    ]
+  },
+  {
+    "title": "Why Eklavya Cut Off His Own Right Thumb",
+    "epic": "Mahabharata",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Dronacharya ne Eklavya ka angootha kyun maanga?",
+      "Arjuna se bada dhanurdhar — Eklavya ki ansuni kahani!",
+      "Guru Dakshina ke naam par sabse bada tyag!"
+    ],
+    "frame_1_visual": "Close-up of a clay statue of Dronacharya & bowstring pulled taut.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Arrow piercing a barking dog's mouth without hurting it; instant hook.",
+      "3.0s – 20.0s": "Drona's promise to Arjuna & discovering Eklavya's unmatched skill.",
+      "20.0s – 50.0s": "Eklavya cuts his thumb without hesitation — and still shoots with 4 fingers.",
+      "50.0s – 80.0s": "CTA: 'Kya Dronacharya ka faisla sahi tha? Comment karo!'"
+    },
+    "viral_trigger": "Emotional injustice + moral debate",
+    "source_reference": "Mahabharata, Adi Parva",
+    "avoid_overlap_tags": [
+      "eklavya",
+      "dronacharya",
+      "arjuna",
+      "mahabharata"
+    ]
+  },
+  {
+    "title": "The Mystery of Mount Kailash: Why No One Has Climbed It",
+    "epic": "Vedic / Mixed",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Mount Everest par 6000 log chadh chuke hain, par Kailash par 0 kyun?",
+      "Kailash Parvat ke 3 raaz jo science bhi nahi samajh paaya!",
+      "Duniya ka sabse mysterious pahad: Mount Kailash!"
+    ],
+    "frame_1_visual": "Snowy pyramid peak of Mount Kailash glowing under aurora/cosmic sky.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Everest (6000+) vs Kailash (0) counter on screen; instant hook.",
+      "3.0s – 20.0s": "Symmetrical pyramid shape & axis mundi in Puranic geography.",
+      "20.0s – 50.0s": "Stories of rapid aging, shifting compasses, and sacredness.",
+      "50.0s – 80.0s": "CTA: 'Har Har Mahadev comments mein likho!'"
+    },
+    "viral_trigger": "Mystery + science vs spirituality",
+    "source_reference": "Shiva Purana & Skanda Purana",
+    "avoid_overlap_tags": [
+      "kailash",
+      "shiva",
+      "mystery"
+    ]
+  },
+  {
+    "title": "How Sudama's Handful of Rice Made Him Richer Than Kings",
+    "epic": "Puranas",
+    "format": "Emotional/Lore Story",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ek mutthi chawal ke badle Krishna ne Sudama ko kya diya?",
+      "Dosti ho toh Krishna aur Sudama jaisi — asli kahani!",
+      "Jab Dwarkadhish ne apne gareeb dost ke pair dhoye!"
+    ],
+    "frame_1_visual": "Golden palace gates of Dwarka opening to a humble barefoot Brahmin.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Barefoot Sudama at Dwarka's golden gate; instant emotional hook.",
+      "3.0s – 20.0s": "Krishna runs barefoot to hug him and washes his feet with tears.",
+      "20.0s – 50.0s": "Krishna eats 2 handfuls of poha/rice; Rukmini stops the 3rd.",
+      "50.0s – 80.0s": "Sudama returns to find his hut turned into a palace; CTA: 'Apne best friend ko tag karo!'"
+    },
+    "viral_trigger": "Friendship + wholesome emotion",
+    "source_reference": "Bhagavata Purana, Skandha 10",
+    "avoid_overlap_tags": [
+      "sudama",
+      "krishna",
+      "dwarka"
+    ]
+  },
+  {
+    "title": "3 Hidden Facts About the Pushpaka Vimana",
+    "epic": "Ramayana",
+    "format": "Unknown Fact / Scale",
+    "target_runtime": "45s–80s (45s–1m20s)",
+    "hook_options": [
+      "Ravana ka Pushpaka Vimana kaise udta tha?",
+      "Ramayana ka flying palace: 3 mind-blowing facts!",
+      "Pushpaka Vimana ki wo khasiyat jo aaj ke planes mein bhi nahi!"
+    ],
+    "frame_1_visual": "Glowing golden aerial chariot flying above clouds at sunset.",
+    "direction_beats": {
+      "0.0s – 3.0s": "Golden flying palace soaring through clouds; instant hook.",
+      "3.0s – 20.0s": "Built by Vishwakarma for Brahma, gifted to Kubera, taken by Ravana.",
+      "20.0s – 50.0s": "Voice/thought-controlled & always had space for one more passenger.",
+      "50.0s – 80.0s": "CTA: 'Kya aapko lagta hai ancient India mein flying machines thi?'"
+    },
+    "viral_trigger": "Ancient tech curiosity",
+    "source_reference": "Valmiki Ramayana, Sundara & Yuddha Kanda",
+    "avoid_overlap_tags": [
+      "pushpaka vimana",
+      "ravana",
+      "ramayana"
+    ]
+  }
+]
