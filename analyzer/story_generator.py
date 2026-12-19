@@ -151,7 +151,7 @@ Strict Rules:
     try:
         from google import genai
         client = genai.Client(api_key=api_key)
-        for model_name in ("gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"):
+        for model_name in ("gemini-2.5-flash", "gemini-flash-latest"):
             try:
                 response = client.models.generate_content(
                     model=model_name,
