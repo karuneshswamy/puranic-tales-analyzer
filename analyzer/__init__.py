@@ -9,7 +9,9 @@ from .seo_generator import generate_seo_package, suggest_topic
 from .story_generator import (
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
+    build_elevenlabs_narration,
     build_full_story_direction,
+    estimate_narration_stats,
     generate_stories,
     load_stories_bank,
 )
@@ -29,4 +31,6 @@ __all__ = [
     "build_full_story_direction",
     "build_claude_script_prompt",
     "build_claude_ready_master_prompt",
+    "build_elevenlabs_narration",
+    "estimate_narration_stats",
 ]
