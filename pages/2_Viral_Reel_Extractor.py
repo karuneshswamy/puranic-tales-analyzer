@@ -72,8 +72,11 @@ if results:
                     key=f"dl_mp3_{slug}_{idx}",
                 )
 
-            if item.get("has_urdu"):
-                st.warning("⚠️ Urdu/Arabic script characters detected in Whisper output — switch the Whisper Model to `small` for cleaner Hindi/Hinglish.")
+            if item.get("has_non_roman_chars") or item.get("has_urdu"):
+                st.warning(
+                    "⚠️ Non-Roman (Devanagari/Urdu) characters remain in the transcript — "
+                    "switch the Whisper Model to `small` or fix the highlighted lines before exporting."
+                )
 
             default_tx = (
                 item.get("transcript_hinglish", item["transcript"])
@@ -98,13 +101,23 @@ if results:
             )
             st.markdown("**Generated Complete Master Prompt (Sections 1–7)**")
             st.code(live_prompt, language="markdown")
-            st.download_button(
-                label="📥 Download Master Prompt (.txt)",
-                data=live_prompt,
-                file_name=f"{slug}_master_prompt.txt",
-                mime="text/plain",
-                key=f"dl_prm_{slug}_{idx}",
-            )
+            dl_p1, dl_p2 = st.columns(2)
+            with dl_p1:
+                st.download_button(
+                    label="📥 Download Master Prompt (.txt)",
+                    data=live_prompt,
+                    file_name=f"{slug}_master_prompt.txt",
+                    mime="text/plain",
+                    key=f"dl_prm_{slug}_{idx}",
+                )
+            with dl_p2:
+                st.download_button(
+                    label="📥 Download Captions (.srt)",
+                    data=item.get("srt_text", ""),
+                    file_name=f"{slug}_captions.srt",
+                    mime="text/plain",
+                    key=f"dl_srt_{slug}_{idx}",
+                )
 
 st.markdown("---")
 st.subheader("📦 Saved Vault History (`data/viral_vault/`)")

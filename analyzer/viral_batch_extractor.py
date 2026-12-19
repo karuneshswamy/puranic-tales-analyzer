@@ -22,6 +22,26 @@ def _slugify(text: str) -> str:
     return slug[:60] or "uploaded_media"
 
 
+MYTH_FIXES: list[tuple[str, str]] = [
+    (r"\baheeraavan\b", "Ahiravan"),
+    (r"\bnrsing\b", "Narasimha"),
+    (r"\bgarur\b", "Garuda"),
+    (r"\bhay agreef\b", "Hayagriva"),
+    (r"\bmakar dhaj\b", "Makardhwaj"),
+    (r"\bhirannya kashippu\b", "Hiranyakashipu"),
+    (r"\b(paj|pach)\b", "paanch"),
+    (r"\bdonkey\b", "gada"),
+    (r"\bhanumana\b", "Hanuman"),
+    (r"\braavana\b", "Ravan"),
+    (r"\bdeepaka\b", "deepak"),
+]
+
+
+def has_non_roman_chars(text: str) -> bool:
+    """Return True if text contains Devanagari (\\u0900-\\u097F) or Urdu/Arabic (\\u0600-\\u06FF)."""
+    return bool(re.search(r"[\u0900-\u097F\u0600-\u06FF]", text or ""))
+
+
 def has_arabic_urdu_script(text: str) -> bool:
     """Return True if text contains any Arabic/Urdu Unicode characters."""
     return bool(re.search(r"[\u0600-\u06FF]", text or ""))
@@ -35,12 +55,16 @@ def devanagari_to_hinglish(text: str) -> str:
         from indic_transliteration import sanscript
         out = sanscript.transliterate(text, sanscript.DEVANAGARI, sanscript.ITRANS)
     except Exception:
-        return text
+        out = text
 
     out = out.replace(".n", "n").replace(".m", "n").replace("M", "n")
     out = out.replace("A", "a").replace("I", "i").replace("U", "u")
-    out = out.replace("~", "").replace("^", "")
+    out = out.replace("~", "").replace("^", "").replace("|", "")
     out = re.sub(r"\s+", " ", out).strip().lower()
+
+    for pattern, repl in MYTH_FIXES:
+        out = re.sub(pattern, repl, out, flags=re.IGNORECASE)
+
     # Capitalize sentence starts
     sentences = re.split(r"([.!?]\s+)", out)
     result = []
@@ -50,6 +74,35 @@ def devanagari_to_hinglish(text: str) -> str:
         else:
             result.append(part)
     return "".join(result).strip()
+
+
+def _format_srt_ts(sec: float) -> str:
+    ms_total = max(0, int(round(sec * 1000)))
+    hrs, rem = divmod(ms_total, 3600000)
+    mins, rem = divmod(rem, 60000)
+    secs, ms = divmod(rem, 1000)
+    return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
+
+
+def build_srt_from_segments(segments: list[dict[str, Any]]) -> str:
+    """Build uppercase Roman Hinglish .srt captions (2-5 words per cue when possible)."""
+    cues: list[str] = []
+    cue_idx = 1
+    for seg in segments:
+        words = seg["text"].upper().split()
+        if not words:
+            continue
+        start = float(seg["start"])
+        end = float(seg["end"])
+        dur = max(0.2, end - start)
+        chunks = [words[i : i + 4] for i in range(0, len(words), 4)]
+        step = dur / len(chunks)
+        for c_i, chunk in enumerate(chunks):
+            c_start = start + c_i * step
+            c_end = start + (c_i + 1) * step
+            cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{' '.join(chunk)}\n")
+            cue_idx += 1
+    return "\n".join(cues).strip()
 
 
 def _load_master_prompt() -> str:
@@ -150,36 +203,45 @@ def process_uploaded_media(
         language="hi",
         task="transcribe",
         beam_size=5,
+        temperature=0.0,
+        condition_on_previous_text=False,
         vad_filter=True,
         initial_prompt="यह एक हिंदी पौराणिक कथा है। राम, लक्ष्मण, हनुमान, रावण, अहिरावण, पंचमुखी, पाताल, दीपक, नरसिंह, हिरण्यकशिपु।",
     )
 
     segments: list[dict[str, Any]] = []
-    plain_parts: list[str] = []
+    raw_parts: list[str] = []
+    hinglish_parts: list[str] = []
     ts_lines: list[str] = []
     for seg in raw_segments:
-        txt = seg.text.strip()
-        if txt:
-            segments.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": txt})
-            plain_parts.append(txt)
-            ts_lines.append(f"[{seg.start:.2f}s - {seg.end:.2f}s] {txt}")
+        raw_txt = seg.text.strip()
+        if raw_txt:
+            h_txt = devanagari_to_hinglish(raw_txt)
+            segments.append({"start": round(seg.start, 2), "end": round(seg.end, 2), "text": h_txt})
+            raw_parts.append(raw_txt)
+            hinglish_parts.append(h_txt)
+            ts_lines.append(f"[{seg.start:.2f}s - {seg.end:.2f}s] {h_txt}")
 
-    transcript = " ".join(plain_parts).strip()
+    raw_transcript = " ".join(raw_parts).strip()
+    hinglish_transcript = " ".join(hinglish_parts).strip()
     duration_sec = round(float(getattr(info, "duration", 0.0) or 0.0), 2)
 
     out_txt.write_text(
-        transcript + "\n\n--- TIMESTAMPED SEGMENTS ---\n" + "\n".join(ts_lines),
+        hinglish_transcript + "\n\n--- TIMESTAMPED SEGMENTS (HINGLISH) ---\n" + "\n".join(ts_lines),
         encoding="utf-8",
     )
 
     master_prompt = build_master_prompt_from_transcript(
-        transcript=transcript,
+        transcript=hinglish_transcript,
         segments=segments,
         duration_sec=duration_sec,
         story_title=title,
         epic_source=epic_source,
     )
     out_prompt.write_text(master_prompt, encoding="utf-8")
+
+    srt_text = build_srt_from_segments(segments)
+    (item_dir / "captions.srt").write_text(srt_text, encoding="utf-8")
 
     return {
         "slug": slug,
@@ -190,9 +252,11 @@ def process_uploaded_media(
         "audio_path": str(out_mp3),
         "transcript_path": str(out_txt),
         "prompt_path": str(out_prompt),
-        "transcript": transcript,
-        "transcript_hinglish": devanagari_to_hinglish(transcript),
-        "has_urdu": has_arabic_urdu_script(transcript),
+        "transcript": raw_transcript,
+        "transcript_hinglish": hinglish_transcript,
+        "srt_text": srt_text,
+        "has_non_roman_chars": has_non_roman_chars(hinglish_transcript),
+        "has_urdu": has_arabic_urdu_script(raw_transcript),
         "segments": segments,
         "master_prompt": master_prompt,
     }

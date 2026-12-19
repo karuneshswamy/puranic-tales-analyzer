@@ -31,6 +31,7 @@
   - Mood Match: Use warm amber/saffron dusk for emotional/devotional beats, stormy charcoal/crimson haze for war/curses, and deep twilight indigo with gold moonlight for cosmic/divine reveals.
 
 ## 4. CAPTIONS
+- Script Lock (STRICT): ALL on-screen captions MUST be in uppercase Roman Hinglish ONLY (e.g., "KEHTE HAIN RAVAN SE BHI"). NEVER output Devanagari script, Urdu/Arabic script, or English translations.
 - Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
 - Font & Size: Bold uppercase Montserrat, **42–48px** (compact, clean—never oversized), white with active word gold (#FFD21F), thin subtle shadow.
 - Safe Placement: Lock captions to `y=1380–1550px`, keeping character faces and chests above `y=1150px` so text never covers characters or touches platform UI.
