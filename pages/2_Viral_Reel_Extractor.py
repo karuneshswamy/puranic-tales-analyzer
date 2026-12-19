@@ -23,13 +23,20 @@ uploaded_files = st.file_uploader(
     accept_multiple_files=True,
 )
 
-c1, c2, c3 = st.columns([1.2, 1.2, 0.8])
+c1, c2, c3, c4 = st.columns([1.1, 1.1, 0.7, 1.1])
 with c1:
     story_title = st.text_input("Optional Story Title (defaults to filename)", placeholder="e.g., Why Hanuman Forgot His Powers")
 with c2:
     epic_source = st.text_input("Optional Epic / Source", placeholder="e.g., Ramayana | Valmiki Ramayana")
 with c3:
     whisper_model = st.selectbox("Whisper Model", options=["base", "small"], index=0)
+with c4:
+    output_script = st.radio(
+        "Output Script",
+        options=["Hinglish (Roman)", "Hindi (Devanagari)"],
+        index=0,
+        horizontal=True,
+    )
 
 if st.button("🚀 Extract Audio, Story & Generate Master Prompt", type="primary"):
     if not uploaded_files:
@@ -65,11 +72,19 @@ if results:
                     key=f"dl_mp3_{slug}_{idx}",
                 )
 
+            if item.get("has_urdu"):
+                st.warning("⚠️ Urdu/Arabic script characters detected in Whisper output — switch the Whisper Model to `small` for cleaner Hindi/Hinglish.")
+
+            default_tx = (
+                item.get("transcript_hinglish", item["transcript"])
+                if output_script == "Hinglish (Roman)"
+                else item["transcript"]
+            )
             edited_tx = st.text_area(
                 "Editable Story Transcript",
-                value=item["transcript"],
+                value=default_tx,
                 height=150,
-                key=f"tx_edit_{slug}_{idx}",
+                key=f"tx_edit_{slug}_{idx}_{output_script}",
             )
             wc = len([w for w in edited_tx.split() if w.strip()])
             st.caption(f"📊 **Word Count:** {wc} words | **Exact Duration:** {item['duration_sec']}s")

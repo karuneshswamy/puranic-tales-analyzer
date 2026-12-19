@@ -10,3 +10,4 @@ edge-tts>=6.1.10
 google-genai>=1.0.0
 python-dotenv>=1.0.0
 yt-dlp>=2024.12.0
+indic-transliteration>=2.3.50

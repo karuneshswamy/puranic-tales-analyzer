@@ -22,6 +22,36 @@ def _slugify(text: str) -> str:
     return slug[:60] or "uploaded_media"
 
 
+def has_arabic_urdu_script(text: str) -> bool:
+    """Return True if text contains any Arabic/Urdu Unicode characters."""
+    return bool(re.search(r"[\u0600-\u06FF]", text or ""))
+
+
+def devanagari_to_hinglish(text: str) -> str:
+    """Convert Hindi Devanagari text to clean, natural spoken Hinglish (Roman)."""
+    if not text:
+        return ""
+    try:
+        from indic_transliteration import sanscript
+        out = sanscript.transliterate(text, sanscript.DEVANAGARI, sanscript.ITRANS)
+    except Exception:
+        return text
+
+    out = out.replace(".n", "n").replace(".m", "n").replace("M", "n")
+    out = out.replace("A", "a").replace("I", "i").replace("U", "u")
+    out = out.replace("~", "").replace("^", "")
+    out = re.sub(r"\s+", " ", out).strip().lower()
+    # Capitalize sentence starts
+    sentences = re.split(r"([.!?]\s+)", out)
+    result = []
+    for idx, part in enumerate(sentences):
+        if idx % 2 == 0 and part:
+            result.append(part[0].upper() + part[1:])
+        else:
+            result.append(part)
+    return "".join(result).strip()
+
+
 def _load_master_prompt() -> str:
     if MASTER_PROMPT_PATH.exists():
         return MASTER_PROMPT_PATH.read_text(encoding="utf-8")
@@ -161,6 +191,8 @@ def process_uploaded_media(
         "transcript_path": str(out_txt),
         "prompt_path": str(out_prompt),
         "transcript": transcript,
+        "transcript_hinglish": devanagari_to_hinglish(transcript),
+        "has_urdu": has_arabic_urdu_script(transcript),
         "segments": segments,
         "master_prompt": master_prompt,
     }
