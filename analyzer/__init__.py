@@ -8,12 +8,15 @@ from .diagnostics import run_diagnostics, apply_safe_zone_overlay
 from .prompt_generator import generate_claude_fix_prompt
 from .seo_generator import generate_seo_package, generate_story_seo_package, suggest_topic
 from .story_generator import (
+    CTA_MODES,
+    HOOK_ARCHETYPES,
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
     build_elevenlabs_narration,
     build_full_hinglish_script,
     build_full_story_direction,
     estimate_narration_stats,
+    evaluate_viral_guardrails,
     generate_stories,
     get_next_unused_story,
     get_story_pool_stats,

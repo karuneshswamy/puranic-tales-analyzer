@@ -19,12 +19,15 @@ from analyzer.hook_transcript import transcribe_hook
 from analyzer.prompt_generator import generate_claude_fix_prompt
 from analyzer.seo_generator import generate_seo_package, generate_story_seo_package, suggest_topic
 from analyzer.story_generator import (
+    CTA_MODES,
+    HOOK_ARCHETYPES,
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
     build_elevenlabs_narration,
     build_full_hinglish_script,
     build_full_story_direction,
     estimate_narration_stats,
+    evaluate_viral_guardrails,
     generate_hinglish_story_with_meta,
     generate_stories,
     get_next_unused_story,
@@ -745,6 +748,12 @@ def main() -> None:
             options=["Shock / Paradox", "Ranking / Curiosity", "Emotional / Goosebumps"],
         )
 
+    sg_v1, sg_v2 = st.columns(2)
+    with sg_v1:
+        hook_archetype = st.selectbox("Hook Archetype", options=HOOK_ARCHETYPES, index=0)
+    with sg_v2:
+        cta_mode = st.radio("CTA Mode", options=CTA_MODES, horizontal=True)
+
     exclude_posted = st.checkbox("Exclude already-posted topics (e.g., Kumbhakarna, Jatayu, Narayani Sena)", value=True)
     used_cnt, total_cnt = get_story_pool_stats(
         bank_path=STORIES_BANK_PATH,
@@ -813,11 +822,24 @@ def main() -> None:
                 for ts, desc in story.get("direction_beats", {}).items():
                     st.markdown(f"- `{ts}`: {desc}")
 
-                full_script, script_source_badge = generate_hinglish_story_with_meta(story, chosen_hook)
+                full_script, script_source_badge = generate_hinglish_story_with_meta(
+                    story,
+                    chosen_hook,
+                    hook_archetype=hook_archetype,
+                    cta_mode=cta_mode,
+                )
                 el_wc, el_dur = estimate_narration_stats(full_script)
+                viral_check = evaluate_viral_guardrails(full_script, cta_mode)
                 st.markdown("**📜 Full Story Script (ElevenLabs Ready)**")
                 st.caption(f"~{el_wc} words | {el_dur}")
                 st.code(full_script, language="text", wrap_lines=True)
+                st.markdown(f"🔍 **Viral Check:** {viral_check['badge_text']}")
+                if viral_check["runtime_warning"]:
+                    st.warning(viral_check["runtime_warning"])
+                if not viral_check["hook_ok"]:
+                    st.warning("⚠️ Opening hook starts with a generic intro — swap to a bold statement/paradox.")
+                if not viral_check["cta_ok"]:
+                    st.warning("⚠️ Generic CTA detected — use a Part-2 Cliffhanger or Emotional Share Trigger.")
                 st.caption(script_source_badge)
 
                 _render_voiceover_section(full_script, f"story_{idx}_{story['title'][:12]}")

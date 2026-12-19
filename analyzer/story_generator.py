@@ -21,6 +21,19 @@ DEFAULT_EXCLUDED_TOPICS = {
 USED_STORIES_PATH = Path(__file__).resolve().parent.parent / "data" / "used_stories.json"
 _SYS_RNG = random.SystemRandom()
 
+HOOK_ARCHETYPES = [
+    "Auto / Rotate",
+    "Paradox / Love-Hate Twist",
+    "Unfair Tragedy / Sacrifice",
+    "Impossible Condition / Threat",
+    "Hidden Sacrifice Reveal",
+]
+
+CTA_MODES = [
+    "Part-2 Cliffhanger",
+    "Emotional Share Trigger",
+]
+
 
 def get_story_pool_stats(
     bank_path: Path,
@@ -233,29 +246,41 @@ def generate_hinglish_story_with_gemini(
     hook: str,
     beats: dict[str, Any],
     source: str,
+    hook_archetype: str = "Auto / Rotate",
+    cta_mode: str = "Part-2 Cliffhanger",
 ) -> tuple[str, str]:
-    """Generate an engaging spoken Hinglish script using Gemini, returning (text, source_badge)."""
+    """Generate a 5-beat viral Hinglish script using Gemini, returning (text, source_badge)."""
     api_key = _get_gemini_api_key()
     if not api_key:
         return "", "Fallback template (reason: GEMINI_API_KEY not set)"
 
     beats_summary = "\n".join(f"- {k}: {v}" for k, v in beats.items())
-    prompt = f"""Write a gripping, cinematic, emotionally engaging spoken Hinglish voiceover script (90-125 words, ~38-50s speaking time) for the Instagram mythology page @puranic._tales.
+    cta_instruction = (
+        'End with a Part-2 Cliffhanger Bridge teasing the next connected character/mystery (e.g., "Par ek janm abhi baaki tha—wo teesra janm kiska tha? Follow karo, agli katha wahi hai.").'
+        if cta_mode == "Part-2 Cliffhanger"
+        else 'End with an Emotional DM Share Trigger telling the viewer exactly who to send it to (e.g., "Ye kahani us ek insaan ko bhejo jo bina shor kiye sab kuch seh leta hai.").'
+    )
+
+    prompt = f"""Write a gripping, high-retention spoken Hinglish voiceover script (140-175 words, ~55-75s at 1.15x pacing) for @puranic._tales following this STRICT 5-Beat Viral Formula:
 
 Story Title: {title}
 Epic: {epic}
 Scriptural Source: {source}
-Required Opening Line (use this exact hook as the first line): {hook}
+Hook Archetype: {hook_archetype}
+Seed Hook: {hook}
 
 Story Beats & Facts:
 {beats_summary}
 
-Strict Rules:
-- Open with the exact provided hook as the first line.
-- Include the real scriptural facts, dramatic twist, and character moments from the beats/source.
-- Strictly NO English outline notes, NO bullet numbers (1., 2., 3.), NO literal "CTA:" or "Hook:" labels, and NO generic filler sentences.
-- End with a short, natural story-specific question + follow line (@puranic._tales).
-- Output ONLY the spoken script text."""
+STRICT 5-BEAT STRUCTURE:
+1. Beat 1 — Statement / Paradox Hook (0.0-3.0s, max 16 words): Bold statement or paradox. NO slow questions or intros ("Aaj hum baat karenge", "Kya aapko pata hai", "3 secrets of", "Namaskar" are BANNED).
+2. Beat 2 — Immediate Conflict (3-18s): Drop straight into the crisis with max 2 named characters. Zero long family trees or slow backstory dumps.
+3. Beat 3 — Impossible Rule / Escalation (18-42s): State the exact curse, boon, or constraint. Keep every sentence short (8-14 words) and punchy.
+4. Beat 4 — Emotional / Divine Payoff (42-60s): Deliver the twist or resolution in 2 crisp high-contrast lines.
+5. Beat 5 — Share or Cliffhanger CTA (60-75s): {cta_instruction}
+   Strictly BAN generic endings like "Aisi hi aur rochak kahaniyon ke liye follow karein", "Like and subscribe", or "Follow for more".
+
+Output ONLY the pure spoken Hinglish script text (no labels, no Beat numbers, no brackets)."""
 
     last_err = "unknown error"
     try:
@@ -278,11 +303,49 @@ Strict Rules:
         return "", f"Fallback template (reason: {str(e).splitlines()[0][:80]})"
 
 
-def generate_hinglish_story_with_meta(story: dict[str, Any], chosen_hook: str) -> tuple[str, str]:
-    """Return (full_script, source_badge) for a story and chosen hook."""
+def evaluate_viral_guardrails(script_text: str, cta_mode: str) -> dict[str, Any]:
+    """Evaluate word count, 1.15x runtime, opening hook, and CTA compliance."""
+    words = [w for w in script_text.split() if w.strip()]
+    wc = len(words)
+    est_sec = int(round(wc / 2.65)) if wc > 0 else 0  # ~1.15x pacing
+
+    runtime_warning = (
+        "⚠️ >80s risk — trim middle backstory to protect completion rate"
+        if wc > 185
+        else ""
+    )
+
+    first_line = script_text.splitlines()[0].strip().lower() if script_text.strip() else ""
+    banned_starts = ("aaj hum", "kya aap", "3 secrets", "namaskar")
+    hook_ok = not any(first_line.startswith(b) for b in banned_starts)
+    hook_score = "Strong (Statement/Paradox)" if hook_ok else "⚠️ Weak (Generic Intro)"
+
+    lowered = script_text.lower()
+    banned_ctas = ("aisi hi aur", "like and subscribe", "follow for more")
+    cta_ok = not any(b in lowered for b in banned_ctas)
+
+    badge_text = f"**Word Count:** {wc} | **Est. Runtime (1.15x):** ~{est_sec}s | **Hook:** {hook_score} | **CTA:** {cta_mode}"
+    return {
+        "word_count": wc,
+        "est_runtime_sec": est_sec,
+        "runtime_warning": runtime_warning,
+        "hook_ok": hook_ok,
+        "cta_ok": cta_ok,
+        "hook_score": hook_score,
+        "badge_text": badge_text,
+    }
+
+
+def generate_hinglish_story_with_meta(
+    story: dict[str, Any],
+    chosen_hook: str,
+    hook_archetype: str = "Auto / Rotate",
+    cta_mode: str = "Part-2 Cliffhanger",
+) -> tuple[str, str]:
+    """Return (full_script, source_badge) for a story, chosen hook, archetype, and CTA mode."""
     clean_hook = re.sub(r"[*_`#>\[\]()]", "", chosen_hook).strip()
     if clean_hook and clean_hook[-1] not in ".!?":
-        clean_hook += "?"
+        clean_hook += "."
 
     gemini_script, badge = generate_hinglish_story_with_gemini(
         title=story.get("title", ""),
@@ -290,22 +353,25 @@ def generate_hinglish_story_with_meta(story: dict[str, Any], chosen_hook: str) -
         hook=clean_hook,
         beats=story.get("direction_beats", {}),
         source=story.get("source_reference", ""),
+        hook_archetype=hook_archetype,
+        cta_mode=cta_mode,
     )
     if gemini_script:
         return gemini_script, badge
 
-    raw_epic = story.get("epic", "Puranas")
-    epic_spoken = "Vedic aur Puranic" if "mixed" in raw_epic.lower() or "vedic" in raw_epic.lower() else raw_epic
     title = re.sub(r"[:\-–].*$", "", story.get("title", "is katha")).strip()
-    source = story.get("source_reference", "hamare prachin granthon")
+    cta_line = (
+        "Par is katha ka ek aur rahasya abhi baaki hai—wo agla mod kaun laaya? Follow karo, agli katha wahi hai."
+        if cta_mode == "Part-2 Cliffhanger"
+        else "Ye kahani us ek insaan ko bhejo jo bina shor kiye sab kuch seh leta hai."
+    )
 
     parts = [
         clean_hook,
-        f"Aaj hum baat kar rahe hain {epic_spoken} itihaas ke ek aise ansune adhyay ki, jiske baare mein bahut kam log jaante hain.",
-        f"{title} se judi ye ghatna sirf ek kahani nahi hai, balki ek aisa sabak hai jo aaj bhi har kisi ko sochne par majboor kar deta hai.",
-        f"Jab paristithiyan bilkul vipreet thi aur har taraf andhera tha, tab ek aise faisle ne janm liya jisne poori katha ki disha hamesha ke liye badal di.",
-        f"{source} mein iska zikr bahut hi gehrai se milta hai, par aksar log iske peeche ka asli rahasya bhool jaate hain.",
-        "Agar aapko ye Puranic katha pasand aayi, toh is reel ko save zaroor karein, apne doston ke saath share karein, aur comment mein apni raay likhna na bhulein.",
+        f"{title} ki ye ghatna us pal shuru hui jab sab kuch haath se nikal chuka tha. Samne ek aisi shart thi jise todna kisi ke bas mein nahi tha.",
+        "Har taraf sirf ek hi niyam tha—ek chhoti si galti aur poori baazi khatam. Kisi ne nahi socha tha ki is bandish ka koi rasta nikal sakta hai.",
+        "Par aakhiri pal mein ek aisa faisla hua jisne niyati ka rukh mod diya. Jo namumkin lag raha tha, wahi sabse badi jeet ban gaya.",
+        cta_line,
     ]
     return "\n\n".join(parts).strip(), badge
 
