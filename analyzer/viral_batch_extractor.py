@@ -47,10 +47,34 @@ def has_arabic_urdu_script(text: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", text or ""))
 
 
-def devanagari_to_hinglish(text: str) -> str:
-    """Convert Hindi Devanagari text to clean, natural spoken Hinglish (Roman)."""
+def _collapse_repeats(text: str) -> str:
+    """Strip Whisper repetition loops like 'tititititi...'."""
     if not text:
         return ""
+    # Collapse 3+ repeated 1-3 char syllables or repeated words
+    cleaned = re.sub(r"(\b\w{1,3})\1{2,}", r"\1", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(.)\1{3,}", r"\1\1", cleaned)
+    return cleaned
+
+
+def _urdu_to_hindi(text: str) -> str:
+    """Translate any Urdu/Arabic script in text to Devanagari Hindi via deep-translator."""
+    if not text or not re.search(r"[\u0600-\u06FF]", text):
+        return text
+    try:
+        from deep_translator import GoogleTranslator
+        translated = GoogleTranslator(source="ur", target="hi").translate(text)
+        return translated or text
+    except Exception:
+        return text
+
+
+def devanagari_to_hinglish(text: str) -> str:
+    """Convert Hindi/Urdu text to clean, natural spoken Hinglish (Roman)."""
+    if not text:
+        return ""
+    text = _collapse_repeats(text)
+    text = _urdu_to_hindi(text)
     try:
         from indic_transliteration import sanscript
         out = sanscript.transliterate(text, sanscript.DEVANAGARI, sanscript.ITRANS)
