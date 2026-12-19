@@ -27,11 +27,12 @@ Create and deliver the final MP4 directly. No previews or questions. State assum
 
 3. PERMANENT CHANNEL BRANDING
 
-Display in EVERY video:
+Display in EVERY video, kept compact and refined so it never crowds the artwork or character:
 
-- PURANIC TALES at top-centre in elegant uppercase gold lettering, wide spacing, thin horizontal gold lines and small gold dots on both sides, matching the branding reference.
-- Below it, add a short story-specific title in bold uppercase white with important words highlighted gold.
-- Maintain identical branding style, size and position across all videos.
+- PURANIC TALES at top-centre in small, elegant uppercase gold lettering (roughly 24–28 px at 1080×1920, subtle wide letter spacing, thin horizontal gold lines and tiny gold dots on both sides). Do NOT make this header oversized or thick-stroked.
+- Below it, add a compact story-specific title in bold uppercase white with key words highlighted gold (roughly 36–46 px main line, 24–30 px subtitle, thin clean drop shadow instead of heavy black outlines).
+- Position the entire header + title neatly inside the top safe zone (around y = 110–210 px) so the top of the character, crown, and background stay unobstructed.
+- Maintain this identical compact branding style, size, and position across all videos.
 
 Watermark: "@puranic._tales" — small white text, 65–75% opacity, subtle shadow, fixed bottom-right with safe margins. Visible throughout every scene and transition.
 
@@ -47,6 +48,8 @@ Watermark: "@puranic._tales" — small white text, 65–75% opacity, subtle shad
 5. CHARACTER DESIGN & CONSISTENCY
 
 Create a character design reference for every character before animation. Define face, age, skin tone, proportions, costume, crown, hairstyle, colours and props.
+
+Enforce accurate hand geometry — correct finger count, clear thumb placement, natural wrist/elbow/shoulder joint pivots, consistent prop grip, and no detached or floating hands.
 
 Maintain identical designs across all scenes, angles and camera distances. Use fixed character rigs and natural body mechanics. No random redesigns, extra limbs, distorted faces or detached joints.
 
@@ -69,12 +72,14 @@ Combine 2D puppet rigging, frame-by-frame animation, layered parallax and second
 Include:
 
 - Smooth gestures, walking, blinking, breathing and facial expressions.
-- Anticipation, follow-through and natural easing.
+- Every gesture must match the spoken emotion and narration beat (pointing, praying/namaste, blessing, gripping weapons, reaching, open-palm storytelling).
+- Deliberate shoulder → elbow → wrist → finger follow-through with smooth easing and proper anticipation.
+- Keep hand silhouettes clearly readable against the body and background.
 - Moving hair, cloth, jewellery and accessories.
 - Animated clouds, water, trees, particles, fire and environmental elements.
 - Smooth cinematic camera movement with meaningful push-ins, pans, tracking and reveals.
 
-Avoid static illustrations, robotic movements, repetitive animation, jitter, morphing and unnecessary zooms. Maintain smooth true 30 FPS motion.
+Avoid static illustrations, robotic movements, repetitive animation, jitter, morphing, unnecessary zooms, freezing hands stiffly, bending wrists unnaturally, detaching hands from arms, or letting props clip through palms or fingers. Maintain smooth true 30 FPS motion.
 
 8. CINEMATOGRAPHY, LIGHTING & TRANSITIONS
 
@@ -95,13 +100,13 @@ Use cinematic cuts, match cuts, crossfades, whip pans and environmental transiti
 
 10. SOUND DESIGN
 
-Keep original narration clear and dominant. Add suitable environmental ambience and synchronised sound effects such as footsteps, wind, birds, impacts and magical effects when appropriate. If background music is requested or supplied, mix it beneath narration. Never replace the original voiceover or use copyrighted movie soundtracks.
+Keep original narration clear, dominant, and untouched. Do NOT add any sound effects (no footsteps, wind, birds, impacts, swooshes, or magical SFX) and do NOT add background music unless explicitly supplied. Output only the clean original MP3 voiceover.
 
 11. QUALITY CONTROL
 
 Inspect the complete render and fix:
 
-- Character inconsistencies, anatomy and incorrect props.
+- Character inconsistencies, anatomy, hand anatomy, finger count, wrist/elbow joints, prop grip continuity, natural gesture timing, and incorrect props.
 - Static or unnatural movements, jitter and visual glitches.
 - Background and scene continuity issues.
 - Caption spelling and audio synchronisation.
