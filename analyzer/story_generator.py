@@ -150,12 +150,18 @@ Strict Rules:
     try:
         from google import genai
         client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt,
-        )
-        text = (getattr(response, "text", None) or "").strip()
-        return text
+        for model_name in ("gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                if text:
+                    return text
+            except Exception:
+                continue
+        return ""
     except Exception:
         return ""
 
