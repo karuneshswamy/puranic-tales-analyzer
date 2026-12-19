@@ -25,6 +25,7 @@ from analyzer.story_generator import (
     build_full_hinglish_script,
     build_full_story_direction,
     estimate_narration_stats,
+    generate_hinglish_story_with_meta,
     generate_stories,
     load_stories_bank,
 )
@@ -775,11 +776,12 @@ def main() -> None:
                 for ts, desc in story.get("direction_beats", {}).items():
                     st.markdown(f"- `{ts}`: {desc}")
 
-                full_script = build_full_hinglish_script(story, chosen_hook)
+                full_script, script_source_badge = generate_hinglish_story_with_meta(story, chosen_hook)
                 el_wc, el_dur = estimate_narration_stats(full_script)
                 st.markdown("**📜 Full Story Script (ElevenLabs Ready)**")
                 st.caption(f"~{el_wc} words | {el_dur}")
                 st.code(full_script, language="text", wrap_lines=True)
+                st.caption(script_source_badge)
 
                 _render_voiceover_section(full_script, f"story_{idx}_{story['title'][:12]}")
 
