@@ -20,7 +20,9 @@ from analyzer.seo_generator import generate_seo_package, suggest_topic
 from analyzer.story_generator import (
     build_claude_ready_master_prompt,
     build_claude_script_prompt,
+    build_elevenlabs_narration,
     build_full_story_direction,
+    estimate_narration_stats,
     generate_stories,
     load_stories_bank,
 )
@@ -78,6 +80,16 @@ def inject_dark_studio_css() -> None:
         .badge-green { color: #3fb950; font-weight: 700; }
         .badge-yellow { color: #d29922; font-weight: 700; }
         .badge-red { color: #f85149; font-weight: 700; }
+        [data-testid="stCode"] button,
+        [data-testid="stCodeCopyButton"] {
+            opacity: 1 !important;
+            visibility: visible !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+            border-radius: 8px !important;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -442,14 +454,14 @@ def main() -> None:
             ["Option 1: Curiosity / Hook-First", "Option 2: Story / Value-Driven", "Option 3: Short & Punchy"]
         )
         with cap_t1:
-            st.code(seo_pkg["caption_1"], language="text")
+            st.code(seo_pkg["caption_1"], language="text", wrap_lines=True)
         with cap_t2:
-            st.code(seo_pkg["caption_2"], language="text")
+            st.code(seo_pkg["caption_2"], language="text", wrap_lines=True)
         with cap_t3:
-            st.code(seo_pkg["caption_3"], language="text")
+            st.code(seo_pkg["caption_3"], language="text", wrap_lines=True)
 
         st.markdown("**Combined Caption + Tiered Hashtags (10–12 tags)**")
-        st.code(seo_pkg["combined_caption"], language="text")
+        st.code(seo_pkg["combined_caption"], language="text", wrap_lines=True)
 
         seo_left, seo_right = st.columns(2)
         with seo_left:
@@ -521,6 +533,10 @@ def main() -> None:
             st.caption(hook_res["hook_pacing_note"])
             with st.expander("View Full Script Transcript"):
                 st.write(hook_res["full_text"] or "(No speech detected)")
+
+            if hook_res.get("full_text"):
+                st.markdown("**🎙️ Extracted Narration (ElevenLabs Ready)**")
+                st.code(hook_res["full_text"], language="text", wrap_lines=True)
 
             st.subheader("5. Timestamped Fixes Before Exporting")
             if fixes:
@@ -613,6 +629,12 @@ def main() -> None:
                 st.markdown("**⏱️ Timestamped Scene Beats:**")
                 for ts, desc in story.get("direction_beats", {}).items():
                     st.markdown(f"- `{ts}`: {desc}")
+
+                elevenlabs_text = build_elevenlabs_narration(story, chosen_hook)
+                el_wc, el_dur = estimate_narration_stats(elevenlabs_text)
+                st.markdown("**🎙️ ElevenLabs Narration (Copy & Paste)**")
+                st.caption(f"~{el_wc} words | {el_dur}")
+                st.code(elevenlabs_text, language="text", wrap_lines=True)
 
                 active_master_prompt = (
                     story["claude_master_prompt"]

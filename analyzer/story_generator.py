@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -141,3 +142,35 @@ def build_claude_ready_master_prompt(story: dict[str, Any], chosen_hook: str) ->
 def build_claude_script_prompt(story: dict[str, Any], best_hook: str) -> str:
     """Alias for build_claude_ready_master_prompt."""
     return build_claude_ready_master_prompt(story, best_hook)
+
+
+def build_elevenlabs_narration(story: dict[str, Any], chosen_hook: str) -> str:
+    """Extract clean spoken Hinglish narration lines ready to paste into ElevenLabs."""
+    lines: list[str] = []
+    clean_hook = re.sub(r"[*_`#>\[\]()]", "", chosen_hook).strip()
+    if clean_hook:
+        lines.append(clean_hook)
+
+    beats = story.get("direction_beats", {})
+    for ts, desc in beats.items():
+        if ts.startswith("0.0s"):
+            continue
+        # Strip bracketed notes, markdown symbols, and leading labels
+        cleaned = re.sub(r"\[[^\]]*\]", "", str(desc))
+        cleaned = re.sub(r"[*_`#>]", "", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if cleaned:
+            lines.append(cleaned)
+
+    return "\n\n".join(lines).strip()
+
+
+def estimate_narration_stats(text: str) -> tuple[int, str]:
+    """Return word count and estimated speaking time range at ~150 WPM."""
+    words = [w for w in text.split() if w.strip()]
+    wc = len(words)
+    if wc == 0:
+        return 0, "~0s"
+    sec_low = max(1, int(round(wc / 2.8)))
+    sec_high = max(sec_low + 2, int(round(wc / 2.2)))
+    return wc, f"~{sec_low}–{sec_high}s"
