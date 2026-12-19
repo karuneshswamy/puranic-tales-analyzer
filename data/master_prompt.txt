@@ -19,7 +19,9 @@
   - Anticipation & Follow-Through: Brief wind-up before big actions, hold peak pose 4–6 frames for impact, then smooth ease-out settle.
   - Secondary Motion: Gentle sway on hair, peacock feathers, sarees, dhotis, garlands, capes, and arrows.
   - Facial Life: Blink every 3–5s, micro eyebrow/eye shifts on emotional beats, smooth lip-sync matching narration emphasis.
-- Hand Rules (Strict): Accurate 5-finger geometry, clear thumb placement, natural shoulder→elbow→wrist→finger follow-through, readable silhouettes, consistent prop grips. NO detached/floating hands, stiff wrists, extra fingers, or prop clipping.
+- Hand Rules & Gesture Sync (Strict):
+  - Geometry & Continuity: Accurate 5-finger geometry, clear thumb placement, natural shoulder→elbow→wrist→finger follow-through, consistent hand size/skin tone/left-right orientation across cuts, and locked prop grips. NO detached/floating hands, stiff wrists, extra fingers, prop clipping, or random hand swaps between frames.
+  - Action-Matched Hand Signals: Every hand pose MUST match the exact spoken action and emotion (e.g., namaste/praying for devotion, raised open palm/Abhaya for blessing or calming, tight weapon grip on bows/maces/trishuls, pointing/raised index finger for warning or curse, open-palm upward for questioning/storytelling, clenched fist for anger/resolve). Hold each key gesture for 1–2s on the matching narration beat, with smooth ease-out transitions. NO idle flapping or mismatched hand signals.
 - Dynamic Camera & Depth: True 30 FPS puppet rigging with 3-layer parallax (foreground dust/silhouettes, mid character rig, deep scenic background). Slow push-ins on reveals, quick whip-pans between speakers, slight impact screen-shake on hits, soft light rays/floating embers. No static slideshows or jitter.
 - Backgrounds & Color Palette (Cinematic, NOT Childish):
   - Palette: Rich, moody, desaturated tones (~60% deep indigo/charcoal/burnt umber shadows, ~30% aged sandstone/misty bronze mid-tones, ~10% glowing gold #FFD21F rim lights, diya flames, or embers). NO neon colors, flat bright skies, pastel/candy tones, or pure white backgrounds.
@@ -37,6 +39,6 @@
 {story_script}
 
 ## 7. WORKFLOW & DELIVERY (Token-Efficient)
-1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (hands, branding, no SFX, zero glitches).
+1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (hands, hand-signal match, branding, no SFX, zero glitches).
 - Output Rules: Zero fluff—no intros, outros, or restating these rules. Reference characters by short ID (e.g., [KRISHNA]) in scenes instead of repeating descriptions.
 - Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable) + max 3 short assumptions.
