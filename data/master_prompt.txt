@@ -13,10 +13,14 @@
 ## 3. ART STYLE, CHARACTER DESIGN & ATMOSPHERIC ANIMATION
 - **Style:** Minimalist, cinematic flat 2D layered vector / paper-cutout Indian mythology puppet animation (editorial shadow-art aesthetic). Clean geometric silhouettes, matte flat-shaded shapes with subtle grain texture, NO thick black cartoon outlines (use thin tinted/soft edge highlights instead).
 
-### Editorial Facial & Character Craft (STRICT)
-- **Face Construction:** Sculpted, symmetrical geometric faces with clean tapered jawlines, minimal straight nose-bridge shading, and soft inner gradients—NO round/chubby cartoon heads and NO thick black outlines.
-- **Eyes (Signature Focus):** Piercing, calm, narrow almond eyes filled with a **subtle glowing ivory or soft amber-gold light** (no oversized white cartoon sclera or goofy pupils).
-- **Hair, Beards & Crowns:** Build matted hair, flowing beards, and divine crowns (*mukut*) using crisp layered geometric strips, fine textured bands, and tiny gold/ivory rim highlights matched strictly to each active character's reference.
+### Editorial Facial & Character Craft (Exact Reference Match — STRICT)
+- **Face Construction & Shading:** Softly tapered, symmetrical editorial faces with rounded-natural jawlines (NO robotic diamond masks and NO chubby cartoon heads). Apply subtle two-tone vertical light/shadow shading across the face plane with a clean narrow nose bridge and small curved nostrils.
+- **Eyes & Gaze (No Blank Glowing Slits for Humans/Devas):** Give human and divine characters crisp **almond-shaped white sclera, distinct dark round irises/pupils, and defined dark upper lash-lines** with clear directional gaze so emotions read instantly. Reserve **glowing amber eyes** strictly for fierce beast/supernatural avatars (e.g., lion-headed or boar avatars), and clean **closed curved eye lines** for meditating sages.
+- **Expressive Eyebrows (Emotion Lock):** Shape thick, readable eyebrows to match each beat's emotion—V-angled furrowed brows for anger/war, relaxed soft arches for serene/divine moments, and gently tilted brows for devotion/grief.
+- **Tilak & Forehead Identity:** Include authentic minimalist forehead markings matching the character's lineage (crisp vertical white-and-red U-shaped Vaishnava *tilak* for Vishnu avatars, horizontal white *tripundra* lines for Shaiva/sage archetypes).
+- **Lips, Mustaches & Beards:** Draw subtle, expressive lips (gentle closed smile, calm neutral line, or tense war grimace) paired with clean stylized facial hair where appropriate (sleek curved handlebar mustaches, sculpted tapered beards, or long vertical grooved sage beards).
+- **Ears, Hair Framing & Kundal:** Show symmetrical ears framed by layered dark hair flowing down toward the shoulders, adorned with character-specific earrings (*kundal*—gold hoops, teardrop pearls, or tiered royal drops).
+- **Crowns & Hair:** Build *mukuts*, *jata* knots, and head-bands using clean layered geometric tiers with tiny metallic rim highlights.
 - **Pin Joints & Proportions:** Tall, broad-shouldered, heroic silhouettes with sleek, **subtle matte-tinted circular pin joints** at shoulders, elbows, and wrists (blended naturally into the skin/armor tone).
 - **Clothing & Props:** Flat-shaded muted-silk drapery/sashes with delicate gold borders and crisp glowing weapon silhouettes anchored cleanly to the palm pivot.
 
