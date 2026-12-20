@@ -2,7 +2,7 @@
   {
     "name": "Krishna (Adult)",
     "series": "Mahabharata / Puranas",
-    "visual_spec": "Dark-blue/cyan skin, peacock feather crown (morpankh), yellow-gold silk pitambara dhoti, Kaustubha gem, serene knowing smile, 2D paper-cutout rig with visible pin joints.",
+    "visual_spec": "Tall regal editorial silhouette, deep midnight-cyan/indigo matte skin tone, sharp symmetrical jawline, calm piercing glowing ivory-gold narrow eyes. Layered dark geometric curls topped with a refined bronze-gold crown and minimalist single glowing morpankh. Muted antique-gold pitambara dhoti with thin dark borders, subtle matte pin joints, soft celestial halo ring rotating behind head.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": "",
     "aliases": [
@@ -115,14 +115,14 @@
   {
     "name": "Karna",
     "series": "Mahabharata",
-    "visual_spec": "Radiant golden-skinned warrior, fused golden Kavach armor and Kundal earrings, crimson-gold dhoti, Vijaya bow, noble tragic expression.",
+    "visual_spec": "Noble broad-shouldered warrior, sculpted symmetrical weathered-bronze face, tragic stoic narrow amber-gold eyes, sharp layered dark hair tied back. Fused matte antique-gold kavach armor plates and geometric kundal earrings over deep crimson-umber drapery, subtle blended pin joints, glowing flat-lit Vijaya bow anchored cleanly to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": "",
     "aliases": [
       "karna",
+      "karana",
       "suryaputra",
-      "radheya",
-      "karana"
+      "radheya"
     ]
   },
   {
@@ -199,7 +199,7 @@
   {
     "name": "Arjuna",
     "series": "Mahabharata",
-    "visual_spec": "Lean master archer, medium-wheatish skin, ornate Pandava crown, emerald-gold armor, Gandiva bow, razor-focused eyes.",
+    "visual_spec": "Lean athletic master archer, crisp angular editorial face, razor-focused narrow glowing-ivory almond eyes, tall tapered emerald-and-gold geometric crown. Matte forest-slate and muted gold armor/dhoti with quiver strapped across back, subtle matte pin joints, and glowing ivory-gold Gandiva bow anchored to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": "",
     "aliases": [
@@ -440,11 +440,13 @@
     "name": "Indrajit",
     "aliases": [
       "indrajit",
+      "meghnad",
       "meghanada",
-      "meghnad"
+      "meghnaad",
+      "meghnath"
     ],
     "series": "Ramayana",
-    "visual_spec": "Elite dark warrior, bronze skin, sleek pointed gold crown with dark plume, deep black-and-crimson armour with gold joint rings, ornate celestial bow and glowing arrows, sharp fierce eyes, visible pin joints.",
+    "visual_spec": "Regal broad-shouldered warrior prince, sculpted angular jawline, piercing amber-gold narrow almond eyes, tall layered bronze-and-gold conical crown with sharp geometric filigree. Matte charcoal-crimson armor/dhoti with muted gold shoulder plates, subtle matte pin joints, and glowing flat-lit bow anchored firmly to palm pivot.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -502,7 +504,7 @@
       "prajapati"
     ],
     "series": "Puranas",
-    "visual_spec": "Creator deity, warm golden-tan skin, white flowing beard, four ornate gold crowns, pink-and-gold silk dhoti, holding Vedas scroll, kamandalu water pot, and mala beads, serene wise expression, visible pin joints.",
+    "visual_spec": "Dignified creator deity silhouette, sculpted four-faced geometric symmetry, warm matte sandstone-gold skin, sharp flowing silver-white geometric beard, tall multi-tiered bronze-gold crowns. Muted dusty-rose and antique-gold silk drapery, subtle matte pin joints, holding flat-lit glowing scroll and kamandalu anchored cleanly to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -541,7 +543,7 @@
       "suresh"
     ],
     "series": "Puranas",
-    "visual_spec": "King of Devas, warm golden-tan skin, tall jewel-studded gold crown, royal blue-and-gold dhoti with billowing sash, glowing golden Vajra thunderbolt weapon in right hand, commanding royal posture, visible pin joints.",
+    "visual_spec": "Commanding king of Devas, broad-shouldered regal posture, sculpted warm bronze-tan geometric face, fierce narrow glowing-ivory eyes, tall jewel-trimmed conical gold crown. Deep royal-indigo and antique-gold dhoti with sweeping cape/sash, subtle matte pin joints, wielding a glowing pale-gold Vajra thunderbolt anchored firmly to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -954,10 +956,11 @@
     "name": "Nachiketa",
     "aliases": [
       "nachiketa",
+      "nachiket",
       "nachiketas"
     ],
     "series": "Puranas / Upanishads",
-    "visual_spec": "Sharp fearless young Brahmin boy, warm medium skin, shaved head with neat shikha tuft, simple white-and-ochre dhoti, calm inquisitive almond eyes, hands folded respectfully, smaller youth puppet proportions, visible pin joints.",
+    "visual_spec": "Fearless young Vedic boy (10–12 years old), clean symmetrical tapered face, unwavering glowing ivory-amber almond eyes, neat dark geometric hair with small shikha tuft and thin gold tilak. Matte muted-saffron and ivory cotton dhoti with sacred thread (janeu), delicate matte pin joints, standing upright inside soft pale-gold volumetric glow.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -1002,7 +1005,7 @@
       "urmila"
     ],
     "series": "Ramayana",
-    "visual_spec": "Graceful princess of Mithila, luminous warm complexion, large expressive almond eyes, flowing dark braid with gold jasmine accents, deep ivory-and-saffron silk saree, kundan maang tikka, jhumkas, and bangles.",
+    "visual_spec": "Sculpted symmetrical editorial face, calm narrow glowing-ivory almond eyes, crisp hairline with layered dark braided hair and subtle gold pin accents. Matte muted-ivory and pale-gold silk saree with delicate border and minimal gold jewelry. Sleek matte-tinted pin joints, tall graceful stoic posture, soft pale-gold rim light against deep slate mist.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -1014,7 +1017,7 @@
       "nidradevi"
     ],
     "series": "Ramayana / Puranas",
-    "visual_spec": "Ethereal goddess of sleep, serene dusky-indigo luminous glow, half-lidded starry almond eyes, crescent moon diadem, floating dark midnight hair, deep twilight-blue and silver-gold translucent veil/saree.",
+    "visual_spec": "Ethereal goddess silhouette, serene sharp symmetrical face, half-closed glowing silver-ivory eyes, sleek crescent-moon geometric crown with thin concentric halo rings rotating behind head. Layered midnight-indigo and slate-mist flowing drapery with subtle star-speck glow and delicate matte pin joints.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -1025,7 +1028,7 @@
       "panchmukhi"
     ],
     "series": "Ramayana / Puranas",
-    "visual_spec": "Majestic five-headed divine form (Hanuman, Narasimha, Garuda, Varaha, Hayagriva), rich golden-orange fur, glowing gold crown, saffron silk dhoti, glowing golden gada anchored to palm, intense #FFD21F rim glow.",
+    "visual_spec": "Monumental heroic five-headed silhouette with symmetrical sculpted faces and radiating geometric crown-halo rings; calm piercing glowing amber-gold almond eyes. Matte saffron-bronze physique with minimal layered ornaments, subtle blended pin joints, and glowing ivory-gold gada anchored cleanly to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -1037,7 +1040,7 @@
       "vajasravasa"
     ],
     "series": "Puranas / Upanishads",
-    "visual_spec": "Stern elder Vedic sage, weathered bronze-tan complexion, silver-streaked beard and topknot (jata), off-white and muted ochre silk dhoti, rudraksha mala, brass kamandalu or yagya ladle.",
+    "visual_spec": "Stern elder Vedic sage, sharp symmetrical weathered face, furrowed brows over intense pale-gold narrow eyes, layered geometric silver-streaked beard and tall banded jata. Matte off-white and muted ochre silk dhoti with angavastram, minimal rudraksha mala, subtle matte pin joints, holding glowing-rimmed brass kamandalu anchored to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   },
@@ -1050,7 +1053,41 @@
       "dharmaraj"
     ],
     "series": "Puranas / Upanishads",
-    "visual_spec": "Imposing Lord of Death, deep charcoal-indigo skin, glowing amber-gold eyes, tall dark-bronze and gold crown, obsidian-and-crimson royal armor/dhoti, golden-bronze danda or paasha anchored to palm.",
+    "visual_spec": "Imposing regal Lord of Death, towering broad-shouldered editorial silhouette, sculpted dark charcoal-indigo face, piercing glowing amber-gold narrow eyes, tall sharp-tiered bronze-and-gold geometric crown with thin rotating halo ring. Clad in deep obsidian-and-crimson matte drapery with minimal gold filigree, subtle matte pin joints, and glowing golden-bronze danda anchored cleanly to palm.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Dadhichi",
+    "aliases": [
+      "dadhichi",
+      "rishi dadhichi",
+      "maharshi dadhichi"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Serene ascetic elder sage, sculpted symmetrical gaunt face, calm compassionate glowing ivory-amber narrow eyes, long layered geometric white beard and tall banded matted jata. Matte muted-ochre/saffron robes with minimal rudraksha mala, sleek blended pin joints, soft sacred-geometry aura radiating calmly behind head.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Vishwakarma",
+    "aliases": [
+      "vishwakarma",
+      "vishwakarmaji"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Focused divine architect, sharp symmetrical editorial face, calm amber-gold narrow eyes, neat dark layered hair with refined bronze-gold geometric crown. Matte slate-and-ochre artisan drapery with minimal gold chest plate, subtle matte pin joints, holding glowing geometric crafting hammer/tongs anchored to palm.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Vritrasura",
+    "aliases": [
+      "vritrasura",
+      "vritra"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Towering monstrous asura silhouette, sculpted dark storm-charcoal geometric face, blazing crimson-amber narrow eyes, jagged layered bronze-obsidian demonic crown. Heavy matte slate-and-crimson angular armor, subtle blended pin joints, billowing dark smoky aura rising behind shoulders.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   }
