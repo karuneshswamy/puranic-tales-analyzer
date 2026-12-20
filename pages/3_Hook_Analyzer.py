@@ -42,25 +42,30 @@ if st.button("🎯 Analyze & Enhance Story (< 30% Skip Target)", type="primary")
             topic=topic_input,
         )
         hook_res = res["hook_result"]
+        enh_res = res["enhanced_hook_result"]
+        delta = res["score_delta"]
 
-        m1, m2, m3, m4 = st.columns(4)
+        m1, m2, m3 = st.columns(3)
         with m1:
-            st.metric("Hook Score", f"{hook_res['score']}/100")
+            st.metric(
+                "Original Hook Score (Before)",
+                f"{hook_res['score']}/100",
+                hook_res["projected_skip_rate"].split(" (")[0],
+            )
         with m2:
-            st.metric("Projected Skip Rate", hook_res["projected_skip_rate"].split(" (")[0])
+            st.metric(
+                "Enhanced Hook Score (After)",
+                f"{enh_res['score']}/100",
+                f"+{delta} pts | {enh_res['projected_skip_rate'].split(' (')[0]}",
+            )
         with m3:
-            st.metric("Original Words", f"{res['original_words']}w")
-        with m4:
-            st.metric("Enhanced Words & Est. Sec", f"{res['enhanced_words']}w / {res['estimated_duration_sec']}s")
+            st.metric("Words / Est. Duration", f"{res['enhanced_words']}w / {res['estimated_duration_sec']}s")
 
-        if hook_res["grade"] == "PASS (<30%)":
-            st.success(f"✅ {hook_res['grade']} — Strong 0–3s hook!")
-        elif hook_res["grade"] == "NEEDS TWEAK":
-            st.warning(f"⚠️ {hook_res['grade']}")
-        else:
-            st.error(f"🔴 {hook_res['grade']}")
-
-        st.info(f"**Detected 0–3s Hook:** {res['detected_hook']}")
+        h_col1, h_col2 = st.columns(2)
+        with h_col1:
+            st.warning(f"**Original First Line:**\n\n{res['detected_hook']}")
+        with h_col2:
+            st.success(f"**Upgraded 0–3s Hook:**\n\n{res['upgraded_hook']}")
         with st.expander("5-Dimension Hook Breakdown", expanded=False):
             for dim, val in hook_res["breakdown"].items():
                 st.write(f"• **{dim}:** {val}")

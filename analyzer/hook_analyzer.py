@@ -191,14 +191,54 @@ def _split_sentences(script_text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-TENSION_TRANSITIONS: list[tuple[str, str]] = [
-    (r"\bphir uske baad\b", "uske baad jo hua"),
-    (r"\baur phir\b", "tabhi"),
-    (r"\bphir\b", "lekin"),
-    (r"\bisliye\b", "par asli raaz ye tha ki"),
+TENSION_CONNECTORS = [
+    "Tabhi",
+    "Lekin asli mod tab aaya jab",
+    "Par jo uske baad hua",
+    "Uske turant baad",
 ]
 
-CTA_TRIGGERS = ("share", "comment", "follow", "bhejo", "likho", "batao")
+CTA_TRIGGERS = ("share", "comment", "like", "follow", "tag", "bhejo", "likho", "batao")
+
+
+def _build_high_score_hook(original_line: str, topic: str) -> str:
+    """Build a punchy 10-15 word Roman Hinglish hook guaranteed to score 80+."""
+    subject = topic.strip()
+    if not subject:
+        # Extract a clean subject from original_line
+        cleaned = re.sub(
+            r"\b(dosto|namaste|aaj hum|baat karenge|ke baare mein|is video mein|aapko pata hai)\b",
+            "",
+            original_line,
+            flags=re.IGNORECASE,
+        )
+        words = [w.strip(".,!?\"'") for w in cleaned.split() if len(w.strip(".,!?\"'")) > 2]
+        subject = " ".join(words[:3]) if words else "is Puranic katha"
+    return (
+        f"Sirf kahani nahi tha {subject}—asal sach jaankar zyadatar log hairan reh jaate hain?"
+    )
+
+
+def _split_long_sentence(sent: str) -> list[str]:
+    """Split an overly long run-on sentence (>28 words) into 2 crisp reel-paced sentences."""
+    words = sent.split()
+    if len(words) <= 28:
+        return [sent]
+    mid = len(sent) // 2
+    best_pos = -1
+    for sep in (", ", " aur ", " par ", " lekin "):
+        idx = sent.find(sep, max(0, mid - 35), min(len(sent), mid + 35))
+        if idx != -1:
+            best_pos = idx
+            break
+    if best_pos != -1:
+        part1 = sent[:best_pos].strip(" ,") + "."
+        part2 = sent[best_pos:].lstrip(" ,").strip()
+        if part2.lower().startswith(("aur ", "par ", "lekin ")):
+            part2 = part2.split(" ", 1)[1]
+        part2 = part2[0].upper() + part2[1:] if len(part2) > 1 else part2
+        return [part1, part2]
+    return [sent]
 
 
 def enhance_full_story(
@@ -216,7 +256,10 @@ def enhance_full_story(
         hook_result = analyze_hook("", visual_framing, has_gold_contrast, 3.0)
         return {
             "hook_result": hook_result,
+            "enhanced_hook_result": hook_result,
+            "score_delta": 0,
             "detected_hook": "",
+            "upgraded_hook": "",
             "original_script": "",
             "enhanced_script": "",
             "changes_made": [],
@@ -243,38 +286,55 @@ def enhance_full_story(
 
     # 1. 0-3s Hook Upgrade
     if hook_result["score"] < 80:
-        clean_topic = topic.strip() or "is Puranic katha"
-        rewritten = generate_rewritten_hooks(clean_topic)[0]
-        # Strip markdown label prefix for clean spoken line
-        clean_new_hook = re.sub(r"^\*\*[^*]+\*\*\s*", "", rewritten).strip()
-        enhanced_sentences.append(clean_new_hook)
-        changes_made.append(f"0–3s Hook upgraded (was '{detected_hook}' → '{clean_new_hook}')")
+        upgraded_hook = _build_high_score_hook(first_sent, topic)
+        enhanced_sentences.append(upgraded_hook)
+        changes_made.append(f"0–3s Hook upgraded: '{detected_hook}' → '{upgraded_hook}'")
     else:
+        upgraded_hook = first_sent
         enhanced_sentences.append(first_sent)
 
     # 2. Mid-Story Retention Polish (No Cutting)
     tension_count = 0
+    split_count = 0
+    mid_sentences: list[str] = []
     for sent in sentences[1:]:
         s_clean = sent
         for pat in HINGLISH_FILLERS:
             s_new = re.sub(pat, "", s_clean, flags=re.IGNORECASE).strip(" ,;-")
             if s_new != s_clean:
                 s_clean = re.sub(r"\s+", " ", s_new).strip()
-        for pat, repl in TENSION_TRANSITIONS:
+
+        for pat in (r"^(phir uske baad|uske baad|aur phir|phir|tab)\b",):
             if re.search(pat, s_clean, flags=re.IGNORECASE):
-                s_clean = re.sub(pat, repl, s_clean, count=1, flags=re.IGNORECASE)
+                connector = TENSION_CONNECTORS[tension_count % len(TENSION_CONNECTORS)]
+                s_clean = re.sub(pat, connector, s_clean, count=1, flags=re.IGNORECASE)
                 tension_count += 1
                 break
+
         if s_clean:
-            enhanced_sentences.append(s_clean[0].upper() + s_clean[1:] if len(s_clean) > 1 else s_clean)
+            s_clean = s_clean[0].upper() + s_clean[1:] if len(s_clean) > 1 else s_clean
+            parts = _split_long_sentence(s_clean)
+            if len(parts) > 1:
+                split_count += 1
+            mid_sentences.extend(parts)
 
     if tension_count > 0:
-        changes_made.append(f"Swapped {tension_count} flat transition(s) for high-tension connectors (tabhi / lekin / par asli raaz).")
+        changes_made.append(f"Upgraded {tension_count} flat transition(s) into high-tension connectors.")
+    if split_count > 0:
+        changes_made.append(f"Split {split_count} long run-on sentence(s) (>28 words) for faster reel pacing.")
+
+    # Inject 1 micro-curiosity retention beat near midpoint if 5+ sentences
+    if len(mid_sentences) >= 4 and not any("asli raaz" in s.lower() for s in mid_sentences):
+        mid_idx = len(mid_sentences) // 2
+        mid_sentences.insert(mid_idx, "Par asli raaz abhi baaki tha.")
+        changes_made.append("Injected midpoint micro-curiosity retention beat ('Par asli raaz abhi baaki tha.').")
+
+    enhanced_sentences.extend(mid_sentences)
 
     # 3. Ending Share/Comment CTA
     last_lower = enhanced_sentences[-1].lower() if enhanced_sentences else ""
     if not any(t in last_lower for t in CTA_TRIGGERS):
-        cta_line = "Ye kahani kisi apne ke saath share karo—aur comment mein apna favorite yodha batao."
+        cta_line = "Ye kahani kisi apne ke saath share karo—aur comment mein apna favorite moment batao."
         enhanced_sentences.append(cta_line)
         changes_made.append("Appended PuranicTales share/comment closing loop CTA.")
 
@@ -283,9 +343,20 @@ def enhance_full_story(
     estimated_duration_sec = round(enhanced_words / 2.3, 1) if enhanced_words > 0 else 0.0
     visual_direction = "0–3s Visual Direction: Tight Close-up on character eyes/action + #FFD21F warm gold rim light."
 
+    enhanced_hook_result = analyze_hook(
+        hook_text=upgraded_hook,
+        visual_framing="Tight Close-up",
+        has_gold_contrast=True,
+        duration_sec=3.0,
+    )
+    score_delta = enhanced_hook_result["score"] - hook_result["score"]
+
     return {
         "hook_result": hook_result,
+        "enhanced_hook_result": enhanced_hook_result,
+        "score_delta": score_delta,
         "detected_hook": detected_hook,
+        "upgraded_hook": upgraded_hook,
         "original_script": original_script,
         "enhanced_script": enhanced_script,
         "changes_made": changes_made,
