@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 import streamlit as st
 from analyzer.character_manager import (
     detect_known_characters,
     find_pending_new_characters,
     save_approved_characters,
 )
+from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
 
 st.set_page_config(page_title="Story → Master Prompt Generator", page_icon="🎬", layout="wide")
@@ -99,6 +102,30 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
+with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local faster-whisper)", expanded=False):
+    srt_audio = st.file_uploader("Upload Voiceover Audio (.mp3, .wav, .m4a)", type=["mp3", "wav", "m4a"], key="p4_srt_audio")
+    if st.button("🎬 Generate Synced SRT"):
+        if srt_audio is None:
+            st.warning("Please upload an audio file above.")
+        else:
+            with st.spinner("Generating word-timestamped SRT locally (first run downloads small model)..."):
+                with tempfile.TemporaryDirectory() as tmp_d:
+                    a_path = os.path.join(tmp_d, srt_audio.name)
+                    with open(a_path, "wb") as f:
+                        f.write(srt_audio.getbuffer())
+                    srt_txt, _ = generate_synced_srt(a_path, script_text=story_script, model_size="small")
+                    st.session_state["p4_synced_srt"] = srt_txt
+
+    if st.session_state.get("p4_synced_srt"):
+        st.download_button(
+            label="📥 Download synced.srt",
+            data=st.session_state["p4_synced_srt"],
+            file_name="synced.srt",
+            mime="text/plain",
+        )
+        st.code(st.session_state["p4_synced_srt"][:1200], language="text")
+    append_srt = st.checkbox("Append SRT to prompt", value=False)
+
 def _strip_ai_preamble(text: str) -> str:
     """Strip common leading LLM preamble lines before deriving title or script."""
     lines = (text or "").strip().splitlines()
@@ -144,6 +171,13 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_script}", cleaned_script)
             .strip()
         )
+        if append_srt and st.session_state.get("p4_synced_srt"):
+            prompt_text += (
+                "\n\n### ATTACHED WORD-TIMESTAMPED SRT (STRICT SYNC)\n"
+                "Lock all scene cuts and captions strictly to these SRT timestamps, "
+                "and convert any Devanagari words to Roman Hinglish uppercase matching the story script:\n"
+                f"```srt\n{st.session_state['p4_synced_srt']}\n```"
+            )
 
         # Ending CTA Check
         last_two = " ".join(story_script.strip().splitlines()[-2:]).lower()
