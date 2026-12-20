@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from analyzer.character_manager import auto_register_missing_characters
 from analyzer.hook_analyzer import analyze_hook
 from analyzer.story_blast import build_transcript_fix_prompt, run_blast_pipeline, score_story_arc
 from analyzer.viral_batch_extractor import build_master_prompt_from_transcript, process_uploaded_media
@@ -126,10 +127,17 @@ with c2:
 with c3:
     cta_style = st.selectbox("CTA Style", options=["Comment + Share", "Save for Later", "Follow + Comment"])
 
+auto_reg_blast = st.checkbox("Auto-detect & Register New Characters", value=True)
+
 if st.button("🚀 Blast-Optimize Full Reel", type="primary"):
     if not script_text.strip():
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
+        if auto_reg_blast:
+            newly_added = auto_register_missing_characters(f"{topic} {script_text}", epic=epic)
+            if newly_added:
+                names_str = ", ".join(f"[{c['name'].upper()}]" for c in newly_added)
+                st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
         st.session_state["blast_result"] = run_blast_pipeline(
             script_text=script_text,
             topic=topic,

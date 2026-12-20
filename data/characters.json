@@ -1090,5 +1090,35 @@
     "visual_spec": "Towering monstrous asura silhouette, sculpted dark storm-charcoal geometric face, blazing crimson-amber narrow eyes, jagged layered bronze-obsidian demonic crown. Heavy matte slate-and-crimson angular armor, subtle blended pin joints, billowing dark smoky aura rising behind shoulders.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
+  },
+  {
+    "name": "Rani",
+    "aliases": [
+      "rani"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Graceful editorial silhouette (Rani), sculpted symmetrical face, calm narrow glowing-ivory almond eyes, layered dark geometric hair with refined gold pin accents. Matte muted-ivory and crimson-gold silk saree with delicate border, subtle matte-tinted pin joints, tall stoic posture with soft pale-gold rim light against deep slate mist.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Satyavati",
+    "aliases": [
+      "satyavati"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Graceful editorial silhouette (Satyavati), sculpted symmetrical face, calm narrow glowing-ivory almond eyes, layered dark geometric hair with refined gold pin accents. Matte muted-ivory and crimson-gold silk saree with delicate border, subtle matte-tinted pin joints, tall stoic posture with soft pale-gold rim light against deep slate mist.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Shantanu",
+    "aliases": [
+      "shantanu"
+    ],
+    "series": "Mahabharata",
+    "visual_spec": "Graceful editorial silhouette (Shantanu), sculpted symmetrical face, calm narrow glowing-ivory almond eyes, layered dark geometric hair with refined gold pin accents. Matte muted-ivory and crimson-gold silk saree with delicate border, subtle matte-tinted pin joints, tall stoic posture with soft pale-gold rim light against deep slate mist.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
   }
 ]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import streamlit as st
+from analyzer.character_manager import auto_register_missing_characters, load_characters_live, save_characters_live
 from analyzer.viral_batch_extractor import _load_master_prompt
 
 st.set_page_config(page_title="Story → Master Prompt Generator", page_icon="🎬", layout="wide")
@@ -94,10 +95,19 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
+auto_reg_chars = st.checkbox("Auto-detect & Register New Characters", value=True)
+
 if st.button("🚀 Generate Master Prompt", type="primary"):
     if not story_script.strip():
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
+        if auto_reg_chars:
+            newly_added = auto_register_missing_characters(f"{reel_title} {story_script}")
+            if newly_added:
+                st.session_state["last_auto_added_chars"] = newly_added
+                names_str = ", ".join(f"[{c['name'].upper()}]" for c in newly_added)
+                st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
+
         template = _load_master_prompt()
         ref_map = _extract_character_refs_from_master(template)
         matched_chars = _detect_story_characters(f"{reel_title} {story_script}", ref_map)
