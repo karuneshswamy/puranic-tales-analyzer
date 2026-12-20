@@ -29,6 +29,12 @@ def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str
         "nidra devi": "nidra devi",
         "panchmukhi hanuman": "panchmukhi hanuman",
         "panchmukhi": "panchmukhi hanuman",
+        "nachiket": "nachiketa",
+        "vajashravas": "vajashravasa",
+        "vajasravasa": "vajashravasa",
+        "yama": "yamraj",
+        "yamdev": "yamraj",
+        "dharmaraj": "yamraj",
     }
     for alias, target in alias_targets.items():
         if target in ref_map:
