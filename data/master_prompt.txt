@@ -1,58 +1,63 @@
-# PURANIC TALES — COMPACT STUDIO SPEC (@puranic._tales)
+# PURANIC TALES — ATMOSPHERIC 2D EDITORIAL PUPPET SPEC (@puranic._tales)
 
 ## 1. OUTPUT & AUDIO
 - Format: 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC).
-- Audio: Use attached MP3 voiceover ONLY. Keep exact timing and duration untouched.
-- NO SFX & NO BGM: Strictly zero sound effects (no wind, footsteps, impacts, swooshes) and no background music.
-- Hook (0–5s): Start immediately on the most shocking, mysterious, or emotional beat. Close-up, fast visual reveal, unanswered question. No slow fades or establishing shots.
+- Audio: Use attached MP3 voiceover ONLY. Keep exact timing and duration untouched (`{audio_duration}`).
+- NO SFX & NO BGM: Strictly zero sound effects and no background music.
+- Hook (0–5s): Start immediately on a dramatic atmospheric reveal—central character silhouetted against glowing volumetric light, swirling clouds/mist, and rotating thin sacred-geometry halo.
 
-## 2. COMPACT BRANDING (Fixed Every Video)
-- Top Header (safe zone y=110–210px, never crowd crown/face):
-  - `PURANIC TALES` — small uppercase gold (24–28px), wide letter-spacing, thin gold side-lines + dots. No thick outlines.
-  - Title below: Bold uppercase white, key words gold (#FFD21F), main 36–46px, subtitle 24–30px, thin drop shadow.
-- Watermark: `@puranic._tales` — bottom-right, small white, 65–75% opacity, subtle shadow, inside safe margins.
+## 2. BRANDING (Minimal — Watermark ONLY)
+- **NO Top Header / NO Title Banner:** Do NOT render any `PURANIC TALES` header, side-lines, dots, or bold uppercase title at the top of the screen. Keep the top 100% clean for atmospheric sky, clouds, and god-rays.
+- **Watermark ONLY:** `@puranic._tales` — bottom-right safe zone, small clean white/ivory sans-serif, 55–65% opacity, subtle drop shadow.
 
-## 3. ART STYLE, RIGGING & EYE-CATCHING ANIMATION
-- Style: Flat 2D articulated paper-cutout Indian mythology puppet animation. Bold dark brown/black outlines, visible circular ball/pin joints (shoulders, elbows, wrists), rounded pill limbs, large expressive almond eyes, subtle warm paper texture, golden-hour rim lighting.
-- Body Mechanics (Strict):
-  - Weight & Posture: Shift torso/hips on steps, turns, and strikes; subtle chest breathing every 2–3s and natural shoulder lifts during dialogue.
-  - Anticipation & Follow-Through: Brief wind-up before big actions, hold peak pose 4–6 frames for impact, then smooth ease-out settle.
-  - Secondary Motion: Gentle sway on hair, peacock feathers, sarees, dhotis, garlands, capes, and arrows.
-  - Facial Life: Blink every 3–5s, micro eyebrow/eye shifts on emotional beats, smooth lip-sync matching narration emphasis.
-- Arm & Joint Rigging (STRICT MATH): Use Forward Kinematics (FK) or locked downward-bend IK only—elbows MUST always bend DOWN and OUTWARD (never sharply above shoulder line, never zigzag/Z-shaped, never behind or crossing the head/neck/ear).
-  - Angle Clamps: Shoulder angle `-35°` to `+75°` from torso side; Elbow bend strictly `15°–115°` (no hyperextension, no backward flip >120°); Wrist offset `0° ± 25°` relative to forearm.
-  - **Action-Based Exception:** Downward elbow bend is the *default*, not absolute. For overhead attacks, divine transformations, weapon swings, or story-required poses, allow natural shoulder/elbow rotation while keeping connected limbs, anatomical joint mechanics, and clear face visibility. Never sacrifice storytelling accuracy for fixed angles.
-  - Hand & Layering: Wrist locked flush to forearm pivot (no gap). Weapons/props parented directly to the hand palm anchor (zero floating spears/bows). Keep hands clearly BELOW chin level or OUTWARD past ear width—NO forearms slicing across the face or neck.
-  - Action-Matched Poses: Default rest = relaxed at waist/hip. Pointing = straight forearm 30°–45° forward at chest height. Weapon grip = vertical/horizontal closed fist anchored on shaft. Namaste = both palms centered at sternum.
-  - Hierarchical Parenting (No Drift): Lock every character in a strict parent-child transform tree (`hips → torso → shoulder → upper_arm → elbow → forearm → wrist → hand → prop`). Shoulders, head, and arms MUST inherit torso breathing, leaning, and turning offsets—never animate limbs with independent screen coordinates. Transition torso, head, and hands together from one unified `pose_state` using smooth 8–12 frame ease-in-out interpolation.
-- Dynamic Camera & Depth: True 30 FPS puppet rigging with 3-layer parallax (foreground dust/silhouettes, mid character rig, deep scenic background). Slow push-ins on reveals, quick whip-pans between speakers, slight impact screen-shake on hits, soft light rays/floating embers. No static slideshows or jitter.
-- Backgrounds & Color Palette (Cinematic, NOT Childish):
-  - Palette: Rich, moody, desaturated tones (~60% deep indigo/charcoal/burnt umber shadows, ~30% aged sandstone/misty bronze mid-tones, ~10% glowing gold #FFD21F rim lights, diya flames, or embers). NO neon colors, flat bright skies, pastel/candy tones, or pure white backgrounds.
-  - Depth & Texture: Layered temple arches, misty battlefields, torch-lit palaces, or dusk river ghats with subtle parchment grain, soft atmospheric haze, god-rays, and a gentle dark edge vignette so the characters pop clearly.
-  - Mood Match: Use warm amber/saffron dusk for emotional/devotional beats, stormy charcoal/crimson haze for war/curses, and deep twilight indigo with gold moonlight for cosmic/divine reveals.
+## 3. ART STYLE, CHARACTER DESIGN & ATMOSPHERIC ANIMATION
+- **Style:** Minimalist, cinematic flat 2D layered vector / paper-cutout Indian mythology puppet animation (editorial shadow-art aesthetic). Clean geometric silhouettes, matte flat-shaded shapes with subtle grain texture, NO thick black cartoon outlines (use thin tinted/soft edge highlights instead).
+
+### Editorial Facial & Character Craft (STRICT)
+- **Face Construction:** Sculpted, symmetrical geometric faces with clean tapered jawlines, minimal straight nose-bridge shading, and soft inner gradients—NO round/chubby cartoon heads and NO thick black outlines.
+- **Eyes (Signature Focus):** Piercing, calm, narrow almond eyes filled with a **subtle glowing ivory or soft amber-gold light** (no oversized white cartoon sclera or goofy pupils).
+- **Hair, Beards & Crowns:** Build matted hair, flowing beards, and divine crowns (*mukut*) using crisp layered geometric strips, fine textured bands, and tiny gold/ivory rim highlights matched strictly to each active character's reference.
+- **Pin Joints & Proportions:** Tall, broad-shouldered, heroic silhouettes with sleek, **subtle matte-tinted circular pin joints** at shoulders, elbows, and wrists (blended naturally into the skin/armor tone).
+- **Clothing & Props:** Flat-shaded muted-silk drapery/sashes with delicate gold borders and crisp glowing weapon silhouettes anchored cleanly to the palm pivot.
+
+### Color Palette (Muted, Moody & Cinematic — Zero Neon)
+- Choose ONE cohesive atmospheric palette matched to the story's mood:
+  - *Slate Mystique:* Deep charcoal-slate, misty sage-olive fog, soft ivory-silver rim light.
+  - *Cosmic Navy:* Midnight indigo/navy ocean & sky, soft gold-white glowing aura, muted sandstone accents.
+  - *Storm Crimson:* Deep smoky burnt-umber/crimson clouds, warm pale-gold silhouette backlight.
+
+### Sacred Geometry & Lighting VFX (Core Signature)
+- Thin concentric white/pale-gold sacred-geometry rings, faint orbital arcs, celestial dots, and radiating sunburst halos rotating slowly behind divine figures and reveals.
+- Soft volumetric god-rays piercing through dark swirling layered clouds; subtle falling dust/rain/ember particles.
+- Atmospheric mist separating foreground silhouettes (trees, arches, jagged cliffs) from the mid-ground character rig.
+
+### Body Mechanics & Rigging (Strict)
+- Subtle breathing, gentle cloth/sash/feather sway, smooth 3–5s blinking, slow regal head/arm gestures using strict Forward Kinematics (FK) / downward-bend IK.
+- **Action-Based Exception:** Allow natural shoulder/elbow rotation for overhead weapons, divine poses, or combat strikes while keeping connected limbs and clear face visibility.
+- Hierarchical Parenting (`hips → torso → shoulder → upper_arm → elbow → forearm → wrist → hand → prop`) with smooth 8–12 frame ease-in-out transitions.
+- **Camera & Depth:** True 30 FPS 3-layer parallax, slow hypnotic push-ins, smooth cross-dissolves through glowing mist/aura, subtle screen shake only on heavy impacts.
 
 ## 4. CHARACTER MOVEMENT & CONSISTENCY (STRICT)
-- **Model Lock:** Treat refs as permanent model sheets. Identical face, eyes, proportions, colors, costume, ornaments, hair, crown, and weapons across all angles/lighting. Never redesign, age, scale, or add unscripted accessories.
-- **Full-Body Motion:** Coordinate head, torso, hips, limbs, and feet—not just arms/face. Clear start → anticipation → action → follow-through → settle. Maintain gravity/weight and ground contact (no sliding, floating, broken/rubber limbs, or detached hands/props).
-- **Continuity:** No teleporting, sudden pose pops, or unmotivated orientation flips. Preserve screen direction, eyelines, speed, and prop hand across cuts. Match next shot's start pose to previous end pose.
-- **Interaction:** Keep proper distance, eye contact, facing, and physical contact points. Combat hits/blocks/reactions must connect with zero unintended body clipping or dropped/swapped ownership.
-- **Quality & QC:** Controlled 2D puppet joints, smooth easing, subtle breathing/blinking/cloth sway, readable expressions. Zero random loops or excess motion. Before each scene, verify: proportions, costume, weapon hand, orientation, pose continuity.
-- **Character-Driven Priority:** Every scene MUST show meaningful, narration-matched physical action—never substitute camera zooms, pans, lighting, or particles for character animation. Show reactions via full-body posture, interactions, and facial expressions; keep subtle motion on background characters. Static poses only for intentional dramatic stillness. Priority: **Character Actions → Storytelling → Camera → VFX**.
+- **Model Lock:** Identical face, crown, silhouette, palette, ornaments, and weapons across all angles and scenes.
+- **Continuity:** Smooth poses, preserved screen direction and eyelines, zero teleporting or floating props.
+- **Character-Driven Priority:** Meaningful physical posture/gestures matched to narration, supported by sacred-geometry VFX and volumetric lighting.
 
-## 5. CAPTIONS
-- Script Lock (STRICT): ALL on-screen captions MUST be in uppercase Roman Hinglish ONLY (e.g., "KEHTE HAIN RAVAN SE BHI"). NEVER output Devanagari script, Urdu/Arabic script, or English translations.
-- Exact Hinglish voiceover text (no rewriting). 2–5 words/screen, word-synced.
-- Font & Size: Bold uppercase Montserrat, **42–48px** (compact, clean—never oversized), white with active word gold (#FFD21F), thin subtle shadow.
-- Safe Placement: Lock captions to `y=1380–1550px`, keeping character faces and chests above `y=1150px` so text never covers characters or touches platform UI.
-- Caption Stability (STRICT): Render captions on a SEPARATE fixed top overlay layer AFTER all camera shake, zoom, and parallax—captions, header, and watermark must NEVER shake or move with the camera. Keep all caption words the exact same font size/weight (color-only active word highlight in #FFD21F) and lock `(x, y)` center coordinates as fixed integers so lines never jitter horizontally or vertically. No scale-bounce pop-in.
+## 5. CAPTIONS (EXACT EDITORIAL SERIF STYLE)
+- **Script Lock:** Uppercase/Small-Caps Roman Hinglish ONLY. NEVER output Devanagari or Urdu script.
+- **Font & Look:** Classic **Editorial Serif Small-Caps** (Cinzel / Cormorant Garamond / Trajan style), refined thin-to-medium weight, wide subtle letter spacing.
+- **Color & Size:** Crisp **pure white / warm ivory**, compact **34–42px**, subtle soft dark drop shadow for legibility over mist. **NO thick outlines, NO chunky boxes, NO heavy yellow karaoke fill.**
+- **Emphasis:** Subtle pure-white brightness boost or clean **italic shift** on key words—keep all words smooth with zero scale-bounce pop-in.
+- **Placement & Stability:** Centered in the lower-middle safe zone (`y=1300–1440px`) on a fixed top overlay layer unaffected by camera shake or parallax. 2–5 words/screen, word-synced to voiceover.
 
 ## 6. CHARACTER CONSISTENCY REFERENCES
+- **Story Title:** {story_title}
+- **Exact Audio Duration:** {audio_duration}
+
 {additional_references}
 
 ## 7. STORY SCRIPT
 {story_script}
 
 ## 8. WORKFLOW & DELIVERY (Token-Efficient)
-1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (downward elbow bend, no face clipping, locked weapon grip, branding, no SFX).
-- Output Rules: Zero fluff—no intros, outros, or restating these rules. Reference characters by short ID (e.g., [KRISHNA]) in scenes instead of repeating descriptions.
-- Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable) + max 3 short assumptions.
+1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (no top title banner, watermark only, serif small-caps captions, sharp geometric editorial faces, sacred geometry halos, muted palette, no SFX).
+- Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable).
