@@ -153,3 +153,52 @@ def run_blast_pipeline(
         "blast_after": blast_after,
         "blast_delta": blast_after - blast_before,
     }
+
+
+def build_transcript_fix_prompt(
+    exact_transcript: str,
+    segments: list[dict[str, Any]],
+    arc_result: dict[str, Any],
+    hook_result: dict[str, Any],
+    duration_sec: float,
+    topic: str = "",
+) -> str:
+    """Build a copyable prompt containing exact verbatim transcript, segments, and weak spots."""
+    weaknesses = list(hook_result.get("issues", []))
+    bd = arc_result.get("breakdown", {})
+    for lever, val in bd.items():
+        num, den = val.split("/")
+        if int(num) < int(int(den) * 0.6):
+            weaknesses.append(f"{lever} is low ({val}) — strengthen tension/payoff/CTA.")
+
+    weak_block = "\n".join(f"- {w}" for w in weaknesses) if weaknesses else "- Tighten pacing and 0–3s hook punch."
+    seg_lines = (
+        "\n".join(f"- {s['start']:.1f}s–{s['end']:.1f}s | {s['text']}" for s in segments)
+        if segments
+        else "- (No timestamped segments available)"
+    )
+
+    return f"""### Goal
+Upgrade this exact Roman Hinglish mythology story for **@puranic._tales** ({topic or 'Indian Mythology'}) targeting **< 30% skip rate**, stronger emotional payoff, and higher shares/comments—while keeping **100% of the factual plot intact**.
+
+### Current Exact Audit
+- **Hook Score:** {hook_result.get('score', 0)}/100 ({hook_result.get('projected_skip_rate', '')})
+- **Story Blast Score:** {arc_result.get('score', 0)}/100
+- **Exact Audio Duration:** {duration_sec:.1f}s
+
+**Weaknesses Found:**
+{weak_block}
+
+### Strict Edit Rules
+- Keep **Roman Hinglish ONLY** (zero Devanagari/Urdu script, zero English translation).
+- Keep **every core plot beat and Hindu terminology intact**—do NOT cut the story shorter.
+- Upgrade **only** the weak 0–3s hook (provide 2 punchy, human-sounding options), flatten slow transitions, sharpen the emotional/karma payoff near the end, and add a crisp Share/Comment CTA if missing.
+- Match the exact audio pacing (`~2.3 words/sec`, close to `{duration_sec:.1f}s`).
+
+### Exact Original Transcript (Verbatim)
+```text
+{exact_transcript.strip()}
+```
+
+### Timestamped Beat Map
+{seg_lines}"""

@@ -2,22 +2,118 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from analyzer.story_blast import run_blast_pipeline
-from analyzer.viral_batch_extractor import build_master_prompt_from_transcript
+from analyzer.hook_analyzer import analyze_hook
+from analyzer.story_blast import build_transcript_fix_prompt, run_blast_pipeline, score_story_arc
+from analyzer.viral_batch_extractor import build_master_prompt_from_transcript, process_uploaded_media
 
 st.set_page_config(page_title="Reel Blast Studio", page_icon="🚀", layout="wide")
 
 st.title("🚀 Reel Blast Studio — End-to-End Pre-Publish Pipeline")
 st.caption("100% local • Story Arc Scorer + Hook Enhancer + 3–5s Visual Pacing Map + Master Prompt + 2026 SEO")
 
-script_text = st.text_area(
-    "Story Script (Roman Hinglish)",
-    height=220,
-    placeholder="Paste your Roman Hinglish story script here...",
+input_mode = st.radio(
+    "Input Mode",
+    options=["Paste Story Script", "Upload Video (Extract Audio & Story)"],
+    horizontal=True,
 )
+
+script_text = ""
+if input_mode == "Upload Video (Extract Audio & Story)":
+    up_media = st.file_uploader(
+        "Upload Video or Audio",
+        type=["mp4", "mov", "mkv", "webm", "mp3", "wav", "m4a"],
+    )
+    if st.button("🎙️ Extract Exact Audio & Audit Transcript", type="primary"):
+        if up_media is None:
+            st.warning("Please upload a video or audio file first.")
+        else:
+            with st.spinner("Extracting audio & transcribing verbatim locally..."):
+                media_res = process_uploaded_media(
+                    file_bytes=up_media.getvalue(),
+                    filename=up_media.name,
+                    whisper_model="small",
+                )
+            exact_tx = media_res["transcript_hinglish"]
+            segs = media_res["segments"]
+            dur_sec = media_res["duration_sec"]
+            first_line = exact_tx.splitlines()[0] if exact_tx.strip() else ""
+            h_res = analyze_hook(first_line, visual_framing="Tight Close-up", has_gold_contrast=True, duration_sec=3.0)
+            a_res = score_story_arc(exact_tx)
+            fix_prm = build_transcript_fix_prompt(
+                exact_transcript=exact_tx,
+                segments=segs,
+                arc_result=a_res,
+                hook_result=h_res,
+                duration_sec=dur_sec,
+                topic=media_res["title"],
+            )
+            st.session_state["extracted_exact_transcript"] = exact_tx
+            st.session_state["extracted_segments"] = segs
+            st.session_state["extracted_duration_sec"] = dur_sec
+            st.session_state["extracted_audio_path"] = media_res["audio_path"]
+            st.session_state["extracted_hook_res"] = h_res
+            st.session_state["extracted_arc_res"] = a_res
+            st.session_state["extracted_fix_prompt"] = fix_prm
+
+    if st.session_state.get("extracted_exact_transcript") is not None:
+        audio_p = Path(st.session_state["extracted_audio_path"])
+        if audio_p.exists():
+            st.audio(audio_p.read_bytes(), format="audio/mp3")
+
+        st.subheader("🔍 Uploaded Video Transcript Audit")
+        ex_dur = st.session_state["extracted_duration_sec"]
+        ex_hook = st.session_state["extracted_hook_res"]
+        ex_arc = st.session_state["extracted_arc_res"]
+        ex_tx = st.session_state["extracted_exact_transcript"]
+        ex_fix = st.session_state["extracted_fix_prompt"]
+
+        am1, am2, am3, am4 = st.columns(4)
+        with am1:
+            st.metric("Exact Audio Duration", f"{ex_dur:.1f}s")
+        with am2:
+            st.metric("Hook Score", f"{ex_hook['score']}/100")
+        with am3:
+            st.metric("Projected Skip Rate", ex_hook["projected_skip_rate"].split(" (")[0])
+        with am4:
+            st.metric("Story Blast Score", f"{ex_arc['score']}/100")
+
+        st.markdown("**Exact Verbatim Transcript (Untouched)**")
+        st.code(ex_tx, language="text", wrap_lines=True)
+        st.download_button(
+            label="📥 Download exact_transcript.txt",
+            data=ex_tx,
+            file_name="exact_transcript.txt",
+            mime="text/plain",
+        )
+
+        st.markdown("**What Needs Fixing (Exact Weak Spots)**")
+        for iss in ex_hook.get("issues", []):
+            st.markdown(f"- {iss}")
+
+        st.markdown("**Copyable Prompt to Improve This Story Transcript**")
+        st.code(ex_fix, language="markdown")
+        st.download_button(
+            label="📥 Download fix_story_prompt.txt",
+            data=fix_prm if "fix_prm" in locals() else ex_fix,
+            file_name="fix_story_prompt.txt",
+            mime="text/plain",
+        )
+
+        script_text = st.text_area(
+            "Paste Upgraded Script to Blast (Optional — defaults to Exact Transcript)",
+            value=ex_tx,
+            height=180,
+        )
+else:
+    script_text = st.text_area(
+        "Story Script (Roman Hinglish)",
+        height=220,
+        placeholder="Paste your Roman Hinglish story script here...",
+    )
 
 c1, c2, c3 = st.columns(3)
 with c1:
