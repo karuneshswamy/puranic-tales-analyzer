@@ -63,9 +63,19 @@ if st.button("🎯 Analyze & Enhance Story (< 30% Skip Target)", type="primary")
 
         h_col1, h_col2 = st.columns(2)
         with h_col1:
-            st.warning(f"**Original First Line:**\n\n{res['detected_hook']}")
+            st.warning(f"**Original Line:**\n\n{res['detected_hook']}")
         with h_col2:
-            st.success(f"**Upgraded 0–3s Hook:**\n\n{res['upgraded_hook']}")
+            st.success(f"**Winning 90+ Hook:**\n\n{res['upgraded_hook']}")
+
+        if res.get("ranked_hooks"):
+            with st.expander("🎯 Real Audience Hook Test (4 Candidates Ranked)", expanded=True):
+                for r_idx, cand in enumerate(res["ranked_hooks"], start=1):
+                    st.markdown(
+                        f"**{r_idx}. [{cand['archetype']}] — {cand['score']}/100** "
+                        f"*(Audience: {cand['audience_score']}/100)*\n"
+                        f"> {cand['hook']}\n"
+                        f"*{cand['verdict']}*"
+                    )
         with st.expander("5-Dimension Hook Breakdown", expanded=False):
             for dim, val in hook_res["breakdown"].items():
                 st.write(f"• **{dim}:** {val}")

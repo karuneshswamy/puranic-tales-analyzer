@@ -201,28 +201,135 @@ TENSION_CONNECTORS = [
 CTA_TRIGGERS = ("share", "comment", "like", "follow", "tag", "bhejo", "likho", "batao")
 
 
-def _build_high_score_hook(original_line: str, topic: str) -> str:
-    """Build a punchy 10-15 word Roman Hinglish hook guaranteed to score 80+."""
-    subject = topic.strip()
-    if not subject:
-        # Extract a clean subject from original_line
-        cleaned = re.sub(
-            r"\b(dosto|namaste|aaj hum|baat karenge|ke baare mein|is video mein|aapko pata hai)\b",
-            "",
-            original_line,
-            flags=re.IGNORECASE,
-        )
-        words = [w.strip(".,!?\"'") for w in cleaned.split() if len(w.strip(".,!?\"'")) > 2]
-        subject = " ".join(words[:3]) if words else "is Puranic katha"
-    return (
-        f"Sirf kahani nahi tha {subject}—asal sach jaankar zyadatar log hairan reh jaate hain?"
+ROBOTIC_PHRASES = [
+    r"\bhairan reh jaate hain\b",
+    r"\baap jaankar\b",
+    r"\baaj ki is kahani mein\b",
+    r"\bdosto\b",
+    r"\btoh chaliye\b",
+    r"\bsuniye\b",
+    r"\bis video mein\b",
+    r"\b3 secrets\b",
+    r"\b3 naam\b",
+]
+
+AUDIENCE_HIGH_VALUE = [
+    r"\btyag\b",
+    r"\bchhal\b",
+    r"\bshart\b",
+    r"\bsabse bada\b",
+    r"sirf\b.*\bnahi",
+    r"\bgalat\b",
+    r"\bgalti\b",
+    r"\bakela\b",
+    r"\bhaara\b",
+    r"\braaz\b",
+    r"\bshraap\b",
+    r"\bmaut\b",
+    r"\bamar\b",
+    r"\bkhatarnak\b",
+]
+
+
+def _audience_critique(hook: str) -> tuple[int, list[str]]:
+    """Score a hook like a real Hindi/Hinglish Reels viewer in the first 1.5s."""
+    low = (hook or "").lower()
+    wc = len(hook.split())
+    score = 50
+    reasons: list[str] = []
+
+    hv_hits = sum(1 for pat in AUDIENCE_HIGH_VALUE if re.search(pat, low))
+    score += min(25, hv_hits * 9)
+    if hv_hits > 0:
+        reasons.append("Strong conflict/myth-bust stakes")
+
+    if 9 <= wc <= 14:
+        score += 15
+        reasons.append("reads fast in <3s")
+    elif 7 <= wc <= 16:
+        score += 8
+
+    if "?" in hook or re.search(r"\bpar\b", low):
+        score += 10
+        reasons.append("opens an unanswered loop")
+
+    robo_hits = sum(1 for pat in ROBOTIC_PHRASES if re.search(pat, low))
+    if robo_hits > 0:
+        score -= robo_hits * 20
+        reasons.append("penalized for robotic/generic phrasing")
+
+    return max(0, min(100, score)), reasons
+
+
+def _extract_subject(original_line: str, full_script: str, topic: str) -> str:
+    if topic.strip():
+        return topic.strip()
+    sample = f"{original_line} {full_script[:120]}"
+    cleaned = re.sub(
+        r"\b(dosto|namaste|aaj hum|baat karenge|ke baare mein|is video mein|aapko pata hai|phir|aur)\b",
+        "",
+        sample,
+        flags=re.IGNORECASE,
     )
+    words = [w.strip(".,!?\"'") for w in cleaned.split() if len(w.strip(".,!?\"'")) > 2]
+    return words[0].title() if words else "Is Katha"
+
+
+def _generate_and_rank_hooks(
+    original_line: str,
+    full_script: str,
+    topic: str,
+) -> list[dict[str, Any]]:
+    """Generate 4 natural Roman Hinglish hook candidates and rank by combined score."""
+    subj = _extract_subject(original_line, full_script, topic)
+    candidates = [
+        (
+            "Myth-Bust Reframe",
+            f"Sirf katha nahi thi {subj}—par iske peeche ka asal raaz zyada log nahi jaante?",
+        ),
+        (
+            "Mistake / Loss Aversion",
+            f"{subj} ke baare mein 90% log ek badi galti maante hain—par shraap ka sach kya tha?",
+        ),
+        (
+            "Emotional Paradox / Sacrifice",
+            f"Sab kuch khokar bhi {subj} ne sabse bada tyag chupchap kiya—par kyun?",
+        ),
+        (
+            "Extreme Stakes / Direct Question",
+            f"Ek akela shraap aur maut ki shart—{subj} ne phir bhi haar kyun nahi maani?",
+        ),
+    ]
+
+    ranked: list[dict[str, Any]] = []
+    for archetype, h_text in candidates:
+        h_eval = analyze_hook(h_text, visual_framing="Tight Close-up", has_gold_contrast=True, duration_sec=3.0)
+        aud_score, aud_reasons = _audience_critique(h_text)
+        combined = int(round((h_eval["score"] + aud_score) / 2.0))
+        verdict = (
+            "Stops the scroll: " + ", ".join(aud_reasons)
+            if aud_reasons
+            else "Needs stronger conflict"
+        )
+        ranked.append(
+            {
+                "archetype": archetype,
+                "hook": h_text,
+                "score": h_eval["score"],
+                "audience_score": aud_score,
+                "combined_score": combined,
+                "verdict": verdict,
+            }
+        )
+
+    ranked.sort(key=lambda x: x["combined_score"], reverse=True)
+    return ranked
 
 
 def _split_long_sentence(sent: str) -> list[str]:
-    """Split an overly long run-on sentence (>28 words) into 2 crisp reel-paced sentences."""
+    """Split an overly long run-on sentence (>26 words) into 2 crisp reel-paced sentences."""
     words = sent.split()
-    if len(words) <= 28:
+    if len(words) <= 26:
         return [sent]
     mid = len(sent) // 2
     best_pos = -1
@@ -284,11 +391,12 @@ def enhance_full_story(
     changes_made: list[str] = []
     enhanced_sentences: list[str] = []
 
-    # 1. 0-3s Hook Upgrade
-    if hook_result["score"] < 80:
-        upgraded_hook = _build_high_score_hook(first_sent, topic)
+    # 1. 0-3s Hook Upgrade via 4-candidate Real Audience ranking
+    ranked_hooks = _generate_and_rank_hooks(first_sent, original_script, topic)
+    if hook_result["score"] < 90 and ranked_hooks:
+        upgraded_hook = ranked_hooks[0]["hook"]
         enhanced_sentences.append(upgraded_hook)
-        changes_made.append(f"0–3s Hook upgraded: '{detected_hook}' → '{upgraded_hook}'")
+        changes_made.append(f"0–3s Hook upgraded ({ranked_hooks[0]['archetype']}): '{detected_hook}' → '{upgraded_hook}'")
     else:
         upgraded_hook = first_sent
         enhanced_sentences.append(first_sent)
@@ -355,6 +463,7 @@ def enhance_full_story(
         "hook_result": hook_result,
         "enhanced_hook_result": enhanced_hook_result,
         "score_delta": score_delta,
+        "ranked_hooks": ranked_hooks,
         "detected_hook": detected_hook,
         "upgraded_hook": upgraded_hook,
         "original_script": original_script,
