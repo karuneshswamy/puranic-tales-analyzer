@@ -57,14 +57,14 @@ def _infer_editorial_spec(name: str, context_text: str) -> str:
     if any(k in low for k in ("rishi", "muni", "sage", "guru", "acharya")):
         return (
             f"Serene elder sage ({name}), softly tapered symmetrical face with subtle two-tone shading, "
-            "crisp almond-shaped white sclera with narrow half-lidded almond-shaped white sclera with upper lash-line covering the top 20-25% of the dark iris (or calm closed curved eye lines in meditation), "
+            "crisp almond-shaped white sclera with crisp, narrow half-lidded almond-shaped white sclera with the upper lash-line covering the top 20-25% of the dark iris (or calm closed curved eye lines in meditation), "
             "relaxed eyebrows, horizontal white tripundra tilak, layered geometric silver-streaked beard, visible ears with rudraksha kundal. "
             "Heroic full-bodied anatomy in matte muted-ochre robes, subtle matte-tinted pin joints, holding brass kamandalu anchored to palm."
         )
     if any(k in low for k in ("devi", "mata", "rani", "princess", "queen", "goddess")):
         return (
             f"Graceful editorial silhouette ({name}), softly tapered symmetrical face with subtle two-tone shading, "
-            "crisp almond-shaped white sclera, narrow half-lidded almond-shaped white sclera with upper lash-line covering the top 20-25% of the dark iris, defined upper lash-lines, soft arched eyebrows, "
+            "crisp, narrow half-lidded almond-shaped white sclera with the upper lash-line covering the top 20-25% of the dark iris, defined upper lash-lines, soft arched eyebrows, "
             "minimalist forehead bindi/tilak, visible ears with gold kundal earrings, layered dark shoulder-framing hair. "
             "Heroic full-bodied anatomy in matte muted-ivory and crimson-gold silk saree, subtle matte-tinted pin joints."
         )
@@ -77,12 +77,12 @@ def _infer_editorial_spec(name: str, context_text: str) -> str:
     if any(k in low for k in ("balak", "child", "boy", "young")):
         return (
             f"Fearless young Vedic silhouette ({name}), softly tapered symmetrical face with subtle two-tone shading, "
-            "crisp almond-shaped white sclera, narrow half-lidded almond-shaped white sclera with upper lash-line covering the top 20-25% of the dark iris, determined eyebrows, thin gold tilak, visible ears with small gold kundal. "
+            "crisp, narrow half-lidded almond-shaped white sclera with the upper lash-line covering the top 20-25% of the dark iris, determined eyebrows, thin gold tilak, visible ears with small gold kundal. "
             "Matte muted-saffron and ivory cotton dhoti, subtle matte-tinted pin joints, grounded upright posture."
         )
     return (
         f"Heroic full-bodied editorial warrior/deity ({name}), broad rounded shoulders, tapered athletic torso, "
-        "softly tapered symmetrical face with subtle two-tone shading, crisp almond-shaped white sclera, narrow half-lidded almond-shaped white sclera with upper lash-line covering the top 20-25% of the dark iris, "
+        "softly tapered symmetrical face with subtle two-tone shading, crisp, narrow half-lidded almond-shaped white sclera with the upper lash-line covering the top 20-25% of the dark iris, "
         "emotion-matched eyebrows, authentic forehead tilak, visible ears with gold kundal earrings, shoulder-framing dark hair with bronze-gold crown. "
         "Matte muted-silk and antique-gold armor/dhoti, subtle matte-tinted pin joints, weapon anchored cleanly to palm pivot."
     )

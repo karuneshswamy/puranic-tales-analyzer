@@ -99,11 +99,21 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
+def _strip_ai_preamble(text: str) -> str:
+    """Strip common leading LLM preamble lines before deriving title or script."""
+    lines = (text or "").strip().splitlines()
+    preamble_pats = ("here is the hinglish script", "here is the script", "sure,", "certainly,")
+    while lines and any(lines[0].strip().lower().startswith(p) for p in preamble_pats):
+        lines.pop(0)
+    return "\n".join(lines).strip()
+
+
 if st.button("🚀 Generate Master Prompt", type="primary"):
-    if not story_script.strip():
+    cleaned_script = _strip_ai_preamble(story_script)
+    if not cleaned_script:
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
-        combined_text = f"{reel_title} {story_script}"
+        combined_text = f"{reel_title} {cleaned_script}"
         known_chars = detect_known_characters(combined_text)
         pending_chars = find_pending_new_characters(combined_text)
         st.session_state["p4_pending_chars"] = pending_chars
@@ -123,7 +133,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
         injected_block = "\n".join(refs_lines).strip() or "- (No specific character refs detected)"
-        clean_title = reel_title.strip() or story_script.strip().splitlines()[0][:60]
+        clean_title = reel_title.strip() or cleaned_script.splitlines()[0][:60]
         dur_str = f"{est_duration:.1f}s"
 
         prompt_text = (
@@ -131,7 +141,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_title}", clean_title)
             .replace("{audio_duration}", dur_str)
             .replace("{additional_references}", injected_block)
-            .replace("{story_script}", story_script.strip())
+            .replace("{story_script}", cleaned_script)
             .strip()
         )
 

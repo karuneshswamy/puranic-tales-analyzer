@@ -127,16 +127,25 @@ with c2:
 with c3:
     cta_style = st.selectbox("CTA Style", options=["Comment + Share", "Save for Later", "Follow + Comment"])
 
+def _strip_ai_preamble(text: str) -> str:
+    lines = (text or "").strip().splitlines()
+    preamble_pats = ("here is the hinglish script", "here is the script", "sure,", "certainly,")
+    while lines and any(lines[0].strip().lower().startswith(p) for p in preamble_pats):
+        lines.pop(0)
+    return "\n".join(lines).strip()
+
+
 if st.button("🚀 Blast-Optimize Full Reel", type="primary"):
-    if not script_text.strip():
+    cleaned_blast_script = _strip_ai_preamble(script_text)
+    if not cleaned_blast_script:
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
-        st.session_state["p6_pending_chars"] = find_pending_new_characters(f"{topic} {script_text}", epic=epic)
-        last_two = " ".join(script_text.strip().splitlines()[-2:]).lower()
+        st.session_state["p6_pending_chars"] = find_pending_new_characters(f"{topic} {cleaned_blast_script}", epic=epic)
+        last_two = " ".join(cleaned_blast_script.splitlines()[-2:]).lower()
         if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
             st.info("ℹ️ Note: Your original script lacked a share/comment CTA — Reel Blast Studio will auto-append one in the Enhanced Script.")
         st.session_state["blast_result"] = run_blast_pipeline(
-            script_text=script_text,
+            script_text=cleaned_blast_script,
             topic=topic,
             epic=epic,
             cta_style=cta_style,
