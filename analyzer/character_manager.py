@@ -52,41 +52,39 @@ def save_characters_live(characters: list[dict[str, Any]]) -> None:
 
 
 def _infer_editorial_spec(name: str, context_text: str) -> str:
-    """Infer an Atmospheric 2D Editorial Shadow-Puppet visual_spec from context."""
+    """Infer an Atmospheric 2D Editorial Graphic-Novel visual_spec from context."""
     low = context_text.lower()
     if any(k in low for k in ("rishi", "muni", "sage", "guru", "acharya")):
         return (
-            f"Serene elder sage silhouette ({name}), sculpted symmetrical weathered face, "
-            "calm narrow glowing ivory-amber almond eyes, layered geometric silver-streaked beard and tall banded jata. "
-            "Matte muted-ochre and off-white robes, minimal rudraksha mala, sleek matte-tinted pin joints, "
-            "holding glowing-rimmed brass kamandalu anchored to palm with soft sacred-geometry aura."
+            f"Serene elder sage ({name}), softly tapered symmetrical face with subtle two-tone shading, "
+            "crisp almond-shaped white sclera with dark round irises/pupils (or calm closed curved eye lines in meditation), "
+            "relaxed eyebrows, horizontal white tripundra tilak, layered geometric silver-streaked beard, visible ears with rudraksha kundal. "
+            "Heroic full-bodied anatomy in matte muted-ochre robes, subtle matte-tinted pin joints, holding brass kamandalu anchored to palm."
         )
     if any(k in low for k in ("devi", "mata", "rani", "princess", "queen", "goddess")):
         return (
-            f"Graceful editorial silhouette ({name}), sculpted symmetrical face, "
-            "calm narrow glowing-ivory almond eyes, layered dark geometric hair with refined gold pin accents. "
-            "Matte muted-ivory and crimson-gold silk saree with delicate border, subtle matte-tinted pin joints, "
-            "tall stoic posture with soft pale-gold rim light against deep slate mist."
+            f"Graceful editorial silhouette ({name}), softly tapered symmetrical face with subtle two-tone shading, "
+            "crisp almond-shaped white sclera, dark round irises/pupils, defined upper lash-lines, soft arched eyebrows, "
+            "minimalist forehead bindi/tilak, visible ears with gold kundal earrings, layered dark shoulder-framing hair. "
+            "Heroic full-bodied anatomy in matte muted-ivory and crimson-gold silk saree, subtle matte-tinted pin joints."
         )
     if any(k in low for k in ("asura", "rakshasa", "danava", "demon")):
         return (
             f"Towering imposing asura silhouette ({name}), sculpted dark storm-charcoal geometric face, "
-            "blazing crimson-amber narrow eyes, jagged layered bronze-obsidian crown. "
-            "Heavy matte slate-and-crimson angular armor, subtle blended pin joints, "
-            "billowing dark smoky aura rising behind shoulders."
+            "blazing crimson-amber narrow eyes, V-angled furrowed brows, jagged layered bronze-obsidian crown. "
+            "Heavy matte slate-and-crimson angular armor, subtle blended pin joints, billowing dark smoky aura."
         )
     if any(k in low for k in ("balak", "child", "boy", "young")):
         return (
-            f"Fearless young Vedic silhouette ({name}), clean symmetrical tapered face, "
-            "unwavering glowing ivory-amber almond eyes, neat dark geometric hair with thin gold tilak. "
-            "Matte muted-saffron and ivory cotton dhoti, delicate matte pin joints, "
-            "standing upright inside soft pale-gold volumetric glow."
+            f"Fearless young Vedic silhouette ({name}), softly tapered symmetrical face with subtle two-tone shading, "
+            "crisp almond-shaped white sclera, dark round irises/pupils, determined eyebrows, thin gold tilak, visible ears with small gold kundal. "
+            "Matte muted-saffron and ivory cotton dhoti, subtle matte-tinted pin joints, grounded upright posture."
         )
     return (
-        f"Tall heroic editorial silhouette ({name}), sculpted symmetrical geometric face with clean tapered jawline, "
-        "piercing narrow glowing ivory-gold almond eyes, layered dark hair with refined bronze-gold geometric crown. "
-        "Matte muted-silk and antique-gold armor/dhoti, subtle matte-tinted circular pin joints, "
-        "glowing flat-lit weapon anchored cleanly to palm pivot with rotating thin sacred-geometry halo."
+        f"Heroic full-bodied editorial warrior/deity ({name}), broad rounded shoulders, tapered athletic torso, "
+        "softly tapered symmetrical face with subtle two-tone shading, crisp almond-shaped white sclera, dark round irises/pupils, "
+        "emotion-matched eyebrows, authentic forehead tilak, visible ears with gold kundal earrings, shoulder-framing dark hair with bronze-gold crown. "
+        "Matte muted-silk and antique-gold armor/dhoti, subtle matte-tinted pin joints, weapon anchored cleanly to palm pivot."
     )
 
 
