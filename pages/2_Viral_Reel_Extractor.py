@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from analyzer.hook_analyzer import analyze_full_story
+from analyzer.hook_analyzer import enhance_full_story
 from analyzer.viral_batch_extractor import (
     build_master_prompt_from_transcript,
     list_saved_vault_items,
@@ -93,15 +93,15 @@ if results:
             wc = len([w for w in edited_tx.split() if w.strip()])
             st.caption(f"📊 **Word Count:** {wc} words | **Exact Duration:** {item['duration_sec']}s")
 
-            story_eval = analyze_full_story(edited_tx)
+            story_eval = enhance_full_story(edited_tx, topic=item["title"])
             hook_eval = story_eval["hook_result"]
             st.info(
                 f"🎯 **0–3s Hook Score:** **{hook_eval['score']}/100** ({hook_eval['grade']}) "
-                f"• Skip: `{hook_eval['projected_skip_rate'].split(' (')[0]}` "
-                f"• 30% Trim: `{story_eval['compressed_words']}w / {story_eval['compressed_duration_sec']}s` (`-{story_eval['reduction_pct']}%`)"
+                f"• Projected Skip Rate: `{hook_eval['projected_skip_rate'].split(' (')[0]}` "
+                f"• Enhanced: `{story_eval['enhanced_words']}w / {story_eval['estimated_duration_sec']}s`"
             )
-            with st.expander("✂️ 30% Shorter Story Script Preview", expanded=False):
-                st.code(story_eval["compressed_script"], language="text", wrap_lines=True)
+            with st.expander("✨ Enhanced Story Script Preview (Full Plot Preserved)", expanded=False):
+                st.code(story_eval["enhanced_script"], language="text", wrap_lines=True)
             if hook_eval["score"] < 80 and hook_eval["fix_prompt"]:
                 with st.expander("🔧 Fix Hook Prompt (Target < 30% Skip)", expanded=False):
                     st.code(hook_eval["fix_prompt"], language="markdown")

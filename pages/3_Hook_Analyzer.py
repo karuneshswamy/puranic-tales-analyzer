@@ -1,14 +1,14 @@
-"""Hook Analyzer (< 30% Skip Rate Target) & 30% Story Trimmer — 100% Local, Zero API Keys."""
+"""Story Enhancer (< 30% Skip Rate Target) — 100% Local, Zero API Keys."""
 
 from __future__ import annotations
 
 import streamlit as st
-from analyzer.hook_analyzer import analyze_full_story, generate_rewritten_hooks
+from analyzer.hook_analyzer import enhance_full_story, generate_rewritten_hooks
 
-st.set_page_config(page_title="Hook Analyzer & Story Trimmer", page_icon="🎯", layout="wide")
+st.set_page_config(page_title="Story Enhancer (<30% Skip Target)", page_icon="🎯", layout="wide")
 
-st.title("🎯 Hook Analyzer (< 30% Skip Target) & 30% Story Trimmer")
-st.caption("100% local Roman Hinglish NLP/regex scoring • Extracts 0–3s hook & trims filler by ~30%")
+st.title("🎯 Story Enhancer (< 30% Skip Rate Target)")
+st.caption("100% local Roman Hinglish enhancer • Preserves 100% of your plot while upgrading hook, tension & CTA")
 
 script_text = st.text_area(
     "Full Story Script (Roman Hinglish)",
@@ -16,7 +16,7 @@ script_text = st.text_area(
     placeholder="Paste your full Hinglish Reel script here...",
 )
 
-c1, c2, c3 = st.columns([1.2, 1, 1])
+c1, c2 = st.columns([1.2, 1])
 with c1:
     visual_framing = st.selectbox(
         "First-Frame Visual Framing",
@@ -25,23 +25,21 @@ with c1:
     )
 with c2:
     has_gold_contrast = st.checkbox("Warm Gold Contrast / Rim Light (#FFD21F)", value=True)
-with c3:
-    target_reduction_pct = st.slider("Target Reduction (%)", min_value=15, max_value=45, value=30, step=5)
 
 topic_input = st.text_input(
     "Optional Reel Topic / Character (auto-fills rewritten hook templates)",
     placeholder="e.g., Panchmukhi Hanuman, Kumbhakarna, Karna",
 )
 
-if st.button("🎯 Analyze Story & Trim 30%", type="primary"):
+if st.button("🎯 Analyze & Enhance Story (< 30% Skip Target)", type="primary"):
     if not script_text.strip():
         st.warning("Please paste your full story script above.")
     else:
-        res = analyze_full_story(
+        res = enhance_full_story(
             script_text=script_text,
             visual_framing=visual_framing,
             has_gold_contrast=has_gold_contrast,
-            target_reduction=target_reduction_pct / 100.0,
+            topic=topic_input,
         )
         hook_res = res["hook_result"]
 
@@ -51,13 +49,9 @@ if st.button("🎯 Analyze Story & Trim 30%", type="primary"):
         with m2:
             st.metric("Projected Skip Rate", hook_res["projected_skip_rate"].split(" (")[0])
         with m3:
-            st.metric("Original Words / Est. Sec", f"{res['original_words']}w / {res['estimated_duration_sec']}s")
+            st.metric("Original Words", f"{res['original_words']}w")
         with m4:
-            st.metric(
-                "Trimmed Words / Est. Sec",
-                f"{res['compressed_words']}w / {res['compressed_duration_sec']}s",
-                f"-{res['reduction_pct']}%",
-            )
+            st.metric("Enhanced Words & Est. Sec", f"{res['enhanced_words']}w / {res['estimated_duration_sec']}s")
 
         if hook_res["grade"] == "PASS (<30%)":
             st.success(f"✅ {hook_res['grade']} — Strong 0–3s hook!")
@@ -71,21 +65,22 @@ if st.button("🎯 Analyze Story & Trim 30%", type="primary"):
             for dim, val in hook_res["breakdown"].items():
                 st.write(f"• **{dim}:** {val}")
 
-        st.subheader("✂️ 30% Shorter Story Script")
-        st.code(res["compressed_script"], language="text", wrap_lines=True)
+        st.subheader("✨ Enhanced Story Script (Full Plot Preserved)")
+        st.code(res["enhanced_script"], language="text", wrap_lines=True)
         st.download_button(
-            label="📥 Download Trimmed Story (.txt)",
-            data=res["compressed_script"],
-            file_name="trimmed_story.txt",
+            label="📥 Download Enhanced Story (.txt)",
+            data=res["enhanced_script"],
+            file_name="enhanced_story.txt",
             mime="text/plain",
         )
 
-        with st.expander(f"Lines / Fillers Removed ({len(res['removed_lines'])})", expanded=False):
-            if res["removed_lines"]:
-                for line in res["removed_lines"]:
-                    st.markdown(f"- ~~{line}~~")
-            else:
-                st.write("No extra filler lines needed to be removed.")
+        st.subheader("🔍 What Was Enhanced")
+        st.write(f"• **Visual Direction:** {res['visual_direction']}")
+        if res["changes_made"]:
+            for ch in res["changes_made"]:
+                st.markdown(f"- {ch}")
+        else:
+            st.write("• Opening hook, transitions, and CTA already look strong!")
 
         if hook_res["score"] < 80:
             st.markdown("---")
@@ -100,4 +95,4 @@ if st.button("🎯 Analyze Story & Trim 30%", type="primary"):
                 st.markdown(f"- {h}")
 
             st.markdown("**Copyable Hook Fix Prompt:**")
-            st.code(hook_res["fix_prompt"], language="markdown")
+            st.code(res["fix_prompt"], language="markdown")

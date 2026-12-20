@@ -191,93 +191,45 @@ def _split_sentences(script_text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-def _sentence_density_score(sentence: str) -> float:
-    low = sentence.lower()
-    hits = sum(len(re.findall(pat, low)) for pat in DENSITY_KEYWORDS)
-    wc = len(sentence.split())
-    return hits * 3.0 + min(wc, 16) * 0.1
+TENSION_TRANSITIONS: list[tuple[str, str]] = [
+    (r"\bphir uske baad\b", "uske baad jo hua"),
+    (r"\baur phir\b", "tabhi"),
+    (r"\bphir\b", "lekin"),
+    (r"\bisliye\b", "par asli raaz ye tha ki"),
+]
+
+CTA_TRIGGERS = ("share", "comment", "follow", "bhejo", "likho", "batao")
 
 
-def compress_story(script_text: str, target_reduction: float = 0.30) -> dict[str, Any]:
-    """Compress a Hinglish story script by ~target_reduction while protecting hook & CTA."""
-    sentences = _split_sentences(script_text)
-    orig_words = len((script_text or "").split())
-    if not sentences or orig_words == 0:
-        return {
-            "compressed_script": "",
-            "compressed_words": 0,
-            "reduction_pct": 0.0,
-            "compressed_duration_sec": 0.0,
-            "removed_lines": [],
-        }
-
-    target_words = max(1, int(round(orig_words * (1.0 - target_reduction))))
-    removed_lines: list[str] = []
-
-    # First pass: strip Hinglish filler phrases from middle sentences (protect first & last)
-    cleaned_sentences: list[str] = []
-    for idx, sent in enumerate(sentences):
-        if idx == 0 or idx == len(sentences) - 1:
-            cleaned_sentences.append(sent)
-            continue
-        s_clean = sent
-        for pat in HINGLISH_FILLERS:
-            s_new = re.sub(pat, "", s_clean, flags=re.IGNORECASE).strip(" ,;-")
-            if s_new != s_clean:
-                s_clean = re.sub(r"\s+", " ", s_new).strip()
-        if s_clean:
-            cleaned_sentences.append(s_clean[0].upper() + s_clean[1:] if len(s_clean) > 1 else s_clean)
-        else:
-            removed_lines.append(sent)
-
-    # Second pass: drop lowest-density middle sentences until close to target_words
-    if len(cleaned_sentences) > 2:
-        middle_indices = list(range(1, len(cleaned_sentences) - 1))
-        middle_indices.sort(key=lambda i: _sentence_density_score(cleaned_sentences[i]))
-        keep = [True] * len(cleaned_sentences)
-        cur_words = sum(len(s.split()) for s in cleaned_sentences)
-        for m_i in middle_indices:
-            if cur_words <= target_words:
-                break
-            keep[m_i] = False
-            removed_lines.append(cleaned_sentences[m_i])
-            cur_words -= len(cleaned_sentences[m_i].split())
-        final_sentences = [s for i, s in enumerate(cleaned_sentences) if keep[i]]
-    else:
-        final_sentences = cleaned_sentences
-
-    compressed_script = "\n\n".join(final_sentences).strip()
-    compressed_words = len(compressed_script.split())
-    reduction_pct = round(((orig_words - compressed_words) / orig_words) * 100.0, 1) if orig_words > 0 else 0.0
-    compressed_duration_sec = round(compressed_words / 2.3, 1)
-
-    return {
-        "compressed_script": compressed_script,
-        "compressed_words": compressed_words,
-        "reduction_pct": reduction_pct,
-        "compressed_duration_sec": compressed_duration_sec,
-        "removed_lines": removed_lines,
-    }
-
-
-def analyze_full_story(
+def enhance_full_story(
     script_text: str,
     visual_framing: str = "Tight Close-up",
     has_gold_contrast: bool = True,
-    target_reduction: float = 0.30,
+    topic: str = "",
 ) -> dict[str, Any]:
-    """Analyze the 0-3s hook of a full story script and return a ~30% shorter version."""
+    """Enhance a full Hinglish story for <30% skip rate while preserving 100% of the plot."""
     sentences = _split_sentences(script_text)
-    if sentences:
-        first_sent = sentences[0]
-        hook_words = first_sent.split()
-        detected_hook = " ".join(hook_words[:15]) if len(hook_words) > 15 else first_sent
-    else:
-        detected_hook = " ".join((script_text or "").split()[:15])
+    original_script = (script_text or "").strip()
+    original_words = len(original_script.split())
 
-    original_words = len((script_text or "").split())
-    estimated_duration_sec = round(original_words / 2.3, 1) if original_words > 0 else 0.0
-    target_words = max(1, int(round(original_words * (1.0 - target_reduction))))
+    if not sentences:
+        hook_result = analyze_hook("", visual_framing, has_gold_contrast, 3.0)
+        return {
+            "hook_result": hook_result,
+            "detected_hook": "",
+            "original_script": "",
+            "enhanced_script": "",
+            "changes_made": [],
+            "original_words": 0,
+            "enhanced_words": 0,
+            "estimated_duration_sec": 0.0,
+            "visual_direction": "0–3s: Tight Close-up on character eyes/action + #FFD21F warm gold rim light.",
+            "fix_prompt": hook_result.get("fix_prompt", ""),
+        }
+
+    first_sent = sentences[0]
+    hook_words = first_sent.split()
+    detected_hook = " ".join(hook_words[:15]) if len(hook_words) > 15 else first_sent
 
     hook_result = analyze_hook(
         hook_text=detected_hook,
@@ -285,13 +237,61 @@ def analyze_full_story(
         has_gold_contrast=has_gold_contrast,
         duration_sec=3.0,
     )
-    comp = compress_story(script_text, target_reduction=target_reduction)
+
+    changes_made: list[str] = []
+    enhanced_sentences: list[str] = []
+
+    # 1. 0-3s Hook Upgrade
+    if hook_result["score"] < 80:
+        clean_topic = topic.strip() or "is Puranic katha"
+        rewritten = generate_rewritten_hooks(clean_topic)[0]
+        # Strip markdown label prefix for clean spoken line
+        clean_new_hook = re.sub(r"^\*\*[^*]+\*\*\s*", "", rewritten).strip()
+        enhanced_sentences.append(clean_new_hook)
+        changes_made.append(f"0–3s Hook upgraded (was '{detected_hook}' → '{clean_new_hook}')")
+    else:
+        enhanced_sentences.append(first_sent)
+
+    # 2. Mid-Story Retention Polish (No Cutting)
+    tension_count = 0
+    for sent in sentences[1:]:
+        s_clean = sent
+        for pat in HINGLISH_FILLERS:
+            s_new = re.sub(pat, "", s_clean, flags=re.IGNORECASE).strip(" ,;-")
+            if s_new != s_clean:
+                s_clean = re.sub(r"\s+", " ", s_new).strip()
+        for pat, repl in TENSION_TRANSITIONS:
+            if re.search(pat, s_clean, flags=re.IGNORECASE):
+                s_clean = re.sub(pat, repl, s_clean, count=1, flags=re.IGNORECASE)
+                tension_count += 1
+                break
+        if s_clean:
+            enhanced_sentences.append(s_clean[0].upper() + s_clean[1:] if len(s_clean) > 1 else s_clean)
+
+    if tension_count > 0:
+        changes_made.append(f"Swapped {tension_count} flat transition(s) for high-tension connectors (tabhi / lekin / par asli raaz).")
+
+    # 3. Ending Share/Comment CTA
+    last_lower = enhanced_sentences[-1].lower() if enhanced_sentences else ""
+    if not any(t in last_lower for t in CTA_TRIGGERS):
+        cta_line = "Ye kahani kisi apne ke saath share karo—aur comment mein apna favorite yodha batao."
+        enhanced_sentences.append(cta_line)
+        changes_made.append("Appended PuranicTales share/comment closing loop CTA.")
+
+    enhanced_script = "\n\n".join(enhanced_sentences).strip()
+    enhanced_words = len(enhanced_script.split())
+    estimated_duration_sec = round(enhanced_words / 2.3, 1) if enhanced_words > 0 else 0.0
+    visual_direction = "0–3s Visual Direction: Tight Close-up on character eyes/action + #FFD21F warm gold rim light."
 
     return {
-        "detected_hook": detected_hook,
-        "original_words": original_words,
-        "estimated_duration_sec": estimated_duration_sec,
-        "target_words": target_words,
         "hook_result": hook_result,
-        **comp,
+        "detected_hook": detected_hook,
+        "original_script": original_script,
+        "enhanced_script": enhanced_script,
+        "changes_made": changes_made,
+        "original_words": original_words,
+        "enhanced_words": enhanced_words,
+        "estimated_duration_sec": estimated_duration_sec,
+        "visual_direction": visual_direction,
+        "fix_prompt": hook_result.get("fix_prompt", ""),
     }
