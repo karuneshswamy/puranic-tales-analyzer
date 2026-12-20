@@ -11,22 +11,50 @@ st.set_page_config(page_title="Story → Master Prompt Generator", page_icon="�
 st.title("🎬 Story → Master Prompt Generator")
 st.caption("100% local • Paste any Roman Hinglish story script and inject it directly into `data/master_prompt.txt`")
 
-LOCKED_CHAR_TAGS = {
-    "Urmila": "[URMILA]",
-    "Nidra Devi": "[NIDRA_DEVI]",
-    "Meghnad": "[MEGHNAD]",
-    "Indrajit": "[MEGHNAD]",
-    "Panchmukhi Hanuman": "[PANCHMUKHI_HANUMAN]",
-}
+
+def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str, str]]:
+    """Parse locked character reference bullets from data/master_prompt.txt."""
+    ref_map: dict[str, tuple[str, str]] = {}
+    pattern = re.compile(r"^\s*-\s+`?\[([A-Z0-9_]+)\]`?\s*[—\-–]\s*(.+)$", re.MULTILINE)
+    for m in pattern.finditer(master_text or ""):
+        char_id = m.group(1).strip()
+        full_line = f"- `[{char_id}]` — {m.group(2).strip()}"
+        norm = char_id.lower().replace("_", " ")
+        ref_map[norm] = (char_id, full_line)
+        ref_map[char_id.lower()] = (char_id, full_line)
+
+    # Common aliases mapped to parsed CHAR_IDs
+    alias_targets = {
+        "indrajit": "meghnad",
+        "nidra": "nidra devi",
+        "nidra devi": "nidra devi",
+        "panchmukhi hanuman": "panchmukhi hanuman",
+    }
+    for alias, target in alias_targets.items():
+        if target in ref_map:
+            ref_map[alias] = ref_map[target]
+    return ref_map
 
 
-def _detect_locked_chars(text: str) -> list[str]:
-    low = (text or "").lower()
-    found: list[str] = []
-    for name, tag in LOCKED_CHAR_TAGS.items():
-        if re.search(rf"\b{re.escape(name.lower())}\b", low) and tag not in found:
-            found.append(tag)
-    return found
+def _detect_story_characters(
+    story_text: str,
+    ref_map: dict[str, tuple[str, str]],
+) -> list[tuple[str, str]]:
+    """Detect all locked characters mentioned in story_text using word-boundary search."""
+    low = (story_text or "").lower()
+    seen_ids: set[str] = set()
+    matched: list[tuple[str, str]] = []
+
+    for term, (char_id, full_line) in ref_map.items():
+        if char_id in seen_ids:
+            continue
+        if char_id == "PANCHMUKHI_HANUMAN" and "panchmukhi" not in low:
+            continue
+        if re.search(rf"\b{re.escape(term)}\b", low):
+            seen_ids.add(char_id)
+            matched.append((char_id, full_line))
+
+    return matched
 
 
 story_script = st.text_area(
@@ -60,18 +88,22 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
     if not story_script.strip():
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
-        detected_tags = _detect_locked_chars(story_script)
+        template = _load_master_prompt()
+        ref_map = _extract_character_refs_from_master(template)
+        matched_chars = _detect_story_characters(f"{reel_title} {story_script}", ref_map)
+
         refs_lines = [
             f"- **Reel Title / Topic:** {reel_title.strip() or 'PuranicTales Story'}",
             f"- **Estimated Narration Duration:** {est_duration:.1f}s ({wc_live} words)",
         ]
-        if detected_tags:
-            refs_lines.append(f"- **Detected Locked Characters:** {', '.join(detected_tags)}")
+        if matched_chars:
+            refs_lines.append("\n### Active Characters Detected in This Story")
+            for _, full_line in matched_chars:
+                refs_lines.append(full_line)
         if extra_refs.strip():
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
         additional_references = "\n".join(refs_lines)
-        template = _load_master_prompt()
         prompt_text = template.format(
             additional_references=additional_references.strip(),
             story_script=story_script.strip(),
@@ -83,7 +115,13 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         with m2:
             st.metric("Estimated Narration Duration", f"{est_duration:.1f}s")
         with m3:
-            st.metric("Detected Characters", ", ".join(detected_tags) if detected_tags else "None")
+            char_names = ", ".join(cid for cid, _ in matched_chars) if matched_chars else "None"
+            st.metric("Detected Characters", char_names)
+
+        if matched_chars:
+            with st.expander("🎭 Injected Character Reference Lines", expanded=False):
+                for _, full_line in matched_chars:
+                    st.markdown(full_line)
 
         st.subheader("📋 Generated Master Prompt")
         st.code(prompt_text, language="markdown")
