@@ -16,6 +16,7 @@
 ### Editorial Facial & Character Craft (Exact Reference Match — STRICT)
 - **Face Construction & Shading:** Softly tapered, symmetrical editorial faces with rounded-natural jawlines (NO robotic diamond masks and NO chubby cartoon heads). Apply subtle two-tone vertical light/shadow shading across the face plane with a clean narrow nose bridge and small curved nostrils.
 - **Eyes & Gaze (No Blank Glowing Slits for Humans/Devas):** Give human and divine characters crisp **almond-shaped white sclera, distinct dark round irises/pupils, and defined dark upper lash-lines** with clear directional gaze so emotions read instantly. Reserve **glowing amber eyes** strictly for fierce beast/supernatural avatars (e.g., lion-headed or boar avatars), and clean **closed curved eye lines** for meditating sages.
+- **Eye Aperture (Regal, Not Staring):** Keep almond-shaped eyes **narrow and subtly half-lidded** (upper lash-line slightly covering the top 20–25% of the dark iris)—never wide, round, or surprised-looking staring eyes (unless a scene explicitly calls for shock).
 - **Expressive Eyebrows (Emotion Lock):** Shape thick, readable eyebrows to match each beat's emotion—V-angled furrowed brows for anger/war, relaxed soft arches for serene/divine moments, and gently tilted brows for devotion/grief.
 - **Tilak & Forehead Identity:** Include authentic minimalist forehead markings matching the character's lineage (crisp vertical white-and-red U-shaped Vaishnava *tilak* for Vishnu avatars, horizontal white *tripundra* lines for Shaiva/sage archetypes).
 - **Lips, Mustaches & Beards:** Draw subtle, expressive lips (gentle closed smile, calm neutral line, or tense war grimace) paired with clean stylized facial hair where appropriate (sleek curved handlebar mustaches, sculpted tapered beards, or long vertical grooved sage beards).
@@ -45,6 +46,9 @@
 - **Grounding Rule:** Anchor every standing, kneeling, or seated character visibly on solid ground, a parapet/wall ledge, temple steps, war chariot, or rock/lotus pedestal—do not leave characters floating unanchored in mid-air.
 - **Combat & Interaction Staging:** In face-offs or duels, turn characters into 3/4 or side profile facing EACH OTHER, with bows/weapons aimed inward across the frame—not outward off-screen or straight at the camera.
 - **Authentic Symbolic Graphics:** Do not place giant plain digits (e.g., `14`) or punctuation marks (e.g., `?`) inside a halo. Express lore, time, or mystery using illustrated mythology props (palm-leaf manuscripts, glowing emblem rings, moon phases, shadowed silhouettes).
+- **Pose Variety Rule:** Change body angle, head tilt, and arm position between consecutive scenes (e.g., 3/4 profile, bowed head, walking forward, gesturing)—never copy-paste the exact same front-facing static sprite across multiple shots.
+- **Elemental & Ground Blending:** Blend fire, mist, and glowing ground effects with soft layered gradients, rising translucent smoke, and embers—no hard horizontal cut-off lines or flat zig-zag flames. Add a shared soft shadow/floor plane under all standing characters so saree/dhoti hems never look cut off in mid-air.
+- **Arm & Silhouette Separation:** Keep raised arms naturally bent at the elbow (not clipped straight up off the top frame edge) with tapered forearms and gently curled wrists. Separate foreground and background characters cleanly so silhouettes never overlap awkwardly or produce stray floating circle/dot artifacts.
 
 ## 4. CHARACTER MOVEMENT & CONSISTENCY (STRICT)
 - **Model Lock:** Identical face, crown, silhouette, palette, ornaments, and weapons across all angles and scenes.
@@ -68,5 +72,5 @@
 {story_script}
 
 ## 8. WORKFLOW & DELIVERY (Token-Efficient)
-1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (heroic 3/4 silhouettes [no stick puppets], story-specific changing environments, grounded feet [zero floating], inward-facing combat weapons, no literal digits/? inside halos, caption dark scrim legibility, no top title banner, watermark `@puranic._tales` only, cohesive editorial shadow-puppet faces, sacred geometry halos, muted palette, no SFX/BGM).
+1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (half-lidded regal eyes [no wide staring], varied poses across shots [no static sprite reuse], blended elemental gradients [no flat zig-zag flames], clean silhouette separation & shared floor shadow, heroic 3/4 silhouettes [no stick puppets], story-specific changing environments, grounded feet [zero floating], inward-facing combat weapons, no literal digits/? inside halos, caption dark scrim legibility, no top title banner, watermark `@puranic._tales` only, cohesive editorial shadow-puppet faces, sacred geometry halos, muted palette, no SFX/BGM).
 - Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable).
