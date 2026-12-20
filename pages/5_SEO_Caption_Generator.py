@@ -50,7 +50,9 @@ with tab1:
             with m3:
                 st.metric("Keyword in First 125 Chars", "Yes" if sr["keyword_in_first_125"] else "No")
             with m4:
-                if sr["score"] >= 85:
+                if sr["score"] >= 95:
+                    st.success(f"🏆 {sr['grade']} (95+)")
+                elif sr["score"] >= 85:
                     st.success(f"✅ {sr['grade']}")
                 elif sr["score"] >= 70:
                     st.warning(f"⚠️ {sr['grade']}")
@@ -60,6 +62,11 @@ with tab1:
             with st.expander("5-Dimension Score Breakdown", expanded=False):
                 for dim, val in sr["breakdown"].items():
                     st.write(f"• **{dim}:** {val}")
+
+            with st.expander("View All 3 Caption Variants", expanded=False):
+                for cand in res.get("all_candidates", []):
+                    st.markdown(f"**{cand['variant']} — {cand['score']}/100**")
+                    st.code(cand["caption"], language="text", wrap_lines=True)
 
             st.subheader("📋 Ready-to-Post Caption")
             st.code(res["caption"], language="text", wrap_lines=True)

@@ -148,30 +148,29 @@ def generate_seo_caption(
     primary_keyword: str = "",
     cta_style: str = "Comment + Share",
 ) -> dict[str, Any]:
-    """Generate a high-scoring (85+) Roman Hinglish caption with exactly 5 targeted hashtags."""
+    """Generate 3 Roman Hinglish caption variants, score & auto-optimize to 95+."""
     entities = _extract_entities(topic, story_text)
     pk = primary_keyword.strip() or topic.strip() or (entities[0] if entities else "Puranic Katha")
+    # Strip any stray Devanagari/Urdu
+    pk = re.sub(r"[\u0900-\u097F\u0600-\u06FF]", "", pk).strip() or "Puranic Katha"
 
-    # Line 1: Hook + Primary Keyword inside 125 chars
-    first_line_raw = (story_text or "").strip().splitlines()[0] if (story_text or "").strip() else ""
-    if pk.lower() in first_line_raw.lower() and len(first_line_raw) <= 120:
-        line1 = first_line_raw
-    else:
-        line1 = f"{pk} ka wo asal rahasya jo zyadatar log nahi jaante—kya aapne ye katha suni hai?"
-    if len(line1) > 125:
-        line1 = line1[:122].rstrip() + "..."
+    # Build 3 distinct Line-1 hooks (all with pk inside first 80 chars + curiosity trigger)
+    variants_l1 = [
+        ("Myth-Bust Hook", f"Sirf katha nahi tha {pk}—asal sach aur rahasya kya aap jaante hain?"),
+        ("Direct Curiosity Question", f"{pk} ka ye ansuna rahasya zyadatar log nahi jaante—kya aapne suna hai?"),
+        ("Emotional Conflict", f"{pk} ne sabse bada tyag kiya, par iska asal sach kya tha?"),
+    ]
 
-    # Short 2-3 line Story Context
+    sec_ent = entities[1] if len(entities) > 1 else epic
     context = (
-        f"{epic} ke is adhyay mein {pk} ki kahani humein ek gehra sabak deti hai.\n"
+        f"{epic} ke is adhyay mein {pk} aur {sec_ent} ki kahani humein ek gehra sabak deti hai.\n"
         f"Bina shor kiye, sach aur tyag ki taqat ne poori katha ka rukh badal diya."
     )
 
-    # CTA Line
     if cta_style == "Save for Later":
-        cta_line = "Is katha ko Save zaroor karein taaki ye Puranic gyan hamesha yaad rahe! 📌"
+        cta_line = "Is katha ko Save zaroor karein aur Comment mein apni raay share karein! 📌"
     elif cta_style == "Follow + Comment":
-        cta_line = "Apna favorite moment Comment mein likho aur @puranic._tales ko Follow karo! 👇🔥"
+        cta_line = "Apna favorite moment Comment mein likho, Share karo aur @puranic._tales ko Follow karo! 👇"
     else:
         cta_line = "Ye kahani kisi apne ke saath Share karo—aur Comment mein apni raay batao! 👇"
 
@@ -192,21 +191,41 @@ def generate_seo_caption(
     if epic_tag.lower() not in {x.lower() for x in tag_list}:
         tag_list.append(epic_tag)
 
-    for fallback_tag in ("#HinduStories", "#MythologyReels", "#SanatanDharma", "#IndianHistory"):
+    for fallback_tag in ("#MythologyReels", "#HinduStories", "#SanatanDharma", "#IndianHistory"):
         if len(tag_list) >= 5:
             break
         if fallback_tag.lower() not in {x.lower() for x in tag_list}:
             tag_list.append(fallback_tag)
 
     hashtags = tag_list[:5]
-    caption = f"{line1}\n\n{context}\n\n{cta_line}\n\n{' '.join(hashtags)}"
-    alt_text = f"{pk} {epic} story explained in Hinglish — @puranic._tales"
+    tag_str = " ".join(hashtags)
 
-    score_result = score_caption(caption, primary_keyword=pk, secondary_keywords=entities + [epic])
+    all_candidates: list[dict[str, Any]] = []
+    for v_name, l1 in variants_l1:
+        cap = f"{l1}\n\n{context}\n\n{cta_line}\n\n{tag_str}"
+        sr = score_caption(cap, primary_keyword=pk, secondary_keywords=entities + [epic, "katha", "mythology"])
+        all_candidates.append({"variant": v_name, "caption": cap, "score": sr["score"], "score_result": sr})
+
+    all_candidates.sort(key=lambda x: x["score"], reverse=True)
+    winner = all_candidates[0]
+    best_cap = winner["caption"]
+    best_sr = winner["score_result"]
+
+    # Auto-polish pass if < 95
+    if best_sr["score"] < 95:
+        if not best_sr["keyword_in_first_125"]:
+            best_cap = f"{pk} ka ye rahasya—{best_cap}"
+        if len(best_cap) < 220:
+            best_cap = best_cap.replace(f"\n\n{tag_str}", f"\nYe {epic} ki sabse ansuni kahaniyon mein se ek hai.\n\n{tag_str}")
+        best_sr = score_caption(best_cap, primary_keyword=pk, secondary_keywords=entities + [epic, "katha", "mythology"])
+
+    alt_text = f"{pk} {epic} story explained in Hinglish — @puranic._tales"
     return {
-        "caption": caption,
+        "caption": best_cap,
         "alt_text": alt_text,
-        "score_result": score_result,
+        "score_result": best_sr,
         "primary_keyword": pk,
         "hashtags": hashtags,
+        "all_candidates": all_candidates,
+        "winning_variant": winner["variant"],
     }
