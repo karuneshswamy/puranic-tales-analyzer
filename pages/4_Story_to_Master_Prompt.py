@@ -15,7 +15,7 @@ st.caption("100% local • Paste any Roman Hinglish story script and inject it d
 def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str, str]]:
     """Parse locked character reference bullets from data/master_prompt.txt."""
     ref_map: dict[str, tuple[str, str]] = {}
-    pattern = re.compile(r"^\s*-\s+`?\[([A-Z0-9_]+)\]`?\s*[—\-–]\s*(.+)$", re.MULTILINE)
+    pattern = re.compile(r"^\s*[-*]\s*`?\[([A-Z0-9_]+)\]`?\s*[—–\-:]\s*(.+)$", re.MULTILINE)
     for m in pattern.finditer(master_text or ""):
         char_id = m.group(1).strip()
         full_line = f"- `[{char_id}]` — {m.group(2).strip()}"
@@ -23,12 +23,12 @@ def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str
         ref_map[norm] = (char_id, full_line)
         ref_map[char_id.lower()] = (char_id, full_line)
 
-    # Common aliases mapped to parsed CHAR_IDs
     alias_targets = {
         "indrajit": "meghnad",
         "nidra": "nidra devi",
         "nidra devi": "nidra devi",
         "panchmukhi hanuman": "panchmukhi hanuman",
+        "panchmukhi": "panchmukhi hanuman",
     }
     for alias, target in alias_targets.items():
         if target in ref_map:
@@ -103,11 +103,16 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         if extra_refs.strip():
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
-        additional_references = "\n".join(refs_lines)
-        prompt_text = template.format(
-            additional_references=additional_references.strip(),
-            story_script=story_script.strip(),
-        ).strip()
+        injected_block = "\n".join(refs_lines).strip()
+
+        if "{additional_references}" in template:
+            prompt_text = template.replace("{additional_references}", injected_block)
+        elif "## 7. STORY SCRIPT" in template:
+            prompt_text = template.replace("## 7. STORY SCRIPT", f"{injected_block}\n\n## 7. STORY SCRIPT", 1)
+        else:
+            prompt_text = f"{template}\n\n{injected_block}"
+
+        prompt_text = prompt_text.replace("{story_script}", story_script.strip()).strip()
 
         m1, m2, m3 = st.columns(3)
         with m1:
@@ -118,10 +123,13 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             char_names = ", ".join(cid for cid, _ in matched_chars) if matched_chars else "None"
             st.metric("Detected Characters", char_names)
 
+        st.subheader("🎭 Detected Characters Injected")
         if matched_chars:
-            with st.expander("🎭 Injected Character Reference Lines", expanded=False):
-                for _, full_line in matched_chars:
-                    st.markdown(full_line)
+            for _, full_line in matched_chars:
+                st.markdown(full_line)
+        else:
+            avail_ids = sorted({cid for cid, _ in ref_map.values()})
+            st.warning(f"No locked characters matched. Available IDs in `data/master_prompt.txt`: {', '.join(avail_ids)}")
 
         st.subheader("📋 Generated Master Prompt")
         st.code(prompt_text, language="markdown")
