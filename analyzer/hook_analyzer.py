@@ -163,3 +163,135 @@ def analyze_hook(
         "issues": issues,
         "fix_prompt": fix_prompt,
     }
+
+
+HINGLISH_FILLERS = [
+    r"\baaj ki is kahani mein\b",
+    r"\baapko pata hai ki\b",
+    r"\bek baar ki baat hai\b",
+    r"\bphir uske baad\b",
+    r"\basliyat mein\b",
+    r"\btoh chaliye\b",
+    r"\bdosto\b",
+    r"\bisliye\b",
+    r"\bmatlab\b",
+    r"\bsuniye\b",
+]
+
+DENSITY_KEYWORDS = [
+    r"\b(par|lekin|tabhi|sirf|kyunki|magar)\b",
+    r"\b(maut|shraap|tyag|amar|khatarnak|yodha|rakshas|bhagwan|raja|yuddh|astra|vardaan)\b",
+    r"\b(ram|krishna|shiva|hanuman|ravan|karna|arjuna|bhishma|ganesha|shani|brahma|vishnu)\b",
+    r"\d+",
+]
+
+
+def _split_sentences(script_text: str) -> list[str]:
+    parts = re.split(r"(?<=[.!?।])\s+|\n+", (script_text or "").strip())
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _sentence_density_score(sentence: str) -> float:
+    low = sentence.lower()
+    hits = sum(len(re.findall(pat, low)) for pat in DENSITY_KEYWORDS)
+    wc = len(sentence.split())
+    return hits * 3.0 + min(wc, 16) * 0.1
+
+
+def compress_story(script_text: str, target_reduction: float = 0.30) -> dict[str, Any]:
+    """Compress a Hinglish story script by ~target_reduction while protecting hook & CTA."""
+    sentences = _split_sentences(script_text)
+    orig_words = len((script_text or "").split())
+    if not sentences or orig_words == 0:
+        return {
+            "compressed_script": "",
+            "compressed_words": 0,
+            "reduction_pct": 0.0,
+            "compressed_duration_sec": 0.0,
+            "removed_lines": [],
+        }
+
+    target_words = max(1, int(round(orig_words * (1.0 - target_reduction))))
+    removed_lines: list[str] = []
+
+    # First pass: strip Hinglish filler phrases from middle sentences (protect first & last)
+    cleaned_sentences: list[str] = []
+    for idx, sent in enumerate(sentences):
+        if idx == 0 or idx == len(sentences) - 1:
+            cleaned_sentences.append(sent)
+            continue
+        s_clean = sent
+        for pat in HINGLISH_FILLERS:
+            s_new = re.sub(pat, "", s_clean, flags=re.IGNORECASE).strip(" ,;-")
+            if s_new != s_clean:
+                s_clean = re.sub(r"\s+", " ", s_new).strip()
+        if s_clean:
+            cleaned_sentences.append(s_clean[0].upper() + s_clean[1:] if len(s_clean) > 1 else s_clean)
+        else:
+            removed_lines.append(sent)
+
+    # Second pass: drop lowest-density middle sentences until close to target_words
+    if len(cleaned_sentences) > 2:
+        middle_indices = list(range(1, len(cleaned_sentences) - 1))
+        middle_indices.sort(key=lambda i: _sentence_density_score(cleaned_sentences[i]))
+        keep = [True] * len(cleaned_sentences)
+        cur_words = sum(len(s.split()) for s in cleaned_sentences)
+        for m_i in middle_indices:
+            if cur_words <= target_words:
+                break
+            keep[m_i] = False
+            removed_lines.append(cleaned_sentences[m_i])
+            cur_words -= len(cleaned_sentences[m_i].split())
+        final_sentences = [s for i, s in enumerate(cleaned_sentences) if keep[i]]
+    else:
+        final_sentences = cleaned_sentences
+
+    compressed_script = "\n\n".join(final_sentences).strip()
+    compressed_words = len(compressed_script.split())
+    reduction_pct = round(((orig_words - compressed_words) / orig_words) * 100.0, 1) if orig_words > 0 else 0.0
+    compressed_duration_sec = round(compressed_words / 2.3, 1)
+
+    return {
+        "compressed_script": compressed_script,
+        "compressed_words": compressed_words,
+        "reduction_pct": reduction_pct,
+        "compressed_duration_sec": compressed_duration_sec,
+        "removed_lines": removed_lines,
+    }
+
+
+def analyze_full_story(
+    script_text: str,
+    visual_framing: str = "Tight Close-up",
+    has_gold_contrast: bool = True,
+    target_reduction: float = 0.30,
+) -> dict[str, Any]:
+    """Analyze the 0-3s hook of a full story script and return a ~30% shorter version."""
+    sentences = _split_sentences(script_text)
+    if sentences:
+        first_sent = sentences[0]
+        hook_words = first_sent.split()
+        detected_hook = " ".join(hook_words[:15]) if len(hook_words) > 15 else first_sent
+    else:
+        detected_hook = " ".join((script_text or "").split()[:15])
+
+    original_words = len((script_text or "").split())
+    estimated_duration_sec = round(original_words / 2.3, 1) if original_words > 0 else 0.0
+    target_words = max(1, int(round(original_words * (1.0 - target_reduction))))
+
+    hook_result = analyze_hook(
+        hook_text=detected_hook,
+        visual_framing=visual_framing,
+        has_gold_contrast=has_gold_contrast,
+        duration_sec=3.0,
+    )
+    comp = compress_story(script_text, target_reduction=target_reduction)
+
+    return {
+        "detected_hook": detected_hook,
+        "original_words": original_words,
+        "estimated_duration_sec": estimated_duration_sec,
+        "target_words": target_words,
+        "hook_result": hook_result,
+        **comp,
+    }

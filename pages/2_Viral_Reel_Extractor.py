@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from analyzer.hook_analyzer import analyze_hook
+from analyzer.hook_analyzer import analyze_full_story
 from analyzer.viral_batch_extractor import (
     build_master_prompt_from_transcript,
     list_saved_vault_items,
@@ -93,17 +93,15 @@ if results:
             wc = len([w for w in edited_tx.split() if w.strip()])
             st.caption(f"📊 **Word Count:** {wc} words | **Exact Duration:** {item['duration_sec']}s")
 
-            first_seg_text = item["segments"][0]["text"] if item.get("segments") else " ".join(edited_tx.split()[:14])
-            first_seg_dur = (
-                max(1.5, float(item["segments"][0]["end"]) - float(item["segments"][0]["start"]))
-                if item.get("segments")
-                else 3.0
-            )
-            hook_eval = analyze_hook(first_seg_text, duration_sec=min(6.0, first_seg_dur))
+            story_eval = analyze_full_story(edited_tx)
+            hook_eval = story_eval["hook_result"]
             st.info(
-                f"🎯 **0–3s Hook Check:** **{hook_eval['score']}/100** ({hook_eval['grade']}) "
-                f"• Projected Skip Rate: `{hook_eval['projected_skip_rate']}`"
+                f"🎯 **0–3s Hook Score:** **{hook_eval['score']}/100** ({hook_eval['grade']}) "
+                f"• Skip: `{hook_eval['projected_skip_rate'].split(' (')[0]}` "
+                f"• 30% Trim: `{story_eval['compressed_words']}w / {story_eval['compressed_duration_sec']}s` (`-{story_eval['reduction_pct']}%`)"
             )
+            with st.expander("✂️ 30% Shorter Story Script Preview", expanded=False):
+                st.code(story_eval["compressed_script"], language="text", wrap_lines=True)
             if hook_eval["score"] < 80 and hook_eval["fix_prompt"]:
                 with st.expander("🔧 Fix Hook Prompt (Target < 30% Skip)", expanded=False):
                     st.code(hook_eval["fix_prompt"], language="markdown")
