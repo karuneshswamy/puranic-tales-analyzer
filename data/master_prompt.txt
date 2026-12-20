@@ -29,6 +29,12 @@
 ## 5. CAPTIONS (Editorial Serif Small-Caps)
 - Roman Hinglish uppercase/small-caps ONLY (NO Devanagari/Urdu). `Cinzel` / `Cormorant Garamond`, pure white/ivory, 34–42px, wide tracking, soft dark drop shadow. Optional subtle italic or pale-gold emphasis on 1 key word/line. Zero outlines, boxes, bounce, or karaoke fill.
 - Fixed centered lower-third (`y=1300–1440px`, unaffected by shake/parallax) over a **feathered dark gradient scrim** (25–35% opacity, no hard box). 2–5 words/screen, synced to voiceover.
+- **Strict Audio-Locked Sync (NO Uniform Timing):** NEVER split captions into equal durations or estimate timing from word count. Derive every caption's `start` and `end` time directly from the **actual spoken waveform / word-level timestamps** of the attached MP3 (`{audio_duration}`).
+- **Fast / Slow / Pause Handling:**
+  * *Fast narration:* Advance/swap 2–4 word chunks immediately at the exact spoken frame (zero lag behind fast bursts).
+  * *Slow / dramatic pacing:* Stretch the caption's visible hold naturally until the last syllable of that chunk finishes (never cut off early or switch ahead of the voice).
+  * *Silent pauses / breaths (>0.4s):* **Hide or clear captions completely** during silence/pauses, then snap the next line ON at the exact millisecond speech resumes—never keep stale text sitting over silence or drift cumulative timing.
+- **Cumulative Drift Prevention:** Re-anchor every sentence to its true MP3 onset timestamp so minor millisecond differences never compound toward the end of the reel. Use word-level timestamps (or SRT/ASS generated via local Whisper/`faster-whisper` forced alignment if attached) when driving final render timing.
 
 ## 6. CHARACTER REFERENCES
 - **Title:** {story_title}
@@ -39,5 +45,5 @@
 {story_script}
 
 ## 8. DELIVERY & QC
-- Beat split → lock refs → storyboard → animate → audio/caption sync → QC (attractive heroic 7-7.5 heads proportions [NO ultra-thin/spindly/stretched characters], natural limb width & defined necks, grounded feet, inward combat weapons, half-lidded regal eyes, varied poses, changing sets, blended flames, clean silhouettes, ornamental halos, dark caption scrim, watermark-only `@puranic._tales`, no SFX/BGM).
+- Beat split → lock refs → storyboard → animate → audio/caption sync → QC (exact audio-locked caption sync [fast/slow matched, hidden on >0.4s pauses, zero cumulative drift], attractive heroic 7-7.5 heads proportions [NO ultra-thin/spindly/stretched characters], natural limb width & defined necks, grounded feet, inward combat weapons, half-lidded regal eyes, varied poses, changing sets, blended flames, clean silhouettes, ornamental halos, dark caption scrim, watermark-only `@puranic._tales`, no SFX/BGM).
 - Output ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption`).
