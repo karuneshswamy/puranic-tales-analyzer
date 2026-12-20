@@ -121,7 +121,8 @@
     "aliases": [
       "karna",
       "suryaputra",
-      "radheya"
+      "radheya",
+      "karana"
     ]
   },
   {
@@ -992,6 +993,64 @@
     ],
     "series": "Puranas",
     "visual_spec": "Radiant sage-guru of Devas, warm golden-tan skin, tall topknot and neat silver-gold beard, golden-yellow and white silk dhoti, gold armlets, holding a palm-leaf scripture and mala beads, serene wise smile, visible pin joints.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Urmila",
+    "aliases": [
+      "urmila"
+    ],
+    "series": "Ramayana",
+    "visual_spec": "Graceful princess of Mithila, luminous warm complexion, large expressive almond eyes, flowing dark braid with gold jasmine accents, deep ivory-and-saffron silk saree, kundan maang tikka, jhumkas, and bangles.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Nidra Devi",
+    "aliases": [
+      "nidra devi",
+      "nidra",
+      "nidradevi"
+    ],
+    "series": "Ramayana / Puranas",
+    "visual_spec": "Ethereal goddess of sleep, serene dusky-indigo luminous glow, half-lidded starry almond eyes, crescent moon diadem, floating dark midnight hair, deep twilight-blue and silver-gold translucent veil/saree.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Panchmukhi Hanuman",
+    "aliases": [
+      "panchmukhi hanuman",
+      "panchmukhi"
+    ],
+    "series": "Ramayana / Puranas",
+    "visual_spec": "Majestic five-headed divine form (Hanuman, Narasimha, Garuda, Varaha, Hayagriva), rich golden-orange fur, glowing gold crown, saffron silk dhoti, glowing golden gada anchored to palm, intense #FFD21F rim glow.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Vajashravasa",
+    "aliases": [
+      "vajashravasa",
+      "vajashravas",
+      "vajasravasa"
+    ],
+    "series": "Puranas / Upanishads",
+    "visual_spec": "Stern elder Vedic sage, weathered bronze-tan complexion, silver-streaked beard and topknot (jata), off-white and muted ochre silk dhoti, rudraksha mala, brass kamandalu or yagya ladle.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
+    "image_ref": ""
+  },
+  {
+    "name": "Yamraj",
+    "aliases": [
+      "yamraj",
+      "yama",
+      "yamdev",
+      "dharmaraj"
+    ],
+    "series": "Puranas / Upanishads",
+    "visual_spec": "Imposing Lord of Death, deep charcoal-indigo skin, glowing amber-gold eyes, tall dark-bronze and gold crown, obsidian-and-crimson royal armor/dhoti, golden-bronze danda or paasha anchored to palm.",
     "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, consistent prop grip, no floating hands or clipping.",
     "image_ref": ""
   }
