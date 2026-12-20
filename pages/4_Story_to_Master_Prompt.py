@@ -25,8 +25,12 @@ def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str
 
     alias_targets = {
         "indrajit": "meghnad",
+        "indrajeet": "meghnad",
+        "meghnaad": "meghnad",
+        "meghnath": "meghnad",
         "nidra": "nidra devi",
         "nidra devi": "nidra devi",
+        "nidradevi": "nidra devi",
         "panchmukhi hanuman": "panchmukhi hanuman",
         "panchmukhi": "panchmukhi hanuman",
         "nachiket": "nachiketa",
