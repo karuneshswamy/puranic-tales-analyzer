@@ -1,4 +1,4 @@
-"""100% local, zero-API-key automatic unknown-character builder & saver for data/characters.json."""
+"""100% local, zero-API-key 3-Layer Character Detection & Human-in-the-Loop Gate."""
 
 from __future__ import annotations
 
@@ -10,14 +10,20 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent.parent
 CHARACTERS_PATH = BASE_DIR / "data" / "characters.json"
 
-STOPWORDS = {
-    "kehte", "jab", "tab", "lekin", "par", "unka", "unhone", "isliye", "pauranik",
-    "katha", "bhagwan", "rishi", "devta", "asur", "swarg", "dharti", "yuddh",
-    "antim", "sanskar", "daanveer", "har", "mahadev", "video", "story", "title",
-    "sirf", "kya", "aap", "aur", "ek", "ye", "is", "ki", "ka", "ko", "mein",
-    "ne", "se", "hi", "bhi", "toh", "phir", "uske", "baad", "agar", "nahi",
-    "tabhi", "kyunki", "magar", "dosto", "namaste", "mahabharata", "ramayana",
-    "puranas", "upanishads", "indian", "mythology", "puranic", "tales",
+NON_CHARACTER_WORDS = {
+    "jisse", "woh", "wo", "yeh", "ye", "uska", "uski", "uske", "unka", "unki", "unke",
+    "kayi", "kai", "aisa", "aisi", "aise", "door", "baar", "pitaji", "mataji", "chacha",
+    "bhai", "beta", "putra", "pita", "mata", "teer", "dhanush", "gada", "trishul",
+    "chakra", "vajra", "yuddh", "yuddhbhoomi", "yoddha", "rajkumar", "maharaj",
+    "devraj", "sena", "lanka", "ayodhya", "swarg", "dharti", "patal", "jungle",
+    "vanvaas", "dwaar", "raat", "din", "pal", "ek", "ab", "toh", "phir", "tab",
+    "jab", "par", "lekin", "aur", "sirf", "kabhi", "aaj", "bhi", "niyati",
+    "pauranik", "katha", "video", "story", "title", "har", "mahadev", "bhagwan",
+    "rishi", "muni", "devta", "asur", "rakshasa", "kehte", "unhone", "isliye",
+    "kya", "aap", "is", "ki", "ka", "ko", "mein", "ne", "se", "hi", "agar",
+    "nahi", "tabhi", "kyunki", "magar", "dosto", "namaste", "mahabharata",
+    "ramayana", "puranas", "upanishads", "indian", "mythology", "puranic", "tales",
+    "rani", "raja", "devi", "mata", "shri",
 }
 
 DEFAULT_HAND_NOTES = (
@@ -76,7 +82,6 @@ def _infer_editorial_spec(name: str, context_text: str) -> str:
             "Matte muted-saffron and ivory cotton dhoti, delicate matte pin joints, "
             "standing upright inside soft pale-gold volumetric glow."
         )
-    # Default: Heroic Warrior / Royal / Deity
     return (
         f"Tall heroic editorial silhouette ({name}), sculpted symmetrical geometric face with clean tapered jawline, "
         "piercing narrow glowing ivory-gold almond eyes, layered dark hair with refined bronze-gold geometric crown. "
@@ -85,11 +90,30 @@ def _infer_editorial_spec(name: str, context_text: str) -> str:
     )
 
 
-def auto_register_missing_characters(
+def detect_known_characters(story_text: str) -> list[dict[str, Any]]:
+    """Layer 1: Match ONLY against known data/characters.json names and aliases."""
+    if not story_text:
+        return []
+    existing = load_characters_live()
+    low = story_text.lower()
+    matched: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for c in existing:
+        name = c.get("name", "")
+        if not name or name in seen:
+            continue
+        terms = [name.lower()] + [a.lower() for a in c.get("aliases", []) if a]
+        if any(re.search(rf"\b{re.escape(t)}\b", low) for t in terms):
+            seen.add(name)
+            matched.append(c)
+    return matched
+
+
+def find_pending_new_characters(
     story_text: str,
     epic: str = "Indian Mythology",
 ) -> list[dict[str, Any]]:
-    """Detect unknown capitalized characters in story_text, generate Editorial 2D specs, and save."""
+    """Layer 2 & 3: Mid-sentence proper-noun extractor; returns pending candidates without saving."""
     if not story_text or not story_text.strip():
         return []
 
@@ -102,28 +126,42 @@ def auto_register_missing_characters(
             if a:
                 known_terms.add(a.strip().lower())
 
-    candidates = re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", story_text)
+    # Require mid-sentence: preceded by whitespace/comma, NOT sentence-start punctuation
+    pattern = re.compile(r"(?<![.!?:;\"'—\n\r])(?<=\s)([A-Z][a-zA-Z]{2,})\b")
     seen_new: set[str] = set()
-    newly_added: list[dict[str, Any]] = []
+    pending: list[dict[str, Any]] = []
 
-    for cand in candidates:
+    for m in pattern.finditer(story_text):
+        cand = m.group(1)
         low = cand.lower()
-        if low in STOPWORDS or low in known_terms or low in seen_new:
+        if low in NON_CHARACTER_WORDS or low in known_terms or low in seen_new:
             continue
         seen_new.add(low)
-        spec = _infer_editorial_spec(cand, story_text)
-        entry = {
-            "name": cand,
-            "aliases": [low],
-            "series": epic or "Indian Mythology",
-            "visual_spec": spec,
-            "hand_notes": DEFAULT_HAND_NOTES,
-            "image_ref": "",
-        }
-        existing.append(entry)
-        newly_added.append(entry)
+        pending.append(
+            {
+                "name": cand,
+                "aliases": [low],
+                "series": epic or "Indian Mythology",
+                "visual_spec": _infer_editorial_spec(cand, story_text),
+                "hand_notes": DEFAULT_HAND_NOTES,
+                "image_ref": "",
+            }
+        )
+    return pending
 
-    if newly_added:
+
+def save_approved_characters(approved_entries: list[dict[str, Any]]) -> int:
+    """Persist human-approved character entries to data/characters.json."""
+    if not approved_entries:
+        return 0
+    existing = load_characters_live()
+    existing_names = {c.get("name", "").lower() for c in existing}
+    added = 0
+    for entry in approved_entries:
+        if entry.get("name", "").lower() not in existing_names:
+            existing.append(entry)
+            existing_names.add(entry.get("name", "").lower())
+            added += 1
+    if added > 0:
         save_characters_live(existing)
-
-    return newly_added
+    return added

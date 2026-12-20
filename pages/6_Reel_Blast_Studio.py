@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from analyzer.character_manager import auto_register_missing_characters
+from analyzer.character_manager import find_pending_new_characters, save_approved_characters
 from analyzer.hook_analyzer import analyze_hook
 from analyzer.story_blast import build_transcript_fix_prompt, run_blast_pipeline, score_story_arc
 from analyzer.viral_batch_extractor import build_master_prompt_from_transcript, process_uploaded_media
@@ -127,17 +127,11 @@ with c2:
 with c3:
     cta_style = st.selectbox("CTA Style", options=["Comment + Share", "Save for Later", "Follow + Comment"])
 
-auto_reg_blast = st.checkbox("Auto-detect & Register New Characters", value=True)
-
 if st.button("🚀 Blast-Optimize Full Reel", type="primary"):
     if not script_text.strip():
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
-        if auto_reg_blast:
-            newly_added = auto_register_missing_characters(f"{topic} {script_text}", epic=epic)
-            if newly_added:
-                names_str = ", ".join(f"[{c['name'].upper()}]" for c in newly_added)
-                st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
+        st.session_state["p6_pending_chars"] = find_pending_new_characters(f"{topic} {script_text}", epic=epic)
         last_two = " ".join(script_text.strip().splitlines()[-2:]).lower()
         if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
             st.info("ℹ️ Note: Your original script lacked a share/comment CTA — Reel Blast Studio will auto-append one in the Enhanced Script.")
@@ -250,3 +244,18 @@ if res:
         st.code(seo["caption"], language="text", wrap_lines=True)
         st.subheader("🖼️ Instagram Alt Text")
         st.code(seo["alt_text"], language="text", wrap_lines=True)
+
+pending_p6 = st.session_state.get("p6_pending_chars", [])
+if pending_p6:
+    st.markdown("---")
+    st.subheader("🔍 New Character Candidates (Review Before Adding)")
+    sel_p6 = st.multiselect(
+        "Select real characters to add to `data/characters.json`",
+        options=[c["name"] for c in pending_p6],
+        default=[],
+        key="p6_pending_select",
+    )
+    if st.button("💾 Save Selected to characters.json", key="p6_save_pending"):
+        to_save = [c for c in pending_p6 if c["name"] in sel_p6]
+        added = save_approved_characters(to_save)
+        st.success(f"Saved {added} character(s) to `data/characters.json`!")

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import re
 import streamlit as st
-from analyzer.character_manager import auto_register_missing_characters, load_characters_live, save_characters_live
+from analyzer.character_manager import (
+    detect_known_characters,
+    find_pending_new_characters,
+    save_approved_characters,
+)
 from analyzer.viral_batch_extractor import _load_master_prompt
 
 st.set_page_config(page_title="Story → Master Prompt Generator", page_icon="🎬", layout="wide")
@@ -95,32 +99,20 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
-auto_reg_chars = st.checkbox("Auto-detect & Register New Characters", value=True)
-
 if st.button("🚀 Generate Master Prompt", type="primary"):
     if not story_script.strip():
         st.warning("Please paste your Roman Hinglish story script above.")
     else:
-        if auto_reg_chars:
-            newly_added = auto_register_missing_characters(f"{reel_title} {story_script}")
-            if newly_added:
-                st.session_state["last_auto_added_chars"] = newly_added
-                names_str = ", ".join(f"[{c['name'].upper()}]" for c in newly_added)
-                st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
+        combined_text = f"{reel_title} {story_script}"
+        known_chars = detect_known_characters(combined_text)
+        pending_chars = find_pending_new_characters(combined_text)
+        st.session_state["p4_pending_chars"] = pending_chars
 
         template = _load_master_prompt()
-        chars_db = load_characters_live()
-        search_text = f"{reel_title} {story_script}".lower()
-        matched_chars: list[tuple[str, str]] = []
-        seen_names: set[str] = set()
-        for c in chars_db:
-            cname = c.get("name", "")
-            if not cname or cname in seen_names:
-                continue
-            terms = [cname.lower()] + [a.lower() for a in c.get("aliases", []) if a]
-            if any(re.search(rf"\b{re.escape(t)}\b", search_text) for t in terms):
-                seen_names.add(cname)
-                matched_chars.append((cname.upper(), f"- `[{cname.upper()}]` ({c.get('series', '')}) — {c.get('visual_spec', '')}"))
+        matched_chars = [
+            (c["name"].upper(), f"- `[{c['name'].upper()}]` ({c.get('series', '')}) — {c.get('visual_spec', '')}")
+            for c in known_chars
+        ]
 
         refs_lines: list[str] = []
         if matched_chars:
@@ -173,3 +165,18 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             file_name="master_prompt_ready.txt",
             mime="text/plain",
         )
+
+pending_p4 = st.session_state.get("p4_pending_chars", [])
+if pending_p4:
+    st.markdown("---")
+    st.subheader("🔍 New Character Candidates (Review Before Adding)")
+    sel_names = st.multiselect(
+        "Select real characters to add to `data/characters.json`",
+        options=[c["name"] for c in pending_p4],
+        default=[],
+        key="p4_pending_select",
+    )
+    if st.button("💾 Save Selected to characters.json", key="p4_save_pending"):
+        to_save = [c for c in pending_p4 if c["name"] in sel_names]
+        added = save_approved_characters(to_save)
+        st.success(f"Saved {added} character(s) to `data/characters.json`!")
