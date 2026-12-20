@@ -138,6 +138,9 @@ if st.button("🚀 Blast-Optimize Full Reel", type="primary"):
             if newly_added:
                 names_str = ", ".join(f"[{c['name'].upper()}]" for c in newly_added)
                 st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
+        last_two = " ".join(script_text.strip().splitlines()[-2:]).lower()
+        if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
+            st.info("ℹ️ Note: Your original script lacked a share/comment CTA — Reel Blast Studio will auto-append one in the Enhanced Script.")
         st.session_state["blast_result"] = run_blast_pipeline(
             script_text=script_text,
             topic=topic,

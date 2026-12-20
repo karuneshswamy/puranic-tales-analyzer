@@ -185,18 +185,20 @@ def build_master_prompt_from_transcript(
     )
 
     additional_references = (
-        f"- **Story Title:** {story_title}\n"
-        f"- **Epic / Source:** {epic_source or 'Indian Mythology'}\n"
-        f"- **Exact Audio Duration:** {duration_sec:.2f}s\n"
         f"{char_block}\n"
         f"Scene Direction / Timestamped Beats:\n{beats_block}"
     )
 
     template = _load_master_prompt()
-    return template.format(
-        additional_references=additional_references.strip(),
-        story_script=transcript.strip(),
-    ).strip()
+    dur_str = f"{duration_sec:.1f}s"
+    return (
+        template
+        .replace("{story_title}", story_title.strip() or "PuranicTales Story")
+        .replace("{audio_duration}", dur_str)
+        .replace("{additional_references}", additional_references.strip())
+        .replace("{story_script}", transcript.strip())
+        .strip()
+    )
 
 
 def process_uploaded_media(

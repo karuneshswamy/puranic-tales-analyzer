@@ -109,30 +109,44 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
                 st.info(f"✨ Auto-added {len(newly_added)} new character(s) to `data/characters.json`: {names_str}")
 
         template = _load_master_prompt()
-        ref_map = _extract_character_refs_from_master(template)
-        matched_chars = _detect_story_characters(f"{reel_title} {story_script}", ref_map)
+        chars_db = load_characters_live()
+        search_text = f"{reel_title} {story_script}".lower()
+        matched_chars: list[tuple[str, str]] = []
+        seen_names: set[str] = set()
+        for c in chars_db:
+            cname = c.get("name", "")
+            if not cname or cname in seen_names:
+                continue
+            terms = [cname.lower()] + [a.lower() for a in c.get("aliases", []) if a]
+            if any(re.search(rf"\b{re.escape(t)}\b", search_text) for t in terms):
+                seen_names.add(cname)
+                matched_chars.append((cname.upper(), f"- `[{cname.upper()}]` ({c.get('series', '')}) — {c.get('visual_spec', '')}"))
 
-        refs_lines = [
-            f"- **Reel Title / Topic:** {reel_title.strip() or 'PuranicTales Story'}",
-            f"- **Estimated Narration Duration:** {est_duration:.1f}s ({wc_live} words)",
-        ]
+        refs_lines: list[str] = []
         if matched_chars:
-            refs_lines.append("\n### Active Characters Detected in This Story")
+            refs_lines.append("### Active Characters Detected in This Story")
             for _, full_line in matched_chars:
                 refs_lines.append(full_line)
         if extra_refs.strip():
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
-        injected_block = "\n".join(refs_lines).strip()
+        injected_block = "\n".join(refs_lines).strip() or "- (No specific character refs detected)"
+        clean_title = reel_title.strip() or story_script.strip().splitlines()[0][:60]
+        dur_str = f"{est_duration:.1f}s"
 
-        if "{additional_references}" in template:
-            prompt_text = template.replace("{additional_references}", injected_block)
-        elif "## 7. STORY SCRIPT" in template:
-            prompt_text = template.replace("## 7. STORY SCRIPT", f"{injected_block}\n\n## 7. STORY SCRIPT", 1)
-        else:
-            prompt_text = f"{template}\n\n{injected_block}"
+        prompt_text = (
+            template
+            .replace("{story_title}", clean_title)
+            .replace("{audio_duration}", dur_str)
+            .replace("{additional_references}", injected_block)
+            .replace("{story_script}", story_script.strip())
+            .strip()
+        )
 
-        prompt_text = prompt_text.replace("{story_script}", story_script.strip()).strip()
+        # Ending CTA Check
+        last_two = " ".join(story_script.strip().splitlines()[-2:]).lower()
+        if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
+            st.warning("⚠️ Ending CTA Check: Final 2 lines lack a share/comment/save/follow trigger.")
 
         m1, m2, m3 = st.columns(3)
         with m1:
