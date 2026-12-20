@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import tempfile
@@ -12,6 +13,7 @@ import numpy as np
 BASE_DIR = Path(__file__).resolve().parent.parent
 VAULT_DIR = BASE_DIR / "data" / "viral_vault"
 MASTER_PROMPT_PATH = BASE_DIR / "data" / "master_prompt.txt"
+CHARACTERS_PATH = BASE_DIR / "data" / "characters.json"
 
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm"}
 AUDIO_EXTS = {".mp3", ".wav", ".m4a"}
@@ -83,7 +85,8 @@ def devanagari_to_hinglish(text: str) -> str:
 
     out = out.replace(".n", "n").replace(".m", "n").replace("M", "n")
     out = out.replace("A", "a").replace("I", "i").replace("U", "u")
-    out = out.replace("~", "").replace("^", "").replace("|", "")
+    out = out.replace("~", "").replace("^", "").replace("|", "").replace("\u093c", "")
+    out = out.replace("کو", "ko")
     out = re.sub(r"\s+", " ", out).strip().lower()
 
     for pattern, repl in MYTH_FIXES:
@@ -135,6 +138,28 @@ def _load_master_prompt() -> str:
     return "## 5. CHARACTER CONSISTENCY REFERENCES\n{additional_references}\n\n## 6. STORY SCRIPT\n{story_script}"
 
 
+def _detect_characters_from_json(text: str) -> list[str]:
+    """Auto-detect characters from data/characters.json using word-boundary regex."""
+    if not text or not CHARACTERS_PATH.exists():
+        return []
+    try:
+        chars = json.loads(CHARACTERS_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    low = text.lower()
+    matched: list[str] = []
+    seen: set[str] = set()
+    for c in chars:
+        name = c.get("name", "")
+        if not name or name in seen:
+            continue
+        terms = [name.lower()] + [a.lower() for a in c.get("aliases", []) if a]
+        if any(re.search(rf"\b{re.escape(t)}\b", low) for t in terms):
+            seen.add(name)
+            matched.append(f"- **[{name.upper()}]** ({c.get('series', '')}): {c.get('visual_spec', '')}")
+    return matched
+
+
 def build_master_prompt_from_transcript(
     transcript: str,
     segments: list[dict[str, Any]],
@@ -142,7 +167,7 @@ def build_master_prompt_from_transcript(
     story_title: str,
     epic_source: str,
 ) -> str:
-    """Populate data/master_prompt.txt Sections 5 and 6 using local Whisper segments & transcript."""
+    """Populate data/master_prompt.txt Sections 6 and 7 using local Whisper segments & transcript."""
     if segments:
         beat_lines = [
             f"- {seg['start']:.1f}s – {seg['end']:.1f}s: {seg['text']}"
@@ -152,10 +177,18 @@ def build_master_prompt_from_transcript(
         beat_lines = [f"- 0.0s – {duration_sec:.1f}s: {transcript[:120]}"]
 
     beats_block = "\n".join(beat_lines)
+    detected_chars = _detect_characters_from_json(f"{story_title} {transcript}")
+    char_block = (
+        "\n### Active Characters Detected in This Story\n" + "\n".join(detected_chars) + "\n"
+        if detected_chars
+        else ""
+    )
+
     additional_references = (
         f"- **Story Title:** {story_title}\n"
         f"- **Epic / Source:** {epic_source or 'Indian Mythology'}\n"
-        f"- **Exact Audio Duration:** {duration_sec:.2f}s\n\n"
+        f"- **Exact Audio Duration:** {duration_sec:.2f}s\n"
+        f"{char_block}\n"
         f"Scene Direction / Timestamped Beats:\n{beats_block}"
     )
 
