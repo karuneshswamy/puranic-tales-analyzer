@@ -1,76 +1,37 @@
-# PURANIC TALES — ATMOSPHERIC 2D EDITORIAL PUPPET SPEC (@puranic._tales)
+# PURANIC TALES — 2D EDITORIAL PUPPET SPEC (@puranic._tales)
 
 ## 1. OUTPUT & AUDIO
-- Format: 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC).
-- Audio: Use attached MP3 voiceover ONLY. Keep exact timing and duration untouched (`{audio_duration}`).
-- NO SFX & NO BGM: Strictly zero sound effects and no background music.
-- Hook (0–5s): Start immediately on a dramatic atmospheric reveal—central character silhouetted against glowing volumetric light, swirling clouds/mist, and rotating thin sacred-geometry halo.
+- 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
+- **Hook (0–5s):** Dramatic atmospheric reveal—central figure silhouetted against volumetric light, swirling mist, and rotating sacred-geometry halo.
 
-## 2. BRANDING (Minimal — Watermark ONLY)
-- **NO Top Header / NO Title Banner:** Do NOT render any `PURANIC TALES` header, side-lines, dots, or bold uppercase title at the top of the screen. Keep the top 100% clean for atmospheric sky, clouds, and god-rays.
-- **Watermark ONLY:** `@puranic._tales` — bottom-right safe zone, small clean white/ivory sans-serif, 55–65% opacity, subtle drop shadow.
+## 2. BRANDING (Watermark ONLY)
+- **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
+- **Watermark:** `@puranic._tales` — bottom-right safe zone, small white/ivory sans-serif, 55–65% opacity, soft drop shadow.
 
-## 3. ART STYLE, CHARACTER DESIGN & ATMOSPHERIC ANIMATION
-- **Style:** Minimalist, cinematic flat 2D layered vector / paper-cutout Indian mythology puppet animation (editorial shadow-art aesthetic). Clean geometric silhouettes, matte flat-shaded shapes with subtle grain texture, NO thick black cartoon outlines (use thin tinted/soft edge highlights instead).
+## 3. STYLE, FACIAL CRAFT & STAGING (Exact Reference Match)
+- **Aesthetic:** Minimalist flat 2D layered vector / paper-cutout editorial shadow-art. Matte flat shapes, subtle grain, NO thick black outlines (thin tinted rim highlights only).
+- **Faces & Eyes (Global Lock):** Softly tapered natural jawlines, subtle two-tone vertical face shading, narrow nose bridge, and visible ears with *kundal* + shoulder-framing hair. Human/divine eyes: crisp, **narrow half-lidded almond white sclera** with upper lash-line covering the top 20–25% of the dark iris (NO blank glowing slits; NO wide/staring eyes). Reserve **glowing amber eyes** strictly for fierce beast/asura avatars and **closed curved lines** for meditating sages. Use emotion-matched thick brows (V-furrowed anger, soft-arched calm, tilted grief), authentic *tilak/tripundra*, and subtle expressive lips/mustache/beard.
+- **Anatomy & Rigging:** Heroic full-bodied 2D silhouettes (broad rounded shoulders, tapered waist, curved muscular limbs, matte-tinted pin joints, NO stick puppets or boxy A-poses). Hierarchical FK/IK (`hips→torso→arm→hand→prop`), breathing, cloth sway, 3–5s blinks, smooth 8–12 frame ease transitions. Keep raised elbows naturally bent inside frame.
+- **Environments & Grounding:** Switch real story-specific sets every 1–2 beats (palace halls, fortress gates, moonlit forest, war chariots, palm-leaf scrolls, temple arches, ocean waves)—NO repeating flat mountain ridge backdrops. Anchor every character on solid ground/pedestal/chariot with a shared soft shadow plane (zero floating or cut-off saree/dhoti hems).
+- **Staging, Props & VFX:** Turn dueling characters into 3/4 or side profile facing EACH OTHER with weapons aimed inward (never off-screen/at camera). Vary pose, head tilt, and arm position across consecutive shots (no static sprite reuse). Clean silhouette separation (no overlapping tangents or stray dot artifacts). Ornamental-only rotating sacred-geometry halos (NO literal digits like `14` or `?`). Blend fire, mist, and volumetric rays with soft gradients, smoke, and embers (NO flat zig-zag flames or hard cut-off lines).
+- **Palette (Pick 1 muted mood, zero neon):** *Slate Mystique* (charcoal/sage fog/ivory rim) | *Cosmic Navy* (midnight indigo/gold-white aura/sandstone) | *Storm Crimson* (burnt-umber/crimson clouds/pale-gold backlight).
+- **Camera:** True 30 FPS 3-layer parallax, slow push-ins, mist cross-dissolves, impact-only micro-shake.
 
-### Editorial Facial & Character Craft (Exact Reference Match — STRICT)
-- **Face Construction & Shading:** Softly tapered, symmetrical editorial faces with rounded-natural jawlines (NO robotic diamond masks and NO chubby cartoon heads). Apply subtle two-tone vertical light/shadow shading across the face plane with a clean narrow nose bridge and small curved nostrils.
-- **Eyes & Gaze (No Blank Glowing Slits for Humans/Devas):** Give human and divine characters crisp **almond-shaped white sclera, distinct dark round irises/pupils, and defined dark upper lash-lines** with clear directional gaze so emotions read instantly. Reserve **glowing amber eyes** strictly for fierce beast/supernatural avatars (e.g., lion-headed or boar avatars), and clean **closed curved eye lines** for meditating sages.
-- **Eye Aperture (Regal, Not Staring):** Keep almond-shaped eyes **narrow and subtly half-lidded** (upper lash-line slightly covering the top 20–25% of the dark iris)—never wide, round, or surprised-looking staring eyes (unless a scene explicitly calls for shock).
-- **Expressive Eyebrows (Emotion Lock):** Shape thick, readable eyebrows to match each beat's emotion—V-angled furrowed brows for anger/war, relaxed soft arches for serene/divine moments, and gently tilted brows for devotion/grief.
-- **Tilak & Forehead Identity:** Include authentic minimalist forehead markings matching the character's lineage (crisp vertical white-and-red U-shaped Vaishnava *tilak* for Vishnu avatars, horizontal white *tripundra* lines for Shaiva/sage archetypes).
-- **Lips, Mustaches & Beards:** Draw subtle, expressive lips (gentle closed smile, calm neutral line, or tense war grimace) paired with clean stylized facial hair where appropriate (sleek curved handlebar mustaches, sculpted tapered beards, or long vertical grooved sage beards).
-- **Ears, Hair Framing & Kundal:** Show symmetrical ears framed by layered dark hair flowing down toward the shoulders, adorned with character-specific earrings (*kundal*—gold hoops, teardrop pearls, or tiered royal drops).
-- **Crowns & Hair:** Build *mukuts*, *jata* knots, and head-bands using clean layered geometric tiers with tiny metallic rim highlights.
-- **Pin Joints & Proportions:** Tall, broad-shouldered, heroic silhouettes with sleek, **subtle matte-tinted circular pin joints** at shoulders, elbows, and wrists (blended naturally into the skin/armor tone).
-- **Clothing & Props:** Flat-shaded muted-silk drapery/sashes with delicate gold borders and crisp glowing weapon silhouettes anchored cleanly to the palm pivot.
+## 4. CONTINUITY
+- Identical face, crown, tilak, palette, ornaments, and weapons per character across all angles. Preserve screen direction and eyelines.
 
-### Color Palette (Muted, Moody & Cinematic — Zero Neon)
-- Choose ONE cohesive atmospheric palette matched to the story's mood:
-  - *Slate Mystique:* Deep charcoal-slate, misty sage-olive fog, soft ivory-silver rim light.
-  - *Cosmic Navy:* Midnight indigo/navy ocean & sky, soft gold-white glowing aura, muted sandstone accents.
-  - *Storm Crimson:* Deep smoky burnt-umber/crimson clouds, warm pale-gold silhouette backlight.
+## 5. CAPTIONS (Editorial Serif Small-Caps)
+- Roman Hinglish uppercase/small-caps ONLY (NO Devanagari/Urdu). `Cinzel` / `Cormorant Garamond`, pure white/ivory, 34–42px, wide tracking, soft dark drop shadow. Optional subtle italic or pale-gold emphasis on 1 key word/line. Zero outlines, boxes, bounce, or karaoke fill.
+- Fixed centered lower-third (`y=1300–1440px`, unaffected by shake/parallax) over a **feathered dark gradient scrim** (25–35% opacity, no hard box). 2–5 words/screen, synced to voiceover.
 
-### Sacred Geometry & Lighting VFX (Core Signature)
-- Thin concentric white/pale-gold sacred-geometry rings, faint orbital arcs, celestial dots, and radiating sunburst halos rotating slowly behind divine figures and reveals.
-- Soft volumetric god-rays piercing through dark swirling layered clouds; subtle falling dust/rain/ember particles.
-- Atmospheric mist separating foreground silhouettes (trees, arches, jagged cliffs) from the mid-ground character rig.
-
-### Body Mechanics & Rigging (Strict)
-- Subtle breathing, gentle cloth/sash/feather sway, smooth 3–5s blinking, slow regal head/arm gestures using strict Forward Kinematics (FK) / downward-bend IK.
-- **Action-Based Exception:** Allow natural shoulder/elbow rotation for overhead weapons, divine poses, or combat strikes while keeping connected limbs and clear face visibility.
-- Hierarchical Parenting (`hips → torso → shoulder → upper_arm → elbow → forearm → wrist → hand → prop`) with smooth 8–12 frame ease-in-out transitions.
-- **Camera & Depth:** True 30 FPS 3-layer parallax, slow hypnotic push-ins, smooth cross-dissolves through glowing mist/aura, subtle screen shake only on heavy impacts.
-- **Heroic Anatomy (No Stick Puppets):** Full-bodied editorial 2D characters with broad rounded shoulders, tapered athletic chests/waists, curved muscular forearms/calves, visible ears with earrings, layered jewelry, flowing sashes, and textured hair/beards/mustaches. Avoid thin rectangle limbs, boxy torsos, or stiff front-only A-poses.
-- **Story-Specific Environments (No Repeating Mountains):** Switch real architectural/natural sets every 1–2 beats to match narration (e.g., palace halls, fortress gates, moonlit forest canopy, war chariots with horses, ancient palm-leaf manuscripts/scrolls, temple arches, or dark ocean waves). Do NOT recycle the same flat triangle mountain ridge + sunbeam backdrop across the whole reel.
-- **Grounding Rule:** Anchor every standing, kneeling, or seated character visibly on solid ground, a parapet/wall ledge, temple steps, war chariot, or rock/lotus pedestal—do not leave characters floating unanchored in mid-air.
-- **Combat & Interaction Staging:** In face-offs or duels, turn characters into 3/4 or side profile facing EACH OTHER, with bows/weapons aimed inward across the frame—not outward off-screen or straight at the camera.
-- **Authentic Symbolic Graphics:** Do not place giant plain digits (e.g., `14`) or punctuation marks (e.g., `?`) inside a halo. Express lore, time, or mystery using illustrated mythology props (palm-leaf manuscripts, glowing emblem rings, moon phases, shadowed silhouettes).
-- **Pose Variety Rule:** Change body angle, head tilt, and arm position between consecutive scenes (e.g., 3/4 profile, bowed head, walking forward, gesturing)—never copy-paste the exact same front-facing static sprite across multiple shots.
-- **Elemental & Ground Blending:** Blend fire, mist, and glowing ground effects with soft layered gradients, rising translucent smoke, and embers—no hard horizontal cut-off lines or flat zig-zag flames. Add a shared soft shadow/floor plane under all standing characters so saree/dhoti hems never look cut off in mid-air.
-- **Arm & Silhouette Separation:** Keep raised arms naturally bent at the elbow (not clipped straight up off the top frame edge) with tapered forearms and gently curled wrists. Separate foreground and background characters cleanly so silhouettes never overlap awkwardly or produce stray floating circle/dot artifacts.
-
-## 4. CHARACTER MOVEMENT & CONSISTENCY (STRICT)
-- **Model Lock:** Identical face, crown, silhouette, palette, ornaments, and weapons across all angles and scenes.
-- **Continuity:** Smooth poses, preserved screen direction and eyelines, zero teleporting or floating props.
-- **Character-Driven Priority:** Meaningful physical posture/gestures matched to narration, supported by sacred-geometry VFX and volumetric lighting.
-
-## 5. CAPTIONS (EXACT EDITORIAL SERIF STYLE)
-- **Script Lock:** Uppercase/Small-Caps Roman Hinglish ONLY. NEVER output Devanagari or Urdu script.
-- **Font & Look:** Classic **Editorial Serif Small-Caps** (Cinzel / Cormorant Garamond / Trajan style), refined thin-to-medium weight, wide subtle letter spacing.
-- **Color & Size:** Crisp **pure white / warm ivory**, compact **34–42px**, subtle soft dark drop shadow for legibility over mist. **NO thick outlines, NO chunky boxes, NO heavy yellow karaoke fill.**
-- **Emphasis:** Subtle pure-white brightness boost, clean **italic shift**, or subtle **pale-gold emphasis** on 1 key word per line when appropriate—keep all words smooth with zero scale-bounce pop-in.
-- **Placement & Stability:** Centered in the lower-middle safe zone (`y=1300–1440px`) on a fixed top overlay layer unaffected by camera shake or parallax. Add a **soft feathered dark gradient scrim** (`25–35%` opacity, zero hard box) behind the lower-third caption zone plus a crisp dark drop shadow so text stays legible over bright halos, bows, or white clothing. 2–5 words/screen, word-synced to voiceover.
-
-## 6. CHARACTER CONSISTENCY REFERENCES
-- **Story Title:** {story_title}
-- **Exact Audio Duration:** {audio_duration}
-
+## 6. CHARACTER REFERENCES
+- **Title:** {story_title}
+- **Duration:** {audio_duration}
 {additional_references}
 
 ## 7. STORY SCRIPT
 {story_script}
 
-## 8. WORKFLOW & DELIVERY (Token-Efficient)
-1. Beat split → 2. Lock character refs → 3. Storyboard → 4. Animate → 5. Audio/caption sync → 6. QC (half-lidded regal eyes [no wide staring], varied poses across shots [no static sprite reuse], blended elemental gradients [no flat zig-zag flames], clean silhouette separation & shared floor shadow, heroic 3/4 silhouettes [no stick puppets], story-specific changing environments, grounded feet [zero floating], inward-facing combat weapons, no literal digits/? inside halos, caption dark scrim legibility, no top title banner, watermark `@puranic._tales` only, cohesive editorial shadow-puppet faces, sacred geometry halos, muted palette, no SFX/BGM).
-- Deliver ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption` if direct render unavailable).
+## 8. DELIVERY & QC
+- Beat split → lock refs → storyboard → animate → audio/caption sync → QC (half-lidded regal eyes, varied poses, changing sets, grounded feet, inward combat, blended flames, clean silhouettes, ornamental halos, dark caption scrim, watermark-only `@puranic._tales`, no SFX/BGM).
+- Output ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption`).
