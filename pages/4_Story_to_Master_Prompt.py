@@ -217,8 +217,8 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         else:
             st.info("No known characters from `data/characters.json` matched this story. Review any new candidates below.")
 
-        st.subheader("📋 Generated Master Prompt")
-        st.code(prompt_text, language="markdown")
+        with st.expander("📋 Generated Master Prompt (Click to Expand / Copy)", expanded=False):
+            st.code(prompt_text, language="markdown")
         st.download_button(
             label="📥 Download master_prompt_ready.txt",
             data=prompt_text,

@@ -10,14 +10,13 @@ import time
 import wave
 from pathlib import Path
 from typing import Any
-import numpy as np
-from faster_whisper import WhisperModel
 
-_SRT_MODEL_CACHE: dict[str, WhisperModel] = {}
+_SRT_MODEL_CACHE: dict[str, Any] = {}
 
 
-def _get_srt_model(model_size: str) -> WhisperModel:
+def _get_srt_model(model_size: str) -> Any:
     if model_size not in _SRT_MODEL_CACHE:
+        from faster_whisper import WhisperModel
         t0 = time.perf_counter()
         _SRT_MODEL_CACHE[model_size] = WhisperModel(
             model_size,
@@ -134,8 +133,9 @@ def _generate_fast_ffmpeg_srt(
     return srt_content, srt_path
 
 
-def _load_wav_float32(wav_path: str) -> np.ndarray:
+def _load_wav_float32(wav_path: str) -> Any:
     """Read 16-bit PCM mono 16kHz WAV into a float32 NumPy array (bypasses PyAV)."""
+    import numpy as np
     with wave.open(wav_path, "rb") as wf:
         frames = wf.readframes(wf.getnframes())
     return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0

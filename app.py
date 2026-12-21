@@ -58,6 +58,15 @@ def inject_dark_studio_css() -> None:
     st.markdown(
         """
         <style>
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            overflow-x: clip;
+        }
+        [data-testid="stExpander"], .stCodeBlock, pre {
+            contain: layout style;
+        }
         .stApp {
             background-color: #0B0D12;
             color: #F2F4F8;
