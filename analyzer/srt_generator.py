@@ -7,8 +7,10 @@ import re
 import subprocess
 import tempfile
 import time
+import wave
 from pathlib import Path
 from typing import Any
+import numpy as np
 from faster_whisper import WhisperModel
 
 _SRT_MODEL_CACHE: dict[str, WhisperModel] = {}
@@ -132,6 +134,13 @@ def _generate_fast_ffmpeg_srt(
     return srt_content, srt_path
 
 
+def _load_wav_float32(wav_path: str) -> np.ndarray:
+    """Read 16-bit PCM mono 16kHz WAV into a float32 NumPy array (bypasses PyAV)."""
+    with wave.open(wav_path, "rb") as wf:
+        frames = wf.readframes(wf.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def generate_synced_srt(
     audio_path: str,
     script_text: str = "",
@@ -148,17 +157,23 @@ def generate_synced_srt(
     try:
         t0 = time.perf_counter()
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(audio_path), "-ar", "16000", "-ac", "1", "-loglevel", "error", tmp_wav],
+            ["ffmpeg", "-y", "-i", str(audio_path), "-ar", "16000", "-ac", "1", "-sample_fmt", "s16", "-loglevel", "error", tmp_wav],
             check=True,
         )
         print(f"[srt_generator] ffmpeg_wav: {time.perf_counter() - t0:.2f}s")
+
+        if not os.path.exists(tmp_wav) or os.path.getsize(tmp_wav) == 0:
+            raise RuntimeError("ffmpeg produced an empty WAV file.")
+        audio_array = _load_wav_float32(tmp_wav)
+        if len(audio_array) == 0:
+            raise RuntimeError("Decoded audio array is empty.")
 
         model = _get_srt_model(model_size)
         init_prompt = script_text.strip()[:200] if script_text and script_text.strip() else None
 
         t1 = time.perf_counter()
         segments_gen, _ = model.transcribe(
-            tmp_wav,
+            audio_array,
             language="hi",
             task="transcribe",
             beam_size=1,
