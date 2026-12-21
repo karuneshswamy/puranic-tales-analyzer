@@ -2,7 +2,7 @@
 
 ## 1. OUTPUT & AUDIO
 - 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
-- **Hook (0–5s):** Dramatic atmospheric reveal—central figure silhouetted against volumetric light, swirling mist, and rotating sacred-geometry halo.
+- **Hook (0.0–3.0s):** Follow `## VISUAL BEAT MAPPING (RETENTION & ENGAGEMENT)` below (Frame 1 mid-action/emotional conflict, no fade-in, no mist-reveal buildup).
 
 ## 2. BRANDING (Watermark ONLY)
 - **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
@@ -43,6 +43,13 @@
 
 ## 7. STORY SCRIPT
 {story_script}
+
+## VISUAL BEAT MAPPING (RETENTION & ENGAGEMENT)
+- **0.0–3.0s Hook Beat:** Frame 1 mid-action/emotional conflict, no fade-in, no mist-reveal buildup.
+- **0.0–10.0s Opening Pace:** Micro-shift every **2.0–2.5s**.
+- **After 10.0s Mid-Reel Pace:** Micro-shift every **2.5–4.0s**.
+- **Key Story Beats:** Retention Anchor (`8–12s`), Mid-Story Escalation, Hero Frame (Share/Save Beat), and Outro Beat (Final `3–4s`).
+- **Internal Pre-Render Check:** Confirm zero static holds `>2.5s` in the first `10s` or `>4s` afterward before rendering.
 
 ## 8. DELIVERY & QC
 - Beat split → lock refs → storyboard → animate → audio/caption sync → QC (exact audio-locked caption sync [fast/slow matched, hidden on >0.4s pauses, zero cumulative drift], attractive heroic 7-7.5 heads proportions [NO ultra-thin/spindly/stretched characters], natural limb width & defined necks, grounded feet, inward combat weapons, half-lidded regal eyes, varied poses, changing sets, blended flames, clean silhouettes, ornamental halos, dark caption scrim, watermark-only `@puranic._tales`, no SFX/BGM).
