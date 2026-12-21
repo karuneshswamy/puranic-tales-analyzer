@@ -215,8 +215,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             for _, full_line in matched_chars:
                 st.markdown(full_line)
         else:
-            avail_ids = sorted({cid for cid, _ in ref_map.values()})
-            st.warning(f"No locked characters matched. Available IDs in `data/master_prompt.txt`: {', '.join(avail_ids)}")
+            st.info("No known characters from `data/characters.json` matched this story. Review any new candidates below.")
 
         st.subheader("📋 Generated Master Prompt")
         st.code(prompt_text, language="markdown")
