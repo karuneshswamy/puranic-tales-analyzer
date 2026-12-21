@@ -58,6 +58,7 @@ def inject_dark_studio_css() -> None:
     st.markdown(
         """
         <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap');
         html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
             scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
@@ -68,8 +69,32 @@ def inject_dark_studio_css() -> None:
             contain: layout style;
         }
         .stApp {
-            background-color: #0B0D12;
-            color: #F2F4F8;
+            background-color: #0B0E17;
+            color: #F2ECE1;
+        }
+        .hero-header {
+            text-align: center;
+            padding: 12px 0 8px 0;
+        }
+        .hero-title {
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: 2.3rem;
+            font-weight: 600;
+            color: #F2ECE1;
+            letter-spacing: 0.14em;
+            margin: 0;
+        }
+        .hero-divider {
+            width: 110px;
+            height: 1px;
+            background: #D4AF37;
+            margin: 10px auto 8px auto;
+        }
+        .hero-caption {
+            color: #A8B0C2;
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+            margin: 0;
         }
         h1, h2, h3 {
             color: #F5C518 !important;
@@ -403,18 +428,23 @@ def _render_voiceover_section(text: str, key_prefix: str) -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="PuranicTales Pre-Publish Reel Analyzer",
-        page_icon="🎬",
-        layout="wide",
+        page_title="Puranic tales",
+        page_icon="✨",
+        layout="centered",
         initial_sidebar_state="collapsed",
     )
     inject_dark_studio_css()
     rules = load_rules()
 
-    st.title("🎬 PuranicTales Pre-Publish Reel Analyzer")
-    st.caption(
-        f"Offline, zero-API pre-publish audit for **{rules.get('account', '@puranic._tales')}** "
-        "• Visual Hook • Audio Start • Spoken Hook • Pacing"
+    st.markdown(
+        """
+        <div class="hero-header">
+            <h1 class="hero-title">Puranic tales</h1>
+            <div class="hero-divider"></div>
+            <p class="hero-caption">@puranic._tales — 2D Editorial Reel Studio</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     ffmpeg_ok, ffmpeg_info = check_ffmpeg_available()

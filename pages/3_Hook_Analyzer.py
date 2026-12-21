@@ -5,7 +5,7 @@ from __future__ import annotations
 import streamlit as st
 from analyzer.hook_analyzer import enhance_full_story, generate_rewritten_hooks
 
-st.set_page_config(page_title="Story Enhancer (<30% Skip Target)", page_icon="🎯", layout="wide")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
 st.title("🎯 Story Enhancer (< 30% Skip Rate Target)")
 st.caption("100% local Roman Hinglish enhancer • Preserves 100% of your plot while upgrading hook, tension & CTA")

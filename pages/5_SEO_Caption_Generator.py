@@ -5,7 +5,7 @@ from __future__ import annotations
 import streamlit as st
 from analyzer.seo_caption import generate_seo_caption, score_caption
 
-st.set_page_config(page_title="SEO Caption Generator & Scorer", page_icon="📈", layout="wide")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
 st.title("📈 Instagram SEO Caption Generator & Scorer")
 st.caption("100% local • Tuned for @puranic._tales • First-125-char keyword front-load & strictly max 5 hashtags")

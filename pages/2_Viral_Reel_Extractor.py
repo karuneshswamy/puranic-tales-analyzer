@@ -13,7 +13,7 @@ from analyzer.viral_batch_extractor import (
     process_uploaded_media,
 )
 
-st.set_page_config(page_title="Story & Master Prompt Extractor", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
 st.title("🎬 Video / Audio → Story & Master Prompt")
 st.caption("100% local & API-key-free (`ffmpeg` + `faster-whisper`) • Extract clean MP3, edit transcript, and generate Claude Master Prompt")

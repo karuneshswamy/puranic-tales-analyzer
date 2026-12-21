@@ -11,7 +11,7 @@ from analyzer.hook_analyzer import analyze_hook
 from analyzer.story_blast import build_transcript_fix_prompt, run_blast_pipeline, score_story_arc
 from analyzer.viral_batch_extractor import build_master_prompt_from_transcript, process_uploaded_media
 
-st.set_page_config(page_title="Reel Blast Studio", page_icon="🚀", layout="wide")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
 st.title("🚀 Reel Blast Studio — End-to-End Pre-Publish Pipeline")
 st.caption("100% local • Story Arc Scorer + Hook Enhancer + 3–5s Visual Pacing Map + Master Prompt + 2026 SEO")

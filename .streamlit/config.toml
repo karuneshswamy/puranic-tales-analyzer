@@ -1,9 +1,9 @@
 [theme]
 base = "dark"
-primaryColor = "#F5C518"
-backgroundColor = "#0B0D12"
-secondaryBackgroundColor = "#141821"
-textColor = "#F2F4F8"
+primaryColor = "#D4AF37"
+backgroundColor = "#0B0E17"
+secondaryBackgroundColor = "#131826"
+textColor = "#F2ECE1"
 font = "sans serif"
 
 [runner]

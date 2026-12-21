@@ -14,7 +14,7 @@ from analyzer.character_manager import (
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
 
-st.set_page_config(page_title="Story → Master Prompt Generator", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
 st.title("🎬 Story → Master Prompt Generator")
 st.caption("100% local • Paste any Roman Hinglish story script and inject it directly into `data/master_prompt.txt`")
