@@ -57,7 +57,7 @@ def _generate_fast_ffmpeg_srt(
     """Instant (<1s) SRT using ffmpeg silencedetect + proportional Roman Hinglish word distribution."""
     t0 = time.perf_counter()
     total_dur = _get_audio_duration(audio_path)
-    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-32dB:d=0.35", "-f", "null", "-"]
+    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-26dB:d=0.25", "-f", "null", "-"]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     silences: list[tuple[float, float]] = []
@@ -86,15 +86,13 @@ def _generate_fast_ffmpeg_srt(
         speech_segs = [(0.0, total_dur)]
 
     words = [w.strip() for w in (script_text or "").upper().split() if w.strip()]
-    if not words:
-        words = ["(AUDIO)"]
 
-    # Group words into chunks (max_words or punctuation)
+    # Group words into 2-4 word chunks (max_words or punctuation)
     chunks: list[list[str]] = []
     cur: list[str] = []
     for w in words:
         cur.append(w)
-        if len(cur) >= max_words or w[-1] in ".?!,":
+        if len(cur) >= max_words or w[-1] in ".?!,—":
             chunks.append(cur)
             cur = []
     if cur:
@@ -143,7 +141,7 @@ def generate_synced_srt(
     mode: str = "whisper",
 ) -> tuple[str, str]:
     """Generate pause-aware SRT via Ultra-Fast ffmpeg ('fast') or faster-whisper ('whisper')."""
-    if mode == "fast":
+    if mode == "fast" and (script_text or "").strip():
         return _generate_fast_ffmpeg_srt(audio_path, script_text=script_text, max_words=max_words)
 
     tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
