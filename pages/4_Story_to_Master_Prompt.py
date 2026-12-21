@@ -152,6 +152,57 @@ def _strip_ai_preamble(text: str) -> str:
     return "\n".join(lines).strip()
 
 
+def build_instagram_publish_kit(
+    title: str,
+    script_text: str,
+    detected_chars: list[str],
+) -> dict[str, str]:
+    """Build Short Hinglish Caption, Topic-Aware Hashtags (10-12 max), and Pinned Comment."""
+    lines = [l.strip() for l in (script_text or "").splitlines() if l.strip()]
+    hook_line = lines[0] if lines else title
+    second_line = lines[1] if len(lines) > 1 else ""
+    if len(second_line) > 160:
+        second_line = second_line[:157].rstrip() + "..."
+
+    caption_parts = [hook_line]
+    if second_line:
+        caption_parts.append(second_line)
+    caption_parts.append(
+        "Ise save aur share karein, aur aisi hi ansuni Puranic kahaniyon ke liye @puranic._tales ko follow karein."
+    )
+    caption = "\n\n".join(caption_parts).strip()
+
+    low = f"{title} {script_text} {' '.join(detected_chars)}".lower()
+    tags = ["#PuranicTales", "#IndianMythology", "#SanatanDharma", "#MythologyReels", "#HindiStorytelling"]
+    topic_map = [
+        (["shiva", "mahadev", "shivling", "belpatra"], ["#Mahadev", "#Shiva", "#HarHarMahadev"]),
+        (["shani dev", "shani", "shaniwar"], ["#ShaniDev", "#Shaniwar", "#JaiShaniDev"]),
+        (["ram", "sita", "hanuman", "lakshmana", "ramayan"], ["#Ramayan", "#JaiShreeRam"]),
+        (["krishna", "mahabharat", "kripacharya", "arjun", "karna"], ["#ShriKrishna", "#Mahabharat"]),
+        (["ganesh"], ["#GanpatiBappa", "#LordGanesha"]),
+        (["vishnu", "narayan"], ["#LordVishnu", "#Narayan"]),
+    ]
+    for triggers, t_list in topic_map:
+        if any(re.search(rf"\b{re.escape(tr)}\b", low) for tr in triggers):
+            for t in t_list:
+                if t not in tags:
+                    tags.append(t)
+    hashtags_str = " ".join(tags[:12])
+
+    m_cta = re.search(r"comment mein likhein\s*[:\-–]\s*(.+)", script_text or "", re.IGNORECASE)
+    if m_cta:
+        extracted_cta = m_cta.group(1).strip().rstrip(".")
+        pinned_comment = f"Comment mein likhein: {extracted_cta} 🙏 Aur agli kahani kaunsi sunni hai, zaroor batayein! (@puranic._tales)"
+    else:
+        pinned_comment = "Agli kahani kaunsi sunni hai? Comment mein batayein aur aise hi Reels ke liye @puranic._tales ko follow karein!"
+
+    return {
+        "caption": caption,
+        "hashtags": hashtags_str,
+        "pinned_comment": pinned_comment,
+    }
+
+
 if st.button("🚀 Generate Master Prompt", type="primary"):
     cleaned_script = _strip_ai_preamble(story_script)
     if not cleaned_script:
@@ -225,6 +276,22 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             file_name="master_prompt_ready.txt",
             mime="text/plain",
         )
+
+        st.session_state["p4_publish_kit"] = build_instagram_publish_kit(
+            clean_title,
+            cleaned_script,
+            [c["name"] for c in known_chars],
+        )
+
+if st.session_state.get("p4_publish_kit"):
+    kit = st.session_state["p4_publish_kit"]
+    with st.expander("📲 Instagram Publish Kit (Caption, Hashtags & Pinned Comment)", expanded=False):
+        st.markdown("**Caption**")
+        st.code(kit["caption"], language=None)
+        st.markdown("**Hashtags**")
+        st.code(kit["hashtags"], language=None)
+        st.markdown("**Pinned Comment**")
+        st.code(kit["pinned_comment"], language=None)
 
 pending_p4 = st.session_state.get("p4_pending_chars", [])
 if pending_p4:
