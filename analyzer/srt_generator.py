@@ -1,12 +1,14 @@
-"""100% local, zero-API-key word-timestamped SRT generator using faster-whisper."""
+"""100% local, zero-API-key word-timestamped SRT generator (Ultra-Fast ffmpeg + Whisper tiny)."""
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
+import tempfile
+import time
 from pathlib import Path
 from typing import Any
-import numpy as np
 from faster_whisper import WhisperModel
 
 _SRT_MODEL_CACHE: dict[str, WhisperModel] = {}
@@ -14,23 +16,17 @@ _SRT_MODEL_CACHE: dict[str, WhisperModel] = {}
 
 def _get_srt_model(model_size: str) -> WhisperModel:
     if model_size not in _SRT_MODEL_CACHE:
+        t0 = time.perf_counter()
         _SRT_MODEL_CACHE[model_size] = WhisperModel(
             model_size,
             device="cpu",
             compute_type="int8",
-            cpu_threads=os.cpu_count() or 4,
+            cpu_threads=4,
+            num_workers=1,
+            local_files_only=False,
         )
+        print(f"[srt_generator] model_load ({model_size}): {time.perf_counter() - t0:.2f}s")
     return _SRT_MODEL_CACHE[model_size]
-
-
-def _load_audio_16k_mono(audio_path: str) -> np.ndarray:
-    cmd = [
-        "ffmpeg", "-nostdin", "-threads", "0",
-        "-i", str(audio_path),
-        "-f", "s16le", "-ac", "1", "-acodec", "pcm_s16le", "-ar", "16000", "-",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, check=True)
-    return np.frombuffer(proc.stdout, np.int16).flatten().astype(np.float32) / 32768.0
 
 
 def _format_srt_ts(sec: float) -> str:
@@ -41,26 +37,146 @@ def _format_srt_ts(sec: float) -> str:
     return f"{hrs:02d}:{mins:02d}:{secs:02d},{ms:03d}"
 
 
+def _get_audio_duration(audio_path: str) -> float:
+    cmd = [
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    try:
+        return max(0.5, float(res.stdout.strip()))
+    except Exception:
+        return 30.0
+
+
+def _generate_fast_ffmpeg_srt(
+    audio_path: str,
+    script_text: str,
+    max_words: int = 4,
+) -> tuple[str, str]:
+    """Instant (<1s) SRT using ffmpeg silencedetect + proportional Roman Hinglish word distribution."""
+    t0 = time.perf_counter()
+    total_dur = _get_audio_duration(audio_path)
+    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-32dB:d=0.35", "-f", "null", "-"]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+
+    silences: list[tuple[float, float]] = []
+    cur_start: float | None = None
+    for line in proc.stderr.splitlines():
+        m_s = re.search(r"silence_start:\s*([0-9.]+)", line)
+        m_e = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if m_s:
+            cur_start = float(m_s.group(1))
+        elif m_e and cur_start is not None:
+            silences.append((cur_start, float(m_e.group(1))))
+            cur_start = None
+    if cur_start is not None:
+        silences.append((cur_start, total_dur))
+
+    # Invert silences into speech intervals
+    speech_segs: list[tuple[float, float]] = []
+    pos = 0.0
+    for s_start, s_end in silences:
+        if s_start - pos >= 0.15:
+            speech_segs.append((pos, s_start))
+        pos = max(pos, s_end)
+    if total_dur - pos >= 0.15:
+        speech_segs.append((pos, total_dur))
+    if not speech_segs:
+        speech_segs = [(0.0, total_dur)]
+
+    words = [w.strip() for w in (script_text or "").upper().split() if w.strip()]
+    if not words:
+        words = ["(AUDIO)"]
+
+    # Group words into chunks (max_words or punctuation)
+    chunks: list[list[str]] = []
+    cur: list[str] = []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or w[-1] in ".?!,":
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+
+    total_speech_dur = sum(e - s for s, e in speech_segs)
+    total_word_cnt = sum(len(c) for c in chunks)
+
+    # Distribute chunks proportionally across speech_segs
+    cues: list[str] = []
+    cue_idx = 1
+    seg_idx = 0
+    seg_cursor = speech_segs[0][0]
+
+    for ch in chunks:
+        ch_dur = (len(ch) / max(1, total_word_cnt)) * total_speech_dur
+        c_start = seg_cursor
+        rem = ch_dur
+        while rem > 0.01 and seg_idx < len(speech_segs):
+            avail = speech_segs[seg_idx][1] - seg_cursor
+            if rem <= avail:
+                seg_cursor += rem
+                rem = 0.0
+            else:
+                rem -= avail
+                seg_idx += 1
+                if seg_idx < len(speech_segs):
+                    seg_cursor = speech_segs[seg_idx][0]
+        c_end = max(c_start + 0.15, seg_cursor)
+        cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{' '.join(ch)}\n")
+        cue_idx += 1
+
+    srt_content = "\n".join(cues).strip()
+    srt_path = str(Path(audio_path).with_suffix(".srt"))
+    Path(srt_path).write_text(srt_content, encoding="utf-8")
+    print(f"[srt_generator] fast_ffmpeg_srt: {time.perf_counter() - t0:.2f}s")
+    return srt_content, srt_path
+
+
 def generate_synced_srt(
     audio_path: str,
     script_text: str = "",
-    model_size: str = "small",
+    model_size: str = "tiny",
     max_words: int = 4,
     pause_threshold: float = 0.35,
+    mode: str = "whisper",
 ) -> tuple[str, str]:
-    """Transcribe audio with word_timestamps=True and group into pause-aware SRT cues."""
-    model = _get_srt_model(model_size)
-    audio_array = _load_audio_16k_mono(audio_path)
-    init_prompt = script_text.strip()[:200] if script_text and script_text.strip() else None
+    """Generate pause-aware SRT via Ultra-Fast ffmpeg ('fast') or faster-whisper ('whisper')."""
+    if mode == "fast":
+        return _generate_fast_ffmpeg_srt(audio_path, script_text=script_text, max_words=max_words)
 
-    segments, _ = model.transcribe(
-        audio_array,
-        language="hi",
-        task="transcribe",
-        word_timestamps=True,
-        vad_filter=True,
-        initial_prompt=init_prompt,
-    )
+    tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+    try:
+        t0 = time.perf_counter()
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(audio_path), "-ar", "16000", "-ac", "1", "-loglevel", "error", tmp_wav],
+            check=True,
+        )
+        print(f"[srt_generator] ffmpeg_wav: {time.perf_counter() - t0:.2f}s")
+
+        model = _get_srt_model(model_size)
+        init_prompt = script_text.strip()[:200] if script_text and script_text.strip() else None
+
+        t1 = time.perf_counter()
+        segments_gen, _ = model.transcribe(
+            tmp_wav,
+            language="hi",
+            task="transcribe",
+            beam_size=1,
+            best_of=1,
+            temperature=0.0,
+            condition_on_previous_text=False,
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=350, speech_pad_ms=200),
+            word_timestamps=True,
+            initial_prompt=init_prompt,
+        )
+        segments = list(segments_gen)
+        print(f"[srt_generator] transcribe ({model_size}): {time.perf_counter() - t1:.2f}s")
+    finally:
+        if os.path.exists(tmp_wav):
+            os.remove(tmp_wav)
 
     all_words: list[dict[str, Any]] = []
     for seg in segments:

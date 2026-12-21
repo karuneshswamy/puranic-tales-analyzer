@@ -102,18 +102,35 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
-with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local faster-whisper)", expanded=False):
+with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local)", expanded=False):
     srt_audio = st.file_uploader("Upload Voiceover Audio (.mp3, .wav, .m4a)", type=["mp3", "wav", "m4a"], key="p4_srt_audio")
+    sc1, sc2 = st.columns(2)
+    with sc1:
+        srt_mode_label = st.radio(
+            "SRT Mode",
+            options=["Ultra-Fast (ffmpeg silence)", "Word-Exact (Whisper tiny)"],
+            index=0,
+            horizontal=True,
+        )
+    with sc2:
+        srt_whisper_size = st.selectbox("Whisper Model", options=["tiny", "base"], index=0)
+
     if st.button("🎬 Generate Synced SRT"):
         if srt_audio is None:
             st.warning("Please upload an audio file above.")
         else:
-            with st.spinner("Generating word-timestamped SRT locally (first run downloads small model)..."):
+            mode_val = "fast" if "Ultra-Fast" in srt_mode_label else "whisper"
+            with st.spinner("Generating synced SRT locally..."):
                 with tempfile.TemporaryDirectory() as tmp_d:
                     a_path = os.path.join(tmp_d, srt_audio.name)
                     with open(a_path, "wb") as f:
                         f.write(srt_audio.getbuffer())
-                    srt_txt, _ = generate_synced_srt(a_path, script_text=story_script, model_size="small")
+                    srt_txt, _ = generate_synced_srt(
+                        a_path,
+                        script_text=story_script,
+                        model_size=srt_whisper_size,
+                        mode=mode_val,
+                    )
                     st.session_state["p4_synced_srt"] = srt_txt
 
     if st.session_state.get("p4_synced_srt"):
@@ -123,7 +140,7 @@ with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local faster-whis
             file_name="synced.srt",
             mime="text/plain",
         )
-        st.code(st.session_state["p4_synced_srt"][:1200], language="text")
+        st.code(st.session_state["p4_synced_srt"], language="text")
     append_srt = st.checkbox("Append SRT to prompt", value=False)
 
 def _strip_ai_preamble(text: str) -> str:
