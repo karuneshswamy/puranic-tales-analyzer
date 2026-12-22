@@ -118,6 +118,8 @@ with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local)", expanded
     if st.button("🎬 Generate Synced SRT"):
         if srt_audio is None:
             st.warning("Please upload an audio file above.")
+        elif not (story_script or "").strip():
+            st.warning("Please paste your story script above first so the SRT uses your exact script text.")
         else:
             mode_val = "fast" if "Ultra-Fast" in srt_mode_label else "whisper"
             with st.spinner("Generating synced SRT locally..."):
