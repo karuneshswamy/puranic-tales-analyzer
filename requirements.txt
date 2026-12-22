@@ -12,4 +12,3 @@ python-dotenv>=1.0.0
 yt-dlp>=2024.12.0
 indic-transliteration>=2.3.50
 deep-translator>=1.11.4
-playwright>=1.44.0
