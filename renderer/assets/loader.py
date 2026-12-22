@@ -16,7 +16,7 @@ IMAGE_EXTS = (".png", ".webp", ".jpg", ".jpeg")
 
 
 def detect_deity_key(script_text: str) -> str:
-    """Auto-detect primary deity from script_text."""
+    """Auto-detect primary deity from script_text (Tier 1 deities)."""
     txt = (script_text or "").lower()
     if re.search(r"\b(shani|shanaishcharaya|shanivaar|shaniwar)\b", txt):
         return "shani"
@@ -30,17 +30,35 @@ def detect_deity_key(script_text: str) -> str:
         return "hanuman"
     if re.search(r"\b(vishnu|narayan|hari|lakshmi)\b", txt):
         return "vishnu"
+    if re.search(r"\b(durga|maa durga|devi|bhavani|amba|navratri)\b", txt):
+        return "durga"
+    if re.search(r"\b(ganesh|ganesha|ganpati|vinayak|vighnaharta)\b", txt):
+        return "ganesh"
+    if re.search(r"\b(surya|suryadev|surya dev|aditya|ravi)\b", txt):
+        return "surya"
     return "shani"
 
 
 def auto_select_palette(script_text: str) -> str:
-    """Auto-select muted palette from script mood."""
+    """Auto-select muted palette from script mood or Tier 1 deity default."""
+    deity = detect_deity_key(script_text)
+    defaults = {
+        "shiva": "slate_sage",
+        "shani": "slate_sage",
+        "krishna": "cosmic_navy",
+        "rama": "cosmic_navy",
+        "vishnu": "cosmic_navy",
+        "ganesh": "cosmic_navy",
+        "hanuman": "storm_crimson",
+        "durga": "storm_crimson",
+        "surya": "storm_crimson",
+    }
     txt = (script_text or "").lower()
     if re.search(r"\b(yuddh|krodh|shraap|rakshas|tandav|rudra|storm)\b", txt):
         return "storm_crimson"
     if re.search(r"\b(shanti|dhairya|sthirta|dhyan|neend|man|peace)\b", txt):
         return "slate_sage"
-    return "cosmic_navy"
+    return defaults.get(deity, "cosmic_navy")
 
 
 def _to_data_uri(data: bytes, filename: str) -> str:
