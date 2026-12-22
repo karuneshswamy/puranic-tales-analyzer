@@ -81,6 +81,47 @@ def _split_script_into_clauses(script_text: str, max_words: int = 5) -> list[str
     return chunks
 
 
+def validate_srt_against_script(
+    script_text: str,
+    srt_cues: list[dict[str, Any]],
+    audio_duration: float,
+) -> None:
+    """Assert 1:1 word match, monotonic timestamps, and non-truncated end time."""
+    expected_words = re.findall(r"\S+", (script_text or "").strip())
+    actual_words: list[str] = []
+    for i, cue in enumerate(srt_cues):
+        s, e = float(cue["start"]), float(cue["end"])
+        if not (s < e):
+            raise ValueError(f"Non-monotonic cue {i + 1}: start={s:.3f} >= end={e:.3f}")
+        if i + 1 < len(srt_cues) and e > float(srt_cues[i + 1]["start"]) + 1e-3:
+            raise ValueError(f"Overlapping cues {i + 1}->{i + 2}: {e:.3f} > {srt_cues[i + 1]['start']:.3f}")
+        actual_words.extend(re.findall(r"\S+", cue["text"].strip()))
+
+    if actual_words != expected_words:
+        raise ValueError(
+            f"SRT word mismatch: expected {len(expected_words)} words, got {len(actual_words)}."
+        )
+    if srt_cues:
+        last_end = float(srt_cues[-1]["end"])
+        if last_end > audio_duration + 0.05:
+            raise ValueError(f"Final cue end {last_end:.2f}s exceeds audio duration {audio_duration:.2f}s.")
+
+
+def _parse_srt_to_cues(srt_content: str) -> list[dict[str, Any]]:
+    cues: list[dict[str, Any]] = []
+    for block in re.split(r"\r?\n\r?\n", (srt_content or "").strip()):
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        if len(lines) < 3 or "-->" not in lines[1]:
+            continue
+        s_str, e_str = lines[1].split("-->", 1)
+        def _ts(ts: str) -> float:
+            h, m, rest = ts.strip().split(":")
+            sec, ms = rest.replace(".", ",").split(",")
+            return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000.0
+        cues.append({"start": _ts(s_str), "end": _ts(e_str), "text": " ".join(lines[2:])})
+    return cues
+
+
 def _map_clauses_to_speech_segments(
     clauses: list[str],
     speech_segs: list[tuple[float, float]],
@@ -236,6 +277,7 @@ def _generate_fast_ffmpeg_srt(
     clauses = _split_script_into_clauses(script_text)
     srt_content = _map_clauses_to_speech_segments(clauses, speech_segs)
     _verify_srt_uses_only_script_words(srt_content, script_text)
+    validate_srt_against_script(script_text, _parse_srt_to_cues(srt_content), total_dur)
     srt_path = str(Path(audio_path).with_suffix(".srt"))
     Path(srt_path).write_text(srt_content, encoding="utf-8")
     print(f"[srt_generator] fast_ffmpeg_srt: {time.perf_counter() - t0:.2f}s")
