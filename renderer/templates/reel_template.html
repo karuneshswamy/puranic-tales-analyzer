@@ -44,8 +44,8 @@
     background: linear-gradient(
       to bottom,
       rgba(5, 7, 12, 0) 0%,
-      rgba(5, 7, 12, 0.34) 45%,
-      rgba(5, 7, 12, 0.34) 65%,
+      rgba(5, 7, 12, 0.36) 45%,
+      rgba(5, 7, 12, 0.36) 65%,
       rgba(5, 7, 12, 0) 100%
     );
     pointer-events: none;
@@ -106,18 +106,33 @@
           <stop offset="100%" stop-color="#000000" stop-opacity="0" />
         </radialGradient>
         <linearGradient id="rayGrad" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stop-color="#F5E6C4" stop-opacity="0.14" />
+          <stop offset="0%" stop-color="#F5E6C4" stop-opacity="0.16" />
           <stop offset="100%" stop-color="#F5E6C4" stop-opacity="0" />
         </linearGradient>
       </defs>
       <rect width="1080" height="1920" fill="url(#skyGrad)" />
       <rect width="1080" height="1920" fill="url(#auraGrad)" />
+
+      <!-- Environment layers (switched per beat) -->
+      <g id="env-hills" opacity="0.55">
+        <path d="M0,1480 Q240,1260 520,1400 Q820,1250 1080,1440 L1080,1920 L0,1920 Z" fill="#0B0F1A" />
+      </g>
+      <g id="env-water" opacity="0">
+        <rect x="0" y="1440" width="1080" height="480" fill="#0D1726" opacity="0.85" />
+        <line x1="120" y1="1510" x2="960" y2="1510" stroke="#F2DFB2" stroke-opacity="0.14" stroke-width="2" />
+        <line x1="220" y1="1560" x2="860" y2="1560" stroke="#F2DFB2" stroke-opacity="0.10" stroke-width="1.5" />
+      </g>
+      <g id="env-storm" opacity="0">
+        <path d="M-40,320 Q200,220 440,310 Q720,210 1120,330 L1120,0 L-40,0 Z" fill="#080B12" opacity="0.7" />
+        <line x1="180" y1="200" x2="120" y2="680" stroke="#F2ECE1" stroke-opacity="0.08" stroke-width="2" />
+        <line x1="680" y1="120" x2="610" y2="620" stroke="#F2ECE1" stroke-opacity="0.08" stroke-width="2" />
+      </g>
       <g id="god-rays" opacity="0.65">
         <polygon points="220,0 410,0 640,1450 310,1450" fill="url(#rayGrad)" />
         <polygon points="560,0 740,0 920,1500 660,1500" fill="url(#rayGrad)" />
+        <polygon points="820,0 960,0 1060,1400 880,1400" fill="url(#rayGrad)" />
       </g>
       <g id="particles"></g>
-      <!-- Grounded floor plane & soft shadow -->
       <ellipse cx="540" cy="1475" rx="280" ry="34" fill="#04060B" opacity="0.65" />
     </svg>
 
@@ -127,41 +142,13 @@
           <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#F2DFB2" flood-opacity="0.45" />
         </filter>
       </defs>
-      <!-- Rotating ornamental halo (centered behind head at 540, 495) -->
       <g id="halo-group" transform="translate(540, 495)">
         <circle r="185" fill="none" stroke="#E8C76A" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="14 10" />
         <circle r="152" fill="none" stroke="#F2ECE1" stroke-width="1" stroke-opacity="0.30" />
         <circle r="218" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="4 14" />
       </g>
-
-      <!-- Grounded 7.2-head athletic deity silhouette (feet anchored at y=1470, NO bobbing) -->
-      <g id="deity-body" filter="url(#rimGlow)">
-        <!-- Subtle emblem above captions (pulsed on micro-shifts) -->
-        <g id="emblem-pulse" transform="translate(540, 1210)" opacity="0.35">
-          <polygon points="0,-16 12,0 0,16 -12,0" fill="none" stroke="#E8C76A" stroke-width="1.5" />
-        </g>
-
-        <!-- Draped dhoti / lower body grounded at y=1470 -->
-        <path d="M465,860 L615,860 L645,1450 L575,1468 L545,1120 L515,1468 L435,1450 Z" fill="#182032" stroke="#E8C76A" stroke-opacity="0.45" stroke-width="1.5" />
-        <!-- Grounded feet -->
-        <ellipse cx="475" cy="1468" rx="34" ry="11" fill="#121826" />
-        <ellipse cx="605" cy="1468" rx="34" ry="11" fill="#121826" />
-
-        <!-- Sculpted V-tapered torso -->
-        <path d="M430,595 Q540,575 650,595 L615,865 L465,865 Z" fill="#1D273D" stroke="#F2DFB2" stroke-opacity="0.50" stroke-width="1.6" />
-        <!-- Flowing uttariya / sash (cloth sway) -->
-        <path id="sash-cloth" d="M435,605 Q510,730 620,835 Q645,940 610,1080" fill="none" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round" />
-
-        <!-- Low asymmetric arms (elbows tucked near ribcage, articulated mudra hands) -->
-        <path d="M435,605 Q405,720 445,800 Q475,835 510,805" fill="none" stroke="#1D273D" stroke-width="30" stroke-linecap="round" />
-        <path d="M645,605 Q675,710 640,785 Q615,815 585,785" fill="none" stroke="#1D273D" stroke-width="30" stroke-linecap="round" />
-
-        <!-- Neck & slender oval-tapered head -->
-        <rect x="520" y="545" width="40" height="55" rx="14" fill="#232E47" />
-        <path d="M492,465 Q540,435 588,465 Q594,525 540,560 Q486,525 492,465 Z" fill="#26334F" stroke="#F2DFB2" stroke-opacity="0.55" stroke-width="1.5" />
-        <!-- Crown / Jata topknot -->
-        <path d="M505,455 Q540,395 575,455 Z" fill="#151C2C" stroke="#E8C76A" stroke-opacity="0.65" stroke-width="1.5" />
-      </g>
+      <g id="deity-slot"></g>
+      <g id="widgets-slot"></g>
     </svg>
   </div>
 
@@ -175,6 +162,9 @@
     duration: 30,
     palette: "Slate Mystique",
     watermark: "@puranic._tales",
+    deity_svg: "",
+    widgets_svg: "",
+    scenes: [],
     srt_cues: []
   };
 
@@ -192,6 +182,13 @@
     document.getElementById("stopBot").setAttribute("stop-color", p.bot);
     document.getElementById("auraCore").setAttribute("stop-color", p.aura);
     document.getElementById("watermark").textContent = window.__PAYLOAD__.watermark || "@puranic._tales";
+
+    if (window.__PAYLOAD__.deity_svg) {
+      document.getElementById("deity-slot").innerHTML = window.__PAYLOAD__.deity_svg;
+    }
+    if (window.__PAYLOAD__.widgets_svg) {
+      document.getElementById("widgets-slot").innerHTML = window.__PAYLOAD__.widgets_svg;
+    }
 
     const pGroup = document.getElementById("particles");
     pGroup.innerHTML = "";
@@ -221,20 +218,53 @@
   window.renderFrame = function(t) {
     const payload = window.__PAYLOAD__;
     const dur = Math.max(1, payload.duration || 30);
-    const prog = Math.min(1, Math.max(0, t / dur));
+    const scenes = payload.scenes || [];
+    let curScene = scenes.length ? scenes[scenes.length - 1] : { env: "cosmic_halo", widget: "lotus", active_badge: 0, scale_start: 1.0, scale_end: 1.05, start: 0, end: dur };
+    for (let i = 0; i < scenes.length; i++) {
+      if (t >= scenes[i].start && t <= scenes[i].end) {
+        curScene = scenes[i];
+        break;
+      }
+    }
 
-    // Micro-shifts: 2.0-2.5s in first 10s, 2.5-4.0s after 10s (1.0x -> 1.05x push-in)
-    const camScale = 1.0 + 0.05 * prog;
+    const sDur = Math.max(0.1, (curScene.end || dur) - (curScene.start || 0));
+    const sProg = Math.min(1, Math.max(0, (t - (curScene.start || 0)) / sDur));
+    const camScale = (curScene.scale_start || 1.0) + ((curScene.scale_end || 1.05) - (curScene.scale_start || 1.0)) * sProg;
     document.getElementById("camera").style.transform = `scale(${camScale.toFixed(4)})`;
 
-    // Rotating ornamental halo (deterministic)
+    // Environment visibility
+    const env = curScene.env || "cosmic_halo";
+    document.getElementById("env-water").setAttribute("opacity", (env === "lotus_pond" || env === "riverside_diya") ? "1" : "0");
+    document.getElementById("env-storm").setAttribute("opacity", env === "storm_ocean" ? "1" : "0");
+    document.getElementById("god-rays").setAttribute("opacity", env === "spotlight_rays" ? "0.95" : "0.55");
+
+    // Widget visibility
+    const wName = curScene.widget || "lotus";
+    const wLotus = document.getElementById("widget-lotus");
+    const wMed = document.getElementById("widget-medallion");
+    const wMan = document.getElementById("widget-manuscript");
+    const wScale = document.getElementById("widget-scale");
+    if (wLotus) wLotus.setAttribute("opacity", wName === "lotus" ? "1" : "0");
+    if (wMed) wMed.setAttribute("opacity", wName === "medallion" ? "1" : "0");
+    if (wMan) wMan.setAttribute("opacity", wName === "manuscript" ? "1" : "0");
+    if (wScale) wScale.setAttribute("opacity", wName === "scale" ? "1" : "0");
+
+    // Medallion active badge highlight (1, 2, 3)
+    const ab = curScene.active_badge || 0;
+    for (let b = 1; b <= 3; b++) {
+      const el = document.getElementById(`badge-${b}`);
+      if (el) {
+        const c = el.querySelector("circle");
+        if (c) {
+          c.setAttribute("fill", b === ab ? "#D4AF37" : "#182032");
+          c.setAttribute("stroke", b === ab ? "#F7F4EC" : "#E8C76A");
+        }
+      }
+    }
+
+    // Rotating ornamental halo
     const haloAngle = (t * 14) % 360;
     document.getElementById("halo-group").setAttribute("transform", `translate(540, 495) rotate(${haloAngle.toFixed(2)})`);
-
-    // Subtle emblem pulse every ~2.2s in first 10s, ~3.2s afterward
-    const period = t <= 10 ? 2.2 : 3.2;
-    const pulse = 0.25 + 0.35 * Math.abs(Math.sin((Math.PI * t) / period));
-    document.getElementById("emblem-pulse").setAttribute("opacity", pulse.toFixed(2));
 
     // Gentle particle drift
     const circles = document.getElementById("particles").children;

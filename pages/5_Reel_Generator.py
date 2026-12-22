@@ -7,7 +7,9 @@ import tempfile
 import streamlit as st
 
 from analyzer.srt_generator import generate_synced_srt
+from renderer.assets import build_deity_svg, build_widgets_svg
 from renderer.reel_builder import (
+    build_scene_beats,
     check_render_dependencies,
     get_audio_duration,
     parse_srt_cues,
@@ -71,8 +73,17 @@ if preview_clicked:
     if not srt_txt and script_text.strip():
         srt_txt = f"1\n00:00:00,000 --> 00:00:03,000\n{script_text.strip().splitlines()[0][:36].upper()}\n"
     try:
+        deity_key, scenes = build_scene_beats(script_text, 30.0)
         png = render_preview_png(
-            {"duration": 30.0, "palette": palette, "watermark": "@puranic._tales", "srt_cues": parse_srt_cues(srt_txt)},
+            {
+                "duration": 30.0,
+                "palette": palette,
+                "watermark": "@puranic._tales",
+                "deity_svg": build_deity_svg(deity_key),
+                "widgets_svg": build_widgets_svg(),
+                "scenes": scenes,
+                "srt_cues": parse_srt_cues(srt_txt),
+            },
             t=0.5,
         )
         st.image(png, caption=f"Preview — {palette}", use_container_width=True)
@@ -109,6 +120,7 @@ if render_clicked:
                     fps=fps,
                     width=w,
                     height=h,
+                    script_text=script_text,
                     progress_cb=lambda frac, msg: prog_bar.progress(min(1.0, frac), text=msg),
                 )
             prog_bar.progress(1.0, text="Render complete!")

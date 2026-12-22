@@ -11,7 +11,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
+
+from renderer.assets import build_deity_svg, build_widgets_svg, detect_deity_key
 
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "reel_template.html"
@@ -89,6 +91,43 @@ def _run_sync_playwright(fn: Callable[[], Any]) -> Any:
         return ex.submit(fn).result()
 
 
+def build_scene_beats(script_text: str, duration: float) -> tuple[str, list[dict]]:
+    """Auto-detect deity & build 2.5-4.0s visual beat sequence."""
+    deity_key = detect_deity_key(script_text)
+    is_mantra = bool(re.search(r"\b(naam|mantra|namah|shlok|jaap|teen naam|3 naam|bolna|sone se pehle|subah)\b", script_text or "", re.I))
+
+    envs = ["lotus_pond", "cosmic_halo", "spotlight_rays", "storm_ocean", "temple_dusk", "riverside_diya"]
+    beat_len = 2.4 if duration <= 12.0 else 3.2
+    scenes: list[dict] = []
+    t = 0.0
+    idx = 0
+    while t < duration - 0.1:
+        end_t = min(duration, t + (2.4 if t < 10.0 else beat_len))
+        if idx == 0:
+            widget, badge = "lotus", 0
+        elif is_mantra and idx in (1, 2, 3):
+            widget, badge = "medallion", idx
+        elif idx % 3 == 1:
+            widget, badge = "manuscript", 0
+        elif idx % 3 == 2:
+            widget, badge = "scale", 0
+        else:
+            widget, badge = "lotus", 0
+
+        scenes.append({
+            "start": round(t, 3),
+            "end": round(end_t, 3),
+            "env": envs[idx % len(envs)],
+            "widget": widget,
+            "active_badge": badge,
+            "scale_start": 1.0 if idx % 2 == 0 else 1.03,
+            "scale_end": 1.05 if idx % 2 == 0 else 1.0,
+        })
+        t = end_t
+        idx += 1
+    return deity_key, scenes
+
+
 def render_preview_png(
     payload: dict,
     t: float = 0.5,
@@ -125,6 +164,7 @@ def render_reel_mp4(
     fps: int = 30,
     width: int = 1080,
     height: int = 1920,
+    script_text: str = "",
     progress_cb: Callable[[float, str], None] | None = None,
 ) -> str:
     """Render deterministic HTML/SVG frames in Playwright and pipe to FFmpeg MP4."""
@@ -140,10 +180,14 @@ def render_reel_mp4(
 
     duration = get_audio_duration(audio_path)
     total_frames = max(1, int(round(duration * fps)))
+    deity_key, scenes = build_scene_beats(script_text, duration)
     payload = {
         "duration": duration,
         "palette": palette,
         "watermark": "@puranic._tales",
+        "deity_svg": build_deity_svg(deity_key),
+        "widgets_svg": build_widgets_svg(),
+        "scenes": scenes,
         "srt_cues": parse_srt_cues(srt_text),
     }
 
