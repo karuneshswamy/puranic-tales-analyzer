@@ -16,42 +16,65 @@ IMAGE_EXTS = (".png", ".webp", ".jpg", ".jpeg")
 
 
 def detect_deity_key(script_text: str) -> str:
-    """Auto-detect primary deity from script_text (Tier 1 deities)."""
+    """Auto-detect primary deity/character from script_text (Tier 1, 2, 3)."""
     txt = (script_text or "").lower()
-    if re.search(r"\b(shani|shanaishcharaya|shanivaar|shaniwar)\b", txt):
-        return "shani"
-    if re.search(r"\b(shiva|mahadev|bholenath|shankar|neelkanth|mrityunjay)\b", txt):
-        return "shiva"
-    if re.search(r"\b(krishna|kanha|radhe|govinda|madhav|keshav)\b", txt):
-        return "krishna"
-    if re.search(r"\b(ram|rama|shri ram|ayodhya|raghu)\b", txt):
-        return "rama"
-    if re.search(r"\b(hanuman|bajrangbali|pawanputra|anjani)\b", txt):
-        return "hanuman"
-    if re.search(r"\b(vishnu|narayan|hari|lakshmi)\b", txt):
-        return "vishnu"
-    if re.search(r"\b(durga|maa durga|devi|bhavani|amba|navratri)\b", txt):
-        return "durga"
-    if re.search(r"\b(ganesh|ganesha|ganpati|vinayak|vighnaharta)\b", txt):
-        return "ganesh"
-    if re.search(r"\b(surya|suryadev|surya dev|aditya|ravi)\b", txt):
-        return "surya"
+    patterns = [
+        ("shani", r"\b(shani|shanaishcharaya|shanivaar|shaniwar)\b"),
+        ("shiva", r"\b(shiva|mahadev|bholenath|shankar|neelkanth|mrityunjay)\b"),
+        ("krishna", r"\b(krishna|kanha|radhe|govinda|madhav|keshav)\b"),
+        ("rama", r"\b(ram|rama|shri ram|ayodhya|raghu)\b"),
+        ("hanuman", r"\b(hanuman|bajrangbali|pawanputra|anjani)\b"),
+        ("vishnu", r"\b(vishnu|narayan|hari|lakshmi)\b"),
+        ("durga", r"\b(durga|maa durga|devi|bhavani|amba|navratri)\b"),
+        ("ganesh", r"\b(ganesh|ganesha|ganpati|vinayak|vighnaharta)\b"),
+        ("surya", r"\b(surya|suryadev|surya dev|aditya|ravi)\b"),
+        ("lakshmana", r"\b(lakshman|lakshmana)\b"),
+        ("sita", r"\b(sita|maa sita|janaki)\b"),
+        ("shabri", r"\b(shabri|shabari|mata shabri)\b"),
+        ("jatayu", r"\b(jatayu)\b"),
+        ("ravana", r"\b(ravan|ravana|lankapati)\b"),
+        ("arjuna", r"\b(arjun|arjuna|parth)\b"),
+        ("karna", r"\b(karna|karn|daanveer)\b"),
+        ("bhishma", r"\b(bhishma|pitamah)\b"),
+        ("narasimha", r"\b(narasimha|narsingh)\b"),
+        ("valmiki", r"\b(valmiki)\b"),
+        ("parshuram", r"\b(parshuram|parashurama)\b"),
+        ("hiranyakashipu", r"\b(hiranyakashipu)\b"),
+        ("prahlada", r"\b(prahlad|prahlada)\b"),
+    ]
+    for key, pat in patterns:
+        if re.search(pat, txt):
+            return key
     return "shani"
 
 
 def auto_select_palette(script_text: str) -> str:
-    """Auto-select muted palette from script mood or Tier 1 deity default."""
+    """Auto-select muted palette from script mood or Tier 1/2/3 character default."""
     deity = detect_deity_key(script_text)
     defaults = {
         "shiva": "slate_sage",
         "shani": "slate_sage",
+        "shabri": "slate_sage",
+        "bhishma": "slate_sage",
+        "valmiki": "slate_sage",
+        "devotee_generic": "slate_sage",
         "krishna": "cosmic_navy",
         "rama": "cosmic_navy",
         "vishnu": "cosmic_navy",
         "ganesh": "cosmic_navy",
+        "lakshmana": "cosmic_navy",
+        "sita": "cosmic_navy",
+        "arjuna": "cosmic_navy",
+        "prahlada": "cosmic_navy",
         "hanuman": "storm_crimson",
         "durga": "storm_crimson",
         "surya": "storm_crimson",
+        "jatayu": "storm_crimson",
+        "ravana": "storm_crimson",
+        "karna": "storm_crimson",
+        "narasimha": "storm_crimson",
+        "parshuram": "storm_crimson",
+        "hiranyakashipu": "storm_crimson",
     }
     txt = (script_text or "").lower()
     if re.search(r"\b(yuddh|krodh|shraap|rakshas|tandav|rudra|storm)\b", txt):
