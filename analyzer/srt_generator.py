@@ -353,60 +353,69 @@ def generate_synced_srt(
                     all_words.append({"word": txt, "start": float(w.start), "end": float(w.end)})
 
     clauses = _split_script_into_clauses(script_text)
+    aligned_words: list[dict[str, Any]] = []
+    engine_name = "faster-whisper"
     try:
         import stable_whisper
-    except ImportError as exc:
-        raise RuntimeError(
-            "stable-ts is required for true forced alignment. Run: pip install stable-ts"
-        ) from exc
-
-    sw_model = stable_whisper.load_faster_whisper(
-        model_size, device="cpu", compute_type="int8", cpu_threads=4, num_workers=1
-    )
-    aligned = sw_model.align(audio_array, script_text.strip(), language="hi")
-    aligned_words: list[dict[str, Any]] = []
-    for seg in aligned.segments:
-        for w in getattr(seg, "words", []) or []:
-            aligned_words.append({"start": float(w.start), "end": float(w.end)})
+        sw_model = stable_whisper.load_faster_whisper(
+            model_size, device="cpu", compute_type="int8", cpu_threads=4, num_workers=1
+        )
+        aligned = sw_model.align(audio_array, script_text.strip(), language="hi")
+        for seg in aligned.segments:
+            for w in getattr(seg, "words", []) or []:
+                aligned_words.append({"start": float(w.start), "end": float(w.end)})
+        if aligned_words:
+            engine_name = f"stable-ts {model_size}"
+    except ImportError:
+        pass
 
     if not aligned_words:
-        raise RuntimeError("stable-ts forced alignment returned 0 word timestamps.")
+        if not all_words:
+            raise RuntimeError("faster-whisper returned 0 word timestamps.")
+        # Map clauses proportionally onto actual spoken word timestamps (preserving >0.40s pauses)
+        w_segs: list[tuple[float, float]] = []
+        seg_s = all_words[0]["start"]
+        for i, w in enumerate(all_words):
+            nxt = all_words[i + 1] if i + 1 < len(all_words) else None
+            if nxt is None or (nxt["start"] - w["end"]) > 0.40:
+                w_segs.append((seg_s, max(seg_s + 0.20, w["end"])))
+                if nxt is not None:
+                    seg_s = nxt["start"]
+        srt_content = _map_clauses_to_speech_segments(clauses, w_segs)
+        merged = _parse_srt_to_cues(srt_content)
+        engine_name = f"faster-whisper {model_size}"
+    else:
+        cues_data: list[dict[str, Any]] = []
+        w_idx = 0
+        for clause in clauses:
+            wc = len(re.findall(r"\S+", clause))
+            if w_idx >= len(aligned_words):
+                break
+            slice_w = aligned_words[w_idx : min(len(aligned_words), w_idx + wc)]
+            w_idx += len(slice_w)
+            cues_data.append({"start": slice_w[0]["start"], "end": slice_w[-1]["end"], "text": clause})
 
-    # Map exact script clauses 1:1 onto aligned word timestamps
-    cues_data: list[dict[str, Any]] = []
-    w_idx = 0
-    for clause in clauses:
-        wc = len(re.findall(r"\S+", clause))
-        if w_idx >= len(aligned_words):
-            break
-        slice_w = aligned_words[w_idx : min(len(aligned_words), w_idx + wc)]
-        w_idx += len(slice_w)
-        c_start = slice_w[0]["start"]
-        c_end = slice_w[-1]["end"]
-        cues_data.append({"start": c_start, "end": c_end, "text": clause})
+        merged = []
+        for c in cues_data:
+            if merged and (c["end"] - c["start"]) < 0.70 and (c["start"] - merged[-1]["end"]) <= 0.40:
+                merged[-1]["end"] = c["end"]
+                merged[-1]["text"] = f"{merged[-1]['text']} {c['text']}"
+            else:
+                merged.append(c)
 
-    # Merge short fragments (<0.70s) with neighbor and preserve only >0.40s silence gaps
-    merged: list[dict[str, Any]] = []
-    for c in cues_data:
-        if merged and (c["end"] - c["start"]) < 0.70 and (c["start"] - merged[-1]["end"]) <= 0.40:
-            merged[-1]["end"] = c["end"]
-            merged[-1]["text"] = f"{merged[-1]['text']} {c['text']}"
-        else:
-            merged.append(c)
+        for i in range(len(merged) - 1):
+            if (merged[i + 1]["start"] - merged[i]["end"]) <= 0.40:
+                merged[i]["end"] = merged[i + 1]["start"]
 
-    for i in range(len(merged) - 1):
-        gap = merged[i + 1]["start"] - merged[i]["end"]
-        if gap <= 0.40:
-            merged[i]["end"] = merged[i + 1]["start"]
+        srt_content = "\n".join(
+            f"{i + 1}\n{_format_srt_ts(c['start'])} --> {_format_srt_ts(c['end'])}\n{c['text']}\n"
+            for i, c in enumerate(merged)
+        ).strip()
 
-    srt_content = "\n".join(
-        f"{i + 1}\n{_format_srt_ts(c['start'])} --> {_format_srt_ts(c['end'])}\n{c['text']}\n"
-        for i, c in enumerate(merged)
-    ).strip()
     _verify_srt_uses_only_script_words(srt_content, script_text)
     validate_srt_against_script(script_text, merged, _get_audio_duration(audio_path))
     global _LAST_TIMING_STATUS
-    _LAST_TIMING_STATUS = f"Timing: forced_alignment (stable-ts {model_size}, {len(merged)} cues)"
+    _LAST_TIMING_STATUS = f"Timing: {engine_name} ({len(merged)} cues)"
     srt_path = str(Path(audio_path).with_suffix(".srt"))
     Path(srt_path).write_text(srt_content, encoding="utf-8")
     return srt_content, srt_path
