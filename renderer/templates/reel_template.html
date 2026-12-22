@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Puranic Tales — Reel Renderer</title>
+<title>Puranic Tales — PNG-Layer Compositor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     width: 1080px;
     height: 1920px;
     overflow: hidden;
-    background: #0b0e17;
+    background: #070B18;
     font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   }
   #stage {
@@ -21,7 +21,6 @@
     width: 1080px;
     height: 1920px;
     overflow: hidden;
-    background: #0b0e17;
   }
   #camera {
     position: absolute;
@@ -29,11 +28,61 @@
     transform-origin: 50% 42%;
     will-change: transform;
   }
-  #bg-svg, #deity-svg {
+  #bg-svg, #fx-svg {
     position: absolute;
     inset: 0;
     width: 1080px;
     height: 1920px;
+    pointer-events: none;
+  }
+  #deity-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 430px;
+    pointer-events: none;
+  }
+  #deity-img {
+    max-width: 780px;
+    max-height: 1120px;
+    object-fit: contain;
+    transform-origin: 50% 28%;
+    filter: drop-shadow(0 0 24px rgba(242, 223, 178, 0.25));
+  }
+  #flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(247, 244, 236, 0.92), rgba(247, 244, 236, 0) 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #book-overlay {
+    position: absolute;
+    left: 110px;
+    right: 110px;
+    top: 640px;
+    height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 64px;
+    background: linear-gradient(135deg, #2D2318 0%, #1F1810 100%);
+    border: 2px solid #D4AF37;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #book-text {
+    font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: #F5E6C4;
+    letter-spacing: 0.04em;
   }
   #caption-scrim {
     position: absolute;
@@ -44,8 +93,8 @@
     background: linear-gradient(
       to bottom,
       rgba(5, 7, 12, 0) 0%,
-      rgba(5, 7, 12, 0.36) 45%,
-      rgba(5, 7, 12, 0.36) 65%,
+      rgba(5, 7, 12, 0.38) 45%,
+      rgba(5, 7, 12, 0.38) 65%,
       rgba(5, 7, 12, 0) 100%
     );
     pointer-events: none;
@@ -96,12 +145,12 @@
     <svg id="bg-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop id="stopTop" offset="0%" stop-color="#0B0E17" />
-          <stop id="stopMid" offset="52%" stop-color="#172033" />
-          <stop id="stopBot" offset="100%" stop-color="#090C14" />
+          <stop id="stopTop" offset="0%" stop-color="#070B18" />
+          <stop id="stopMid" offset="52%" stop-color="#142142" />
+          <stop id="stopBot" offset="100%" stop-color="#050711" />
         </linearGradient>
-        <radialGradient id="auraGrad" cx="50%" cy="40%" r="45%">
-          <stop id="auraCore" offset="0%" stop-color="#F2DFB2" stop-opacity="0.28" />
+        <radialGradient id="auraGrad" cx="50%" cy="40%" r="46%">
+          <stop id="auraCore" offset="0%" stop-color="#E8C76A" stop-opacity="0.28" />
           <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.08" />
           <stop offset="100%" stop-color="#000000" stop-opacity="0" />
         </radialGradient>
@@ -113,45 +162,73 @@
       <rect width="1080" height="1920" fill="url(#skyGrad)" />
       <rect width="1080" height="1920" fill="url(#auraGrad)" />
 
-      <!-- Environment layers (switched per beat) -->
-      <g id="env-hills" opacity="0.55">
-        <path d="M0,1480 Q240,1260 520,1400 Q820,1250 1080,1440 L1080,1920 L0,1920 Z" fill="#0B0F1A" />
+      <!-- Soft layered cloud bands -->
+      <g id="clouds" opacity="0.22">
+        <ellipse cx="260" cy="420" rx="340" ry="65" fill="#F2ECE1" />
+        <ellipse cx="820" cy="560" rx="320" ry="58" fill="#F2ECE1" />
       </g>
-      <g id="env-water" opacity="0">
-        <rect x="0" y="1440" width="1080" height="480" fill="#0D1726" opacity="0.85" />
-        <line x1="120" y1="1510" x2="960" y2="1510" stroke="#F2DFB2" stroke-opacity="0.14" stroke-width="2" />
-        <line x1="220" y1="1560" x2="860" y2="1560" stroke="#F2DFB2" stroke-opacity="0.10" stroke-width="1.5" />
+
+      <!-- Diagonal god-ray cones -->
+      <g id="god-rays" opacity="0.55">
+        <polygon points="180,0 380,0 640,1480 310,1480" fill="url(#rayGrad)" />
+        <polygon points="560,0 740,0 940,1500 660,1500" fill="url(#rayGrad)" />
       </g>
-      <g id="env-storm" opacity="0">
-        <path d="M-40,320 Q200,220 440,310 Q720,210 1120,330 L1120,0 L-40,0 Z" fill="#080B12" opacity="0.7" />
-        <line x1="180" y1="200" x2="120" y2="680" stroke="#F2ECE1" stroke-opacity="0.08" stroke-width="2" />
-        <line x1="680" y1="120" x2="610" y2="620" stroke="#F2ECE1" stroke-opacity="0.08" stroke-width="2" />
-      </g>
-      <g id="god-rays" opacity="0.65">
-        <polygon points="220,0 410,0 640,1450 310,1450" fill="url(#rayGrad)" />
-        <polygon points="560,0 740,0 920,1500 660,1500" fill="url(#rayGrad)" />
-        <polygon points="820,0 960,0 1060,1400 880,1400" fill="url(#rayGrad)" />
-      </g>
+
+      <!-- Optional lightning fork (storm scenes) -->
+      <polyline id="lightning-fork" points="720,40 660,260 710,290 630,520" fill="none" stroke="#F7F4EC" stroke-width="3" opacity="0" />
+
       <g id="particles"></g>
-      <ellipse cx="540" cy="1475" rx="280" ry="34" fill="#04060B" opacity="0.65" />
+
+      <!-- Grounded lotus / water-ripple base -->
+      <g id="lotus-base" opacity="0">
+        <ellipse cx="540" cy="1482" rx="340" ry="42" fill="none" stroke="#E8C76A" stroke-opacity="0.25" stroke-width="1.5"/>
+        <ellipse cx="540" cy="1482" rx="260" ry="28" fill="none" stroke="#F2DFB2" stroke-opacity="0.35" stroke-width="1.5"/>
+        <path d="M430,1475 Q485,1430 540,1465 Q595,1430 650,1475 Q540,1495 430,1475 Z" fill="#C97B84" stroke="#F2DFB2" stroke-width="1.2" opacity="0.85"/>
+        <path d="M475,1472 Q540,1418 605,1472 Q540,1488 475,1472 Z" fill="#DF9AA2" stroke="#F2DFB2" stroke-width="1.2" opacity="0.9"/>
+      </g>
     </svg>
 
-    <svg id="deity-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="rimGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#F2DFB2" flood-opacity="0.45" />
-        </filter>
-      </defs>
-      <g id="halo-group" transform="translate(540, 495)">
-        <circle r="185" fill="none" stroke="#E8C76A" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="14 10" />
-        <circle r="152" fill="none" stroke="#F2ECE1" stroke-width="1" stroke-opacity="0.30" />
-        <circle r="218" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="4 14" />
+    <div id="deity-layer">
+      <img id="deity-img" alt="" />
+    </div>
+
+    <svg id="fx-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rotating sacred-geometry halo / fallback emblem -->
+      <g id="halo-group" transform="translate(540, 495)" opacity="0.85">
+        <circle r="195" fill="none" stroke="#E8C76A" stroke-width="1.5" stroke-opacity="0.48" stroke-dasharray="14 10" />
+        <circle r="158" fill="none" stroke="#F2ECE1" stroke-width="1" stroke-opacity="0.30" />
+        <circle r="228" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="4 14" />
       </g>
-      <g id="deity-slot"></g>
-      <g id="widgets-slot"></g>
+
+      <!-- 6. Constellation Line-Art Cutaway -->
+      <g id="constellation-group" transform="translate(540, 820)" opacity="0">
+        <path id="constellation-path" d="M0,-220 L55,-55 L220,0 L55,55 L0,220 L-55,55 L-220,0 L-55,-55 Z"
+              fill="none" stroke="#F2DFB2" stroke-width="3" stroke-dasharray="1200" stroke-dashoffset="1200" />
+      </g>
+
+      <!-- 7. Medallion Wheel Cutaway -->
+      <g id="medallion-group" transform="translate(540, 820)" opacity="0">
+        <circle r="245" fill="none" stroke="#E8C76A" stroke-width="1.5" stroke-opacity="0.40" stroke-dasharray="10 10"/>
+        <circle r="110" fill="#131928" stroke="#E8C76A" stroke-width="2" stroke-opacity="0.80"/>
+        <polygon points="0,-70 18,-18 70,0 18,18 0,70 -18,18 -70,0 -18,-18" fill="#E8C76A" opacity="0.85"/>
+        <g id="badge-1" transform="translate(0, -245)">
+          <circle r="44" fill="#182032" stroke="#E8C76A" stroke-width="2.5"/>
+          <text x="0" y="10" text-anchor="middle" fill="#F7F4EC" font-size="30" font-family="Cinzel, serif">1</text>
+        </g>
+        <g id="badge-2" transform="translate(212, 122)">
+          <circle r="44" fill="#182032" stroke="#E8C76A" stroke-width="2.5"/>
+          <text x="0" y="10" text-anchor="middle" fill="#F7F4EC" font-size="30" font-family="Cinzel, serif">2</text>
+        </g>
+        <g id="badge-3" transform="translate(-212, 122)">
+          <circle r="44" fill="#182032" stroke="#E8C76A" stroke-width="2.5"/>
+          <text x="0" y="10" text-anchor="middle" fill="#F7F4EC" font-size="30" font-family="Cinzel, serif">3</text>
+        </g>
+      </g>
     </svg>
   </div>
 
+  <div id="book-overlay"><div id="book-text"></div></div>
+  <div id="flash-overlay"></div>
   <div id="caption-scrim"></div>
   <div id="caption-box"><div id="caption-text"></div></div>
   <div id="watermark">@puranic._tales</div>
@@ -160,35 +237,27 @@
 <script>
   window.__PAYLOAD__ = window.__PAYLOAD__ || {
     duration: 30,
-    palette: "Slate Mystique",
+    palette: "cosmic_navy",
     watermark: "@puranic._tales",
-    deity_svg: "",
-    widgets_svg: "",
+    deity_assets: {},
     scenes: [],
     srt_cues: []
   };
 
   const PALETTES = {
-    "Slate Mystique": { top: "#0B0E17", mid: "#1B2436", bot: "#07090F", aura: "#F2DFB2" },
-    "Cosmic Navy":    { top: "#070B18", mid: "#142142", bot: "#050711", aura: "#E8C76A" },
-    "Storm Crimson":  { top: "#140A0E", mid: "#2E151B", bot: "#0A0507", aura: "#F0C896" }
+    "cosmic_navy":   { top: "#070B18", mid: "#142142", bot: "#050711", aura: "#E8C76A" },
+    "slate_sage":    { top: "#0E1314", mid: "#1F2928", bot: "#080B0C", aura: "#E8E3D5" },
+    "storm_crimson": { top: "#140A0E", mid: "#2E151B", bot: "#0A0507", aura: "#F0C896" }
   };
 
   function initScene(payload) {
     window.__PAYLOAD__ = payload || window.__PAYLOAD__;
-    const p = PALETTES[window.__PAYLOAD__.palette] || PALETTES["Slate Mystique"];
+    const p = PALETTES[window.__PAYLOAD__.palette] || PALETTES["cosmic_navy"];
     document.getElementById("stopTop").setAttribute("stop-color", p.top);
     document.getElementById("stopMid").setAttribute("stop-color", p.mid);
     document.getElementById("stopBot").setAttribute("stop-color", p.bot);
     document.getElementById("auraCore").setAttribute("stop-color", p.aura);
     document.getElementById("watermark").textContent = window.__PAYLOAD__.watermark || "@puranic._tales";
-
-    if (window.__PAYLOAD__.deity_svg) {
-      document.getElementById("deity-slot").innerHTML = window.__PAYLOAD__.deity_svg;
-    }
-    if (window.__PAYLOAD__.widgets_svg) {
-      document.getElementById("widgets-slot").innerHTML = window.__PAYLOAD__.widgets_svg;
-    }
 
     const pGroup = document.getElementById("particles");
     pGroup.innerHTML = "";
@@ -219,38 +288,61 @@
     const payload = window.__PAYLOAD__;
     const dur = Math.max(1, payload.duration || 30);
     const scenes = payload.scenes || [];
-    let curScene = scenes.length ? scenes[scenes.length - 1] : { env: "cosmic_halo", widget: "lotus", active_badge: 0, scale_start: 1.0, scale_end: 1.05, start: 0, end: dur };
+    let cur = scenes.length ? scenes[scenes.length - 1] : { scene_type: "hero_lotus", asset_key: "hero", active_badge: 0, book_text: "", start: 0, end: dur };
     for (let i = 0; i < scenes.length; i++) {
       if (t >= scenes[i].start && t <= scenes[i].end) {
-        curScene = scenes[i];
+        cur = scenes[i];
         break;
       }
     }
 
-    const sDur = Math.max(0.1, (curScene.end || dur) - (curScene.start || 0));
-    const sProg = Math.min(1, Math.max(0, (t - (curScene.start || 0)) / sDur));
-    const camScale = (curScene.scale_start || 1.0) + ((curScene.scale_end || 1.05) - (curScene.scale_start || 1.0)) * sProg;
+    const sDur = Math.max(0.1, (cur.end || dur) - (cur.start || 0));
+    const sProg = Math.min(1, Math.max(0, (t - (cur.start || 0)) / sDur));
+    const st = cur.scene_type || "hero_lotus";
+
+    // Camera push-in (grounded, zero bobbing/shake)
+    let camScale = 1.0 + 0.04 * sProg;
+    if (st === "closeup_dramatic") camScale = 1.35 + 0.10 * sProg;
     document.getElementById("camera").style.transform = `scale(${camScale.toFixed(4)})`;
 
-    // Environment visibility
-    const env = curScene.env || "cosmic_halo";
-    document.getElementById("env-water").setAttribute("opacity", (env === "lotus_pond" || env === "riverside_diya") ? "1" : "0");
-    document.getElementById("env-storm").setAttribute("opacity", env === "storm_ocean" ? "1" : "0");
-    document.getElementById("god-rays").setAttribute("opacity", env === "spotlight_rays" ? "0.95" : "0.55");
+    // Cutaway scenes hide deity
+    const isCutaway = (st === "constellation_lineart" || st === "medallion_wheel" || st === "book_manuscript_reveal");
+    const assets = payload.deity_assets || {};
+    const imgSrc = assets[cur.asset_key] || assets["hero"] || "";
+    const deityImg = document.getElementById("deity-img");
+    if (!isCutaway && imgSrc) {
+      if (deityImg.getAttribute("src") !== imgSrc) deityImg.setAttribute("src", imgSrc);
+      deityImg.style.opacity = "1";
+      deityImg.style.filter = st === "flash_silhouette_reveal"
+        ? "brightness(0.18) drop-shadow(0 0 28px rgba(242,223,178,0.65))"
+        : "drop-shadow(0 0 24px rgba(242,223,178,0.25))";
+    } else {
+      deityImg.style.opacity = "0";
+    }
 
-    // Widget visibility
-    const wName = curScene.widget || "lotus";
-    const wLotus = document.getElementById("widget-lotus");
-    const wMed = document.getElementById("widget-medallion");
-    const wMan = document.getElementById("widget-manuscript");
-    const wScale = document.getElementById("widget-scale");
-    if (wLotus) wLotus.setAttribute("opacity", wName === "lotus" ? "1" : "0");
-    if (wMed) wMed.setAttribute("opacity", wName === "medallion" ? "1" : "0");
-    if (wMan) wMan.setAttribute("opacity", wName === "manuscript" ? "1" : "0");
-    if (wScale) wScale.setAttribute("opacity", wName === "scale" ? "1" : "0");
+    // Flash on flash_silhouette_reveal
+    const flashEl = document.getElementById("flash-overlay");
+    flashEl.style.opacity = (st === "flash_silhouette_reveal" && sProg < 0.15) ? (1 - sProg / 0.15).toFixed(2) : "0";
 
-    // Medallion active badge highlight (1, 2, 3)
-    const ab = curScene.active_badge || 0;
+    // Lotus base, god-rays, lightning
+    document.getElementById("lotus-base").setAttribute("opacity", st === "hero_lotus" ? "1" : "0");
+    document.getElementById("god-rays").setAttribute("opacity", st === "action_duel_profile" ? "0.90" : "0.50");
+    document.getElementById("lightning-fork").setAttribute("opacity", (st === "action_duel_profile" && sProg < 0.12) ? "0.85" : "0");
+
+    // Sacred-geometry halo
+    const haloAngle = (t * 14) % 360;
+    document.getElementById("halo-group").setAttribute("transform", `translate(540, 495) rotate(${haloAngle.toFixed(2)})`);
+    document.getElementById("halo-group").setAttribute("opacity", isCutaway ? "0.2" : "0.85");
+
+    // Constellation cutaway
+    const conGrp = document.getElementById("constellation-group");
+    conGrp.setAttribute("opacity", st === "constellation_lineart" ? "1" : "0");
+    document.getElementById("constellation-path").setAttribute("stroke-dashoffset", (1200 * (1 - sProg)).toFixed(1));
+
+    // Medallion cutaway
+    const medGrp = document.getElementById("medallion-group");
+    medGrp.setAttribute("opacity", st === "medallion_wheel" ? "1" : "0");
+    const ab = cur.active_badge || 0;
     for (let b = 1; b <= 3; b++) {
       const el = document.getElementById(`badge-${b}`);
       if (el) {
@@ -262,9 +354,12 @@
       }
     }
 
-    // Rotating ornamental halo
-    const haloAngle = (t * 14) % 360;
-    document.getElementById("halo-group").setAttribute("transform", `translate(540, 495) rotate(${haloAngle.toFixed(2)})`);
+    // Book manuscript cutaway
+    const bookEl = document.getElementById("book-overlay");
+    bookEl.style.opacity = st === "book_manuscript_reveal" ? "1" : "0";
+    if (st === "book_manuscript_reveal") {
+      document.getElementById("book-text").textContent = cur.book_text || "";
+    }
 
     // Gentle particle drift
     const circles = document.getElementById("particles").children;

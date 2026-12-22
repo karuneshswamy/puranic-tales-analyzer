@@ -1,5 +1,5 @@
-"""Modular SVG rig and motion-graphic widget builders."""
+"""Modular PNG-layer asset loader for deity rigs and props."""
 
-from .svg_components import build_deity_svg, build_widgets_svg, detect_deity_key
+from .loader import auto_select_palette, detect_deity_key, load_deity_assets, save_deity_asset
 
-__all__ = ["build_deity_svg", "build_widgets_svg", "detect_deity_key"]
+__all__ = ["auto_select_palette", "detect_deity_key", "load_deity_assets", "save_deity_asset"]
