@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import json
 import os
 import re
@@ -64,13 +66,27 @@ def get_audio_duration(audio_path: str) -> float:
 
 def ensure_chromium_installed() -> None:
     """Install Playwright Chromium if the executable is missing (first run on Streamlit Cloud)."""
-    from playwright.sync_api import sync_playwright
+    cache_dir = Path.home() / ".cache" / "ms-playwright"
+    local_win = Path.home() / "AppData" / "Local" / "ms-playwright"
+    has_cache = any(
+        d.exists() and any(d.glob("chromium*"))
+        for d in (cache_dir, local_win)
+    )
+    if not has_cache:
+        subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
 
-    with sync_playwright() as p:
-        exe = p.chromium.executable_path
-        if exe and os.path.exists(exe):
-            return
-    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
+
+def _run_sync_playwright(fn: Callable[[], Any]) -> Any:
+    """Run a sync_playwright function safely even when an asyncio loop is active (e.g. Streamlit)."""
+    try:
+        asyncio.get_running_loop()
+        in_loop = True
+    except RuntimeError:
+        in_loop = False
+    if not in_loop:
+        return fn()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+        return ex.submit(fn).result()
 
 
 def render_preview_png(
@@ -87,15 +103,18 @@ def render_preview_png(
     ensure_chromium_installed()
     from playwright.sync_api import sync_playwright
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-        page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
-        page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
-        page.evaluate("(pl) => { initScene(pl); }", payload)
-        page.evaluate("(sec) => window.renderFrame(sec)", t)
-        png_bytes = page.screenshot(type="png")
-        browser.close()
-    return png_bytes
+    def _do() -> bytes:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+            page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
+            page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
+            page.evaluate("(pl) => { initScene(pl); }", payload)
+            page.evaluate("(sec) => window.renderFrame(sec)", t)
+            png_bytes = page.screenshot(type="png")
+            browser.close()
+        return png_bytes
+
+    return _run_sync_playwright(_do)
 
 
 def render_reel_mp4(
@@ -130,37 +149,41 @@ def render_reel_mp4(
 
     ffmpeg_cmd = [
         "ffmpeg", "-y",
-        "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
+        "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",
         "-i", str(audio_path),
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "20",
         "-c:a", "aac", "-b:a", "192k", "-shortest",
         out_mp4,
     ]
-    ff_proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    ff_proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
 
     try:
-        with sync_playwright() as p:
-            ensure_chromium_installed()
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-            page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
-            page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
-            page.evaluate("(pl) => { initScene(pl); }", payload)
+        ensure_chromium_installed()
 
-            for idx in range(total_frames):
-                t = idx / float(fps)
-                page.evaluate("(sec) => window.renderFrame(sec)", t)
-                png_bytes = page.screenshot(type="png")
-                assert ff_proc.stdin is not None
-                ff_proc.stdin.write(png_bytes)
-                if progress_cb and (idx % max(1, fps // 2) == 0 or idx == total_frames - 1):
-                    progress_cb((idx + 1) / total_frames, f"Rendering frame {idx + 1}/{total_frames}")
+        def _render_frames() -> None:
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+                page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
+                page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
+                page.evaluate("(pl) => { initScene(pl); }", payload)
 
-            browser.close()
+                for idx in range(total_frames):
+                    t = idx / float(fps)
+                    page.evaluate("(sec) => window.renderFrame(sec)", t)
+                    png_bytes = page.screenshot(type="jpeg", quality=92)
+                    assert ff_proc.stdin is not None
+                    ff_proc.stdin.write(png_bytes)
+                    if progress_cb and (idx % max(1, fps // 2) == 0 or idx == total_frames - 1):
+                        progress_cb((idx + 1) / total_frames, f"Rendering frame {idx + 1}/{total_frames}")
+
+                browser.close()
+
+        _run_sync_playwright(_render_frames)
         if ff_proc.stdin:
             ff_proc.stdin.close()
-        _, err = ff_proc.communicate()
+        ff_proc.wait()
         if ff_proc.returncode != 0:
-            raise RuntimeError(f"FFmpeg failed: {err.decode('utf-8', errors='ignore')[-500:]}")
+            raise RuntimeError(f"FFmpeg failed with exit code {ff_proc.returncode}")
     except Exception:
         ff_proc.kill()
         raise
