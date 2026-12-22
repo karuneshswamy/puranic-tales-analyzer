@@ -1,41 +1,30 @@
 # PURANIC TALES — 2D EDITORIAL PUPPET SPEC (@puranic._tales)
 
-## 1. OUTPUT & AUDIO
+## 1. OUTPUT, HOOK & RUNTIME
 - 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
-- **Hook (0.0–3.0s):** Follow `## VISUAL BEAT MAPPING (RETENTION & ENGAGEMENT)` below (Frame 1 mid-action/emotional conflict, no fade-in, no mist-reveal buildup).
+- **Target Runtime & Payoff:** Target 26–34s total (1 punchy benefit line per name/mantra). Deliver hook + all 3 names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room).
+- **Frame 1 Hook (0.0s):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.
+- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). Tie the outro share CTA to someone specific the viewer cares about.
 
 ## 2. BRANDING (Watermark ONLY)
 - **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
 - **Watermark:** `@puranic._tales` — bottom-right safe zone, small white/ivory sans-serif, 55–65% opacity, soft drop shadow.
 
-## 3. STYLE, FACIAL CRAFT & STAGING (Exact Reference Match)
-- **Aesthetic:** Minimalist flat 2D layered vector / paper-cutout editorial shadow-art. Matte flat shapes, subtle grain, NO thick black outlines (thin tinted rim highlights only).
-- **Faces & Eyes (Global Lock):** Slender oval-tapered faces with defined necks (NO wide round heads), subtle two-tone vertical face shading, narrow nose bridge, and visible ears with *kundal* + shoulder-framing hair. Human/divine eyes: crisp, **narrow half-lidded almond white sclera** with upper lash-line covering the top 20–25% of the dark iris (NO blank glowing slits; NO wide/staring eyes). Reserve **glowing amber eyes** strictly for fierce beast/asura avatars and **closed curved lines** for meditating sages. Use emotion-matched thick brows (V-furrowed anger, soft-arched calm, tilted grief), authentic *tilak/tripundra*, and subtle expressive lips (facial hair like mustache/beard applies **only** to characters whose ref explicitly specifies it—never on clean-shaven deities like `[SHIVA]`).
-- **Attractive Heroic 2D Anatomy (Strict Proportions — NO Spindly/Ultra-Thin Limbs):** Render figures with attractive, dignified, athletic graphic-novel proportions (strictly 7.0–7.5 heads tall, NEVER stretched, needle-like, or overly elongated).
-  - **Head & Face:** Small, natural, regal head with a clearly visible neck connecting to defined, broad athletic shoulders (NO tiny pin-heads on huge bodies).
-  - **Torso & Build:** Naturally toned athletic build with a defined, sculpted chest, natural shoulder breadth, and a gentle V-tapered waist. NO stick-figure torsos, NO extremely elongated ribcages, NO pencil-thin waistlines.
-  - **Arms & Limbs:** Natural anatomical width, muscular curvature, and tapered forearms/biceps in true human proportion. Absolutely NO elongated needle arms, NO stick-thin limbs, NO mechanical joint distortions.
-  - **Lower Body:** Substantial, graceful drapery (dhoti/saree) that wraps naturally with realistic fabric folds, tapering naturally toward the calves/ankles, leaving balanced, well-proportioned legs visible with natural foot grounding on the floor plane.
-  - **Rigging:** Seamless, color-matched joints with natural limb bend angles—no exposed white mechanical rings. Hierarchical FK/IK (`hips→torso→arm→hand→prop`), breathing, cloth sway, 3–5s blinks, smooth 8–12 frame ease transitions.
-  - **Hand & Elbow Discipline:** Drive expressive storytelling through **articulated hands with distinct fingers/thumb and graceful mudras** (*Abhaya*, *Gyan*, *Dhyana*, *Anjali*, relaxed weapon grip)—NO flat mittens, rectangular paddles, floating fists, or oval blobs. Keep **elbows tucked naturally low near the ribcage with asymmetric arm poses**—NO mirrored `<>` chicken-wing triangle arms flaring outward and NO rigid 90° horizontal bars across the waist. Ensure clean wrist contact when holding props (*trishula*) or resting hands in meditation.
-- **Environments & Grounding:** Switch real story-specific sets every 1–2 beats (palace halls, fortress gates, moonlit forest, war chariots, palm-leaf scrolls, temple arches, ocean waves)—NO repeating flat mountain ridge backdrops. Anchor every character on solid ground/pedestal/chariot with a shared soft shadow plane (zero floating or cut-off saree/dhoti hems).
-- **Staging, Props & VFX:** Turn dueling characters into 3/4 or side profile facing EACH OTHER with weapons aimed inward (never off-screen/at camera). Vary pose, head tilt, and arm position across consecutive shots (no static sprite reuse). Clean silhouette separation (no overlapping tangents or stray dot artifacts). Ornamental-only rotating sacred-geometry halos (NO literal digits like `14` or `?`). Blend fire, mist, and volumetric rays with soft gradients, smoke, and embers (NO flat zig-zag flames or hard cut-off lines).
-- **Heroic Visual Presence:** Strong crisp ivory/pale-gold rim lighting separating shoulders, crown, and weapons from dark misty backgrounds; flowing capes/sashes with gentle S-curve motion; metallic crown/jewelry highlights as focal points; commanding upright or dynamic 3/4 poses.
+## 3. STYLE, FACIAL CRAFT & RIGGING
+- **Aesthetic:** Minimalist flat 2D layered vector / paper-cutout editorial shadow-art. Matte flat shapes, subtle grain, NO thick black outlines (thin ivory/pale-gold rim highlights only).
+- **Faces & Eyes:** Slender oval-tapered faces with defined necks (NO wide round heads), subtle two-tone vertical shading, narrow nose bridge, visible ears with *kundal*, shoulder-framing hair. Human/divine eyes: crisp, **narrow half-lidded almond white sclera** with upper lash-line covering top 20–25% of dark iris (NO blank glowing slits; NO wide/staring eyes). Reserve **glowing amber eyes** for fierce beast/asura avatars and **closed curved lines** for meditating sages. Emotion-matched thick brows, authentic *tilak/tripundra*, subtle expressive lips; facial hair (mustache/beard) applies **only** to characters whose ref explicitly specifies it—never on clean-shaven deities like `[SHIVA]`.
+- **Heroic 2D Anatomy (7.0–7.5 Heads):** Dignified athletic proportions—small regal head, defined neck, broad shoulders tapering to a gentle V-waist, natural muscular limb width (NO spindly/needle limbs or stick torsos), and substantial draped dhoti/saree folds leaving balanced legs visible.
+- **Rigging & Hygiene:** Keep feet/hips grounded (no vertical bobbing or camera shake; keep ambient life in halo/particles/rim light). Seamless color-matched joints (no exposed white rings), breathing, cloth sway, 3–5s blinks, 8–12 frame ease transitions. Enforce low asymmetric elbows tucked near the ribcage + articulated mudra hands with distinct fingers/thumb (NO mirrored `<>` chicken-wing arms, paddle hands, or floating fists). Strip any unused character/prop refs (e.g., `[SHIVA]`/`trishula`) not in the current script.
+- **Environments & Staging:** Switch real story-specific sets every 1–2 beats (palace halls, moonlit forest, war chariots, temple arches, ocean waves)—NO repeating flat mountains. Anchor characters on solid ground with soft shadow. Turn dueling characters into 3/4 or side profile facing EACH OTHER with weapons aimed inward. Vary pose/head tilt/arm position across shots; ornamental-only rotating halos (NO literal digits); soft-blended fire/mist/rays.
 - **Palette (Pick 1 muted mood, zero neon):** *Slate Mystique* (charcoal/sage fog/ivory rim) | *Cosmic Navy* (midnight indigo/gold-white aura/sandstone) | *Storm Crimson* (burnt-umber/crimson clouds/pale-gold backlight).
-- **Camera:** True 30 FPS 3-layer parallax, slow push-ins, mist cross-dissolves, impact-only micro-shake.
 
 ## 4. CONTINUITY
 - Identical face, crown, tilak, palette, ornaments, and weapons per character across all angles. Preserve screen direction and eyelines.
 
-## 5. CAPTIONS (Editorial Serif Small-Caps)
-- Roman Hinglish uppercase/small-caps ONLY (NO Devanagari/Urdu). `Cinzel` / `Cormorant Garamond`, pure white/ivory, 34–42px, wide tracking, soft dark drop shadow. Optional subtle italic or pale-gold emphasis on 1 key word/line. Zero outlines, boxes, bounce, or karaoke fill.
-- Fixed centered lower-third (`y=1300–1440px`, unaffected by shake/parallax) over a **feathered dark gradient scrim** (25–35% opacity, no hard box). 2–5 words/screen, synced to voiceover.
-- **Strict Audio-Locked Sync (NO Uniform Timing):** NEVER split captions into equal durations or estimate timing from word count. Derive every caption's `start` and `end` time directly from the **actual spoken waveform / word-level timestamps** of the attached MP3 (`{audio_duration}`).
-- **Fast / Slow / Pause Handling:**
-  * *Fast narration:* Advance/swap 2–4 word chunks immediately at the exact spoken frame (zero lag behind fast bursts).
-  * *Slow / dramatic pacing:* Stretch the caption's visible hold naturally until the last syllable of that chunk finishes (never cut off early or switch ahead of the voice).
-  * *Silent pauses / breaths (>0.4s):* **Hide or clear captions completely** during silence/pauses, then snap the next line ON at the exact millisecond speech resumes—never keep stale text sitting over silence or drift cumulative timing.
-- **Cumulative Drift Prevention:** Re-anchor every sentence to its true MP3 onset timestamp so minor millisecond differences never compound toward the end of the reel. Use word-level timestamps (or SRT/ASS generated via local Whisper/`faster-whisper` forced alignment if attached) when driving final render timing.
+## 5. CAPTIONS & SRT LOCK
+- **UPPERCASE Roman Hinglish ONLY** (NO Devanagari/Urdu). `Cinzel` / `Cormorant Garamond`, pure white/ivory, 34–42px, wide tracking, soft dark drop shadow, optional pale-gold emphasis on 1 key word/line. Zero outlines, boxes, bounce, or karaoke fill.
+- Fixed centered lower-third (`y=1300–1440px`, unaffected by camera) over a **feathered dark gradient scrim** (25–35% opacity). **2–4 words/screen** to prevent wrapping.
+- **SRT & Duration Lock:** Sync Sections 1, 5, and 6 to the exact MP3/SRT end time (`{audio_duration}`). Drive timing strictly from actual spoken waveform / SRT timestamps—forbid uniform stretching, scaling, or re-timing. Clear captions completely on silent pauses (`>0.4s`) and snap ON at exact speech onset.
 
 ## 6. CHARACTER REFERENCES
 - **Title:** {story_title}
@@ -45,13 +34,11 @@
 ## 7. STORY SCRIPT
 {story_script}
 
-## VISUAL BEAT MAPPING (RETENTION & ENGAGEMENT)
-- **0.0–3.0s Hook Beat:** Frame 1 mid-action/emotional conflict, no fade-in, no mist-reveal buildup.
-- **0.0–10.0s Opening Pace:** Micro-shift every **2.0–2.5s**.
-- **After 10.0s Mid-Reel Pace:** Micro-shift every **2.5–4.0s**.
-- **Key Story Beats:** Retention Anchor (`8–12s`), Mid-Story Escalation, Hero Frame (Share/Save Beat), and Outro Beat (Final `3–4s`).
-- **Internal Pre-Render Check:** Confirm zero static holds `>2.5s` in the first `10s` or `>4s` afterward before rendering.
+## VISUAL BEAT MAPPING (PACING)
+- **0.0–10.0s:** Micro-shift every **2.0–2.5s** (`1.0x→1.05x` push-in, rim-light warmth shift, subtle glowing emblem above captions).
+- **After 10.0s:** Shift every **2.5–4.0s**.
+- **Internal Pre-Render Check:** Confirm zero static holds `>2.5s` in the first `10s` or `>4s` afterward.
 
 ## 8. DELIVERY & QC
-- Beat split → lock refs → storyboard → animate → audio/caption sync → QC (serene handsome facial craft, lush organic jata hair, natural draped folds, articulated mudra hands with relaxed asymmetric low elbows [no chicken-wing arms or paddle hands], exact audio-locked caption sync [fast/slow matched, hidden on >0.4s pauses, zero cumulative drift], attractive heroic 7-7.5 heads proportions [NO ultra-thin/spindly/stretched characters], natural limb width & defined necks, grounded feet, inward combat weapons, half-lidded regal eyes, varied poses, changing sets, blended flames, clean silhouettes, ornamental halos, dark caption scrim, watermark-only `@puranic._tales`, no SFX/BGM).
+- Beat split → lock refs → storyboard → animate → audio/SRT sync → QC (Frame-1 calm rim-lit deity hook, grounded feet/hips with no bobbing/camera shake, low asymmetric elbows + articulated mudra hands, clean-shaven deity locks, 7–7.5 head proportions, half-lidded regal eyes, varied poses/sets, unused refs stripped, UPPERCASE Roman Hinglish 2–4 words/screen synced to exact MP3/SRT end time with `>0.4s` pauses cleared, watermark-only `@puranic._tales`, no SFX/BGM).
 - Output ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption`).
