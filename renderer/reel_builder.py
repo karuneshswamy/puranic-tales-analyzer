@@ -62,6 +62,17 @@ def get_audio_duration(audio_path: str) -> float:
         return 30.0
 
 
+def ensure_chromium_installed() -> None:
+    """Install Playwright Chromium if the executable is missing (first run on Streamlit Cloud)."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        exe = p.chromium.executable_path
+        if exe and os.path.exists(exe):
+            return
+    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
+
+
 def render_preview_png(
     payload: dict,
     t: float = 0.5,
@@ -73,14 +84,11 @@ def render_preview_png(
     if not ok:
         raise RuntimeError(msg)
 
+    ensure_chromium_installed()
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        try:
-            browser = p.chromium.launch(headless=True)
-        except Exception:
-            subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
-            browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
         page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
         page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
         page.evaluate("(pl) => { initScene(pl); }", payload)
@@ -132,7 +140,8 @@ def render_reel_mp4(
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            ensure_chromium_installed()
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
             page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
             page.evaluate("(pl) => { initScene(pl); }", payload)
