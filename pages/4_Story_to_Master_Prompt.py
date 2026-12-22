@@ -104,8 +104,11 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
 
 @st.cache_data(show_spinner=False)
 def _load_scriptwriter_prompt() -> str:
-    sw_path = Path(__file__).resolve().parent.parent / "data" / "scriptwriter_prompt.txt"
-    return sw_path.read_text(encoding="utf-8") if sw_path.exists() else ""
+    sw_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "scriptwriter_prompt.txt")
+    if os.path.exists(sw_path):
+        with open(sw_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return ""
 
 
 with st.expander("📝 Copyable Scriptwriter Prompt (3 Names / Mantras)", expanded=False):
