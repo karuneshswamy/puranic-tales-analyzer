@@ -149,10 +149,10 @@ def _map_clauses_to_speech_segments(
         seg_start, seg_end = speech_segs[seg_idx]
         c_start = max(prev_end, seg_cursor)
         if idx == len(clauses) - 1:
-            c_end = max(c_start + 0.20, speech_segs[-1][1])
+            c_end = min(speech_segs[-1][1], c_start + max(1.2, ch_dur) + 0.25)
         else:
-            c_end = min(seg_end, c_start + ch_dur)
-            c_end = max(c_start + 0.20, min(seg_end, c_end))
+            c_end = min(seg_end, c_start + max(0.70, ch_dur))
+            c_end = max(min(seg_end, c_start + 0.70), c_end)
 
         seg_cursor = c_end
         if seg_cursor >= seg_end - 0.01 and seg_idx < len(speech_segs) - 1:
