@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Callable
 
@@ -75,7 +76,11 @@ def render_preview_png(
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception:
+            subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
+            browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=width / 1080.0)
         page.goto(TEMPLATE_PATH.as_uri(), wait_until="networkidle")
         page.evaluate("(pl) => { initScene(pl); }", payload)
