@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Puranic Tales — Reel Renderer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0b0e17;
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  }
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0b0e17;
+  }
+  #camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 42%;
+    will-change: transform;
+  }
+  #bg-svg, #deity-svg {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+  }
+  #caption-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1220px;
+    height: 320px;
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 7, 12, 0) 0%,
+      rgba(5, 7, 12, 0.34) 45%,
+      rgba(5, 7, 12, 0.34) 65%,
+      rgba(5, 7, 12, 0) 100%
+    );
+    pointer-events: none;
+    opacity: 0;
+  }
+  #caption-box {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    top: 1300px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  #caption-text {
+    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #F7F4EC;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+  #caption-text .accent {
+    color: #E8C76A;
+  }
+  #watermark {
+    position: absolute;
+    right: 48px;
+    bottom: 64px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(242, 236, 225, 0.60);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <svg id="bg-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="stopTop" offset="0%" stop-color="#0B0E17" />
+          <stop id="stopMid" offset="52%" stop-color="#172033" />
+          <stop id="stopBot" offset="100%" stop-color="#090C14" />
+        </linearGradient>
+        <radialGradient id="auraGrad" cx="50%" cy="40%" r="45%">
+          <stop id="auraCore" offset="0%" stop-color="#F2DFB2" stop-opacity="0.28" />
+          <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.08" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="rayGrad" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stop-color="#F5E6C4" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#F5E6C4" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="1080" height="1920" fill="url(#skyGrad)" />
+      <rect width="1080" height="1920" fill="url(#auraGrad)" />
+      <g id="god-rays" opacity="0.65">
+        <polygon points="220,0 410,0 640,1450 310,1450" fill="url(#rayGrad)" />
+        <polygon points="560,0 740,0 920,1500 660,1500" fill="url(#rayGrad)" />
+      </g>
+      <g id="particles"></g>
+      <!-- Grounded floor plane & soft shadow -->
+      <ellipse cx="540" cy="1475" rx="280" ry="34" fill="#04060B" opacity="0.65" />
+    </svg>
+
+    <svg id="deity-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="rimGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#F2DFB2" flood-opacity="0.45" />
+        </filter>
+      </defs>
+      <!-- Rotating ornamental halo (centered behind head at 540, 495) -->
+      <g id="halo-group" transform="translate(540, 495)">
+        <circle r="185" fill="none" stroke="#E8C76A" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="14 10" />
+        <circle r="152" fill="none" stroke="#F2ECE1" stroke-width="1" stroke-opacity="0.30" />
+        <circle r="218" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="4 14" />
+      </g>
+
+      <!-- Grounded 7.2-head athletic deity silhouette (feet anchored at y=1470, NO bobbing) -->
+      <g id="deity-body" filter="url(#rimGlow)">
+        <!-- Subtle emblem above captions (pulsed on micro-shifts) -->
+        <g id="emblem-pulse" transform="translate(540, 1210)" opacity="0.35">
+          <polygon points="0,-16 12,0 0,16 -12,0" fill="none" stroke="#E8C76A" stroke-width="1.5" />
+        </g>
+
+        <!-- Draped dhoti / lower body grounded at y=1470 -->
+        <path d="M465,860 L615,860 L645,1450 L575,1468 L545,1120 L515,1468 L435,1450 Z" fill="#182032" stroke="#E8C76A" stroke-opacity="0.45" stroke-width="1.5" />
+        <!-- Grounded feet -->
+        <ellipse cx="475" cy="1468" rx="34" ry="11" fill="#121826" />
+        <ellipse cx="605" cy="1468" rx="34" ry="11" fill="#121826" />
+
+        <!-- Sculpted V-tapered torso -->
+        <path d="M430,595 Q540,575 650,595 L615,865 L465,865 Z" fill="#1D273D" stroke="#F2DFB2" stroke-opacity="0.50" stroke-width="1.6" />
+        <!-- Flowing uttariya / sash (cloth sway) -->
+        <path id="sash-cloth" d="M435,605 Q510,730 620,835 Q645,940 610,1080" fill="none" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round" />
+
+        <!-- Low asymmetric arms (elbows tucked near ribcage, articulated mudra hands) -->
+        <path d="M435,605 Q405,720 445,800 Q475,835 510,805" fill="none" stroke="#1D273D" stroke-width="30" stroke-linecap="round" />
+        <path d="M645,605 Q675,710 640,785 Q615,815 585,785" fill="none" stroke="#1D273D" stroke-width="30" stroke-linecap="round" />
+
+        <!-- Neck & slender oval-tapered head -->
+        <rect x="520" y="545" width="40" height="55" rx="14" fill="#232E47" />
+        <path d="M492,465 Q540,435 588,465 Q594,525 540,560 Q486,525 492,465 Z" fill="#26334F" stroke="#F2DFB2" stroke-opacity="0.55" stroke-width="1.5" />
+        <!-- Crown / Jata topknot -->
+        <path d="M505,455 Q540,395 575,455 Z" fill="#151C2C" stroke="#E8C76A" stroke-opacity="0.65" stroke-width="1.5" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="caption-scrim"></div>
+  <div id="caption-box"><div id="caption-text"></div></div>
+  <div id="watermark">@puranic._tales</div>
+</div>
+
+<script>
+  window.__PAYLOAD__ = window.__PAYLOAD__ || {
+    duration: 30,
+    palette: "Slate Mystique",
+    watermark: "@puranic._tales",
+    srt_cues: []
+  };
+
+  const PALETTES = {
+    "Slate Mystique": { top: "#0B0E17", mid: "#1B2436", bot: "#07090F", aura: "#F2DFB2" },
+    "Cosmic Navy":    { top: "#070B18", mid: "#142142", bot: "#050711", aura: "#E8C76A" },
+    "Storm Crimson":  { top: "#140A0E", mid: "#2E151B", bot: "#0A0507", aura: "#F0C896" }
+  };
+
+  function initScene(payload) {
+    window.__PAYLOAD__ = payload || window.__PAYLOAD__;
+    const p = PALETTES[window.__PAYLOAD__.palette] || PALETTES["Slate Mystique"];
+    document.getElementById("stopTop").setAttribute("stop-color", p.top);
+    document.getElementById("stopMid").setAttribute("stop-color", p.mid);
+    document.getElementById("stopBot").setAttribute("stop-color", p.bot);
+    document.getElementById("auraCore").setAttribute("stop-color", p.aura);
+    document.getElementById("watermark").textContent = window.__PAYLOAD__.watermark || "@puranic._tales";
+
+    const pGroup = document.getElementById("particles");
+    pGroup.innerHTML = "";
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      const x = ((i * 197) % 1000) + 40;
+      const y = ((i * 313) % 1400) + 80;
+      const r = (i % 3) + 1.2;
+      c.setAttribute("cx", x);
+      c.setAttribute("cy", y);
+      c.setAttribute("r", r);
+      c.setAttribute("fill", p.aura);
+      c.setAttribute("opacity", (0.18 + (i % 4) * 0.08).toFixed(2));
+      c.dataset.baseY = y;
+      c.dataset.speed = 6 + (i % 5) * 3;
+      pGroup.appendChild(c);
+    }
+  }
+
+  function formatCaptionHtml(text) {
+    const words = (text || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 2) return words.join(" ");
+    const mid = Math.floor(words.length / 2);
+    return words.map((w, i) => i === mid ? `<span class="accent">${w}</span>` : w).join(" ");
+  }
+
+  window.renderFrame = function(t) {
+    const payload = window.__PAYLOAD__;
+    const dur = Math.max(1, payload.duration || 30);
+    const prog = Math.min(1, Math.max(0, t / dur));
+
+    // Micro-shifts: 2.0-2.5s in first 10s, 2.5-4.0s after 10s (1.0x -> 1.05x push-in)
+    const camScale = 1.0 + 0.05 * prog;
+    document.getElementById("camera").style.transform = `scale(${camScale.toFixed(4)})`;
+
+    // Rotating ornamental halo (deterministic)
+    const haloAngle = (t * 14) % 360;
+    document.getElementById("halo-group").setAttribute("transform", `translate(540, 495) rotate(${haloAngle.toFixed(2)})`);
+
+    // Subtle emblem pulse every ~2.2s in first 10s, ~3.2s afterward
+    const period = t <= 10 ? 2.2 : 3.2;
+    const pulse = 0.25 + 0.35 * Math.abs(Math.sin((Math.PI * t) / period));
+    document.getElementById("emblem-pulse").setAttribute("opacity", pulse.toFixed(2));
+
+    // Gentle particle drift
+    const circles = document.getElementById("particles").children;
+    for (let i = 0; i < circles.length; i++) {
+      const c = circles[i];
+      const baseY = parseFloat(c.dataset.baseY);
+      const speed = parseFloat(c.dataset.speed);
+      const ny = ((baseY - t * speed) % 1450 + 1450) % 1450;
+      c.setAttribute("cy", ny.toFixed(1));
+    }
+
+    // Exact SRT caption lookup (blank during silent gaps)
+    const cues = payload.srt_cues || [];
+    let activeText = "";
+    for (let i = 0; i < cues.length; i++) {
+      if (t >= cues[i].start && t <= cues[i].end) {
+        activeText = cues[i].text;
+        break;
+      }
+    }
+    const capEl = document.getElementById("caption-text");
+    const scrimEl = document.getElementById("caption-scrim");
+    if (activeText) {
+      capEl.innerHTML = formatCaptionHtml(activeText);
+      scrimEl.style.opacity = "1";
+    } else {
+      capEl.innerHTML = "";
+      scrimEl.style.opacity = "0";
+    }
+  };
+
+  initScene(window.__PAYLOAD__);
+  window.renderFrame(0);
+</script>
+</body>
+</html>
