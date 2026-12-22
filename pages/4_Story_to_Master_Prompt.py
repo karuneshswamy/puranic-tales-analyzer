@@ -102,6 +102,16 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
 
+@st.cache_data(show_spinner=False)
+def _load_scriptwriter_prompt() -> str:
+    sw_path = Path(__file__).resolve().parent.parent / "data" / "scriptwriter_prompt.txt"
+    return sw_path.read_text(encoding="utf-8") if sw_path.exists() else ""
+
+
+with st.expander("📝 Copyable Scriptwriter Prompt (3 Names / Mantras)", expanded=False):
+    st.code(_load_scriptwriter_prompt(), language="markdown")
+
+
 with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local)", expanded=False):
     srt_audio = st.file_uploader("Upload Voiceover Audio (.mp3, .wav, .m4a)", type=["mp3", "wav", "m4a"], key="p4_srt_audio")
     sc1, sc2 = st.columns(2)
