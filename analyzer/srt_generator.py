@@ -333,8 +333,7 @@ def generate_synced_srt(
             best_of=1,
             temperature=0.0,
             condition_on_previous_text=False,
-            vad_filter=True,
-            vad_parameters=dict(min_silence_duration_ms=350, speech_pad_ms=200),
+            vad_filter=False,
             word_timestamps=True,
             initial_prompt=init_prompt,
         )
@@ -373,12 +372,14 @@ def generate_synced_srt(
         if not all_words:
             raise RuntimeError("faster-whisper returned 0 word timestamps.")
         # Map clauses proportionally onto actual spoken word timestamps (preserving >0.40s pauses)
+        total_dur = _get_audio_duration(audio_path)
         w_segs: list[tuple[float, float]] = []
-        seg_s = all_words[0]["start"]
+        seg_s = 0.0 if all_words[0]["start"] <= 0.40 else all_words[0]["start"]
         for i, w in enumerate(all_words):
             nxt = all_words[i + 1] if i + 1 < len(all_words) else None
             if nxt is None or (nxt["start"] - w["end"]) > 0.40:
-                w_segs.append((seg_s, max(seg_s + 0.20, w["end"])))
+                end_t = total_dur if (nxt is None and (total_dur - w["end"]) <= 0.40) else max(seg_s + 0.20, w["end"])
+                w_segs.append((seg_s, end_t))
                 if nxt is not None:
                     seg_s = nxt["start"]
         srt_content = _map_clauses_to_speech_segments(clauses, w_segs)
