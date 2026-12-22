@@ -50,25 +50,29 @@ def _get_audio_duration(audio_path: str) -> float:
         return 30.0
 
 
-def _split_script_into_clauses(script_text: str) -> list[str]:
-    """Split script_text into exact unbroken sentences/clauses (split commas only if >8 words)."""
+def _split_script_into_clauses(script_text: str, max_words: int = 5) -> list[str]:
+    """Split script_text into 2-5 word Reels-ready chunks respecting punctuation."""
     norm = re.sub(r"\s+", " ", (script_text or "").strip())
     if not norm:
         return []
-    raw_sents = re.split(r"(?<=[.!?।—])\s+", norm)
-    clauses: list[str] = []
-    for sent in raw_sents:
-        sent = sent.strip()
-        if not sent:
+    raw_parts = re.split(r"(?<=[.!?।—,;])\s+", norm)
+    chunks: list[str] = []
+    for part in raw_parts:
+        words = part.strip().split()
+        if not words:
             continue
-        if len(sent.split()) > 8:
-            sub_parts = re.split(r"(?<=[,;])\s+", sent)
-            for sp in sub_parts:
-                if sp.strip():
-                    clauses.append(sp.strip())
-        else:
-            clauses.append(sent)
-    return clauses
+        i = 0
+        while i < len(words):
+            rem = len(words) - i
+            if rem <= max_words:
+                chunks.append(" ".join(words[i:]))
+                break
+            take = max_words
+            if rem - take == 1 and max_words >= 3:
+                take = max_words - 1  # avoid 1-word orphan
+            chunks.append(" ".join(words[i : i + take]))
+            i += take
+    return chunks
 
 
 def _map_clauses_to_speech_segments(
@@ -86,10 +90,11 @@ def _map_clauses_to_speech_segments(
     seg_idx = 0
     seg_cursor = speech_segs[0][0]
 
-    for clause in clauses:
+    prev_end = 0.0
+    for idx, clause in enumerate(clauses):
         wc = max(1, len(clause.split()))
         ch_dur = (wc / max(1, total_word_cnt)) * total_speech_dur
-        c_start = seg_cursor
+        c_start = max(prev_end, seg_cursor)
         rem = ch_dur
         while rem > 0.01 and seg_idx < len(speech_segs):
             avail = speech_segs[seg_idx][1] - seg_cursor
@@ -101,7 +106,11 @@ def _map_clauses_to_speech_segments(
                 seg_idx += 1
                 if seg_idx < len(speech_segs):
                     seg_cursor = speech_segs[seg_idx][0]
-        c_end = max(c_start + 0.25, seg_cursor)
+        if idx == len(clauses) - 1:
+            c_end = max(c_start + 0.25, speech_segs[-1][1])
+        else:
+            c_end = max(c_start + 0.25, seg_cursor)
+        prev_end = c_end
         cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{clause}\n")
         cue_idx += 1
     return "\n".join(cues).strip()
@@ -128,7 +137,7 @@ def _generate_fast_ffmpeg_srt(
     """Instant (<1s) SRT using ffmpeg silencedetect + exact unbroken script clauses."""
     t0 = time.perf_counter()
     total_dur = _get_audio_duration(audio_path)
-    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-26dB:d=0.40", "-f", "null", "-"]
+    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-35dB:d=0.40", "-f", "null", "-"]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     silences: list[tuple[float, float]] = []
