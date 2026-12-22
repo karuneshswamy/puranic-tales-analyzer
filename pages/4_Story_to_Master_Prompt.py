@@ -16,8 +16,38 @@ from analyzer.viral_batch_extractor import _load_master_prompt
 
 st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
 
-st.title("🎬 Story → Master Prompt Generator")
-st.caption("100% local • Paste any Roman Hinglish story script and inject it directly into `data/master_prompt.txt`")
+from utils.ui_theme import apply_puranic_theme
+apply_puranic_theme()
+
+st.markdown(
+    """
+    <div class="pt-hero">
+      <h1>Puranic tales</h1>
+      <div class="pt-hero-divider"></div>
+      <p>Story → Master Prompt Generator • @puranic._tales</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+try:
+    import streamlit_antd_components as sac
+    _has_script = bool(st.session_state.get("p4_story_script", "").strip())
+    _has_srt = bool(st.session_state.get("p4_synced_srt"))
+    _step_idx = 2 if _has_srt else (1 if _has_script else 0)
+    sac.steps(
+        items=[
+            sac.StepsItem(title="Script & Audio"),
+            sac.StepsItem(title="SRT Sync"),
+            sac.StepsItem(title="Master Prompt"),
+            sac.StepsItem(title="Publish Kit"),
+        ],
+        index=_step_idx,
+        color="#D4AF37",
+        size="sm",
+    )
+except Exception:
+    pass
 
 
 def _extract_character_refs_from_master(master_text: str) -> dict[str, tuple[str, str]]:

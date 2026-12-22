@@ -434,18 +434,26 @@ def main() -> None:
         initial_sidebar_state="collapsed",
     )
     inject_dark_studio_css()
+    from utils.ui_theme import apply_puranic_theme
+    apply_puranic_theme()
     rules = load_rules()
 
     st.markdown(
         """
-        <div class="hero-header">
-            <h1 class="hero-title">Puranic tales</h1>
-            <div class="hero-divider"></div>
-            <p class="hero-caption">@puranic._tales — 2D Editorial Reel Studio</p>
+        <div class="pt-hero">
+            <h1>Puranic tales</h1>
+            <div class="pt-hero-divider"></div>
+            <p>@puranic._tales — 2D Editorial Reel Studio</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    nav1, nav2 = st.columns(2)
+    with nav1:
+        st.page_link("pages/4_Story_to_Master_Prompt.py", label="🎬 Story → Master Prompt", use_container_width=True)
+    with nav2:
+        st.page_link("pages/2_Viral_Reel_Extractor.py", label="🎞️ Viral Reel Extractor", use_container_width=True)
 
     ffmpeg_ok, ffmpeg_info = check_ffmpeg_available()
     if not ffmpeg_ok:
