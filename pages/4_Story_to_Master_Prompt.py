@@ -234,7 +234,9 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
         injected_block = "\n".join(refs_lines).strip() or "- (No specific character refs detected)"
-        clean_title = reel_title.strip() or cleaned_script.splitlines()[0][:60]
+        first_line = cleaned_script.splitlines()[0].strip()
+        auto_title = first_line[:60].rsplit(" ", 1)[0] if len(first_line) > 60 and " " in first_line[:60] else first_line[:60]
+        clean_title = reel_title.strip() or auto_title
         dur_str = f"{est_duration:.1f}s"
 
         def _detect_reel_mode(txt: str) -> str:
