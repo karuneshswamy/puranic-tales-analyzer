@@ -12,6 +12,12 @@ from pathlib import Path
 from typing import Any
 
 _SRT_MODEL_CACHE: dict[str, Any] = {}
+_LAST_TIMING_STATUS: str = ""
+
+
+def get_last_timing_status() -> str:
+    """Return human-readable timing mode and pause count from the last SRT run."""
+    return _LAST_TIMING_STATUS
 
 
 def _get_srt_model(model_size: str) -> Any:
@@ -55,7 +61,7 @@ def _split_script_into_clauses(script_text: str, max_words: int = 5) -> list[str
     norm = re.sub(r"\s+", " ", (script_text or "").strip())
     if not norm:
         return []
-    raw_parts = re.split(r"(?<=[.!?।—,;])\s+", norm)
+    raw_parts = re.split(r"(?<=[.!?।—:;,…])\s+", norm)
     chunks: list[str] = []
     for part in raw_parts:
         words = part.strip().split()
@@ -129,15 +135,68 @@ def _verify_srt_uses_only_script_words(srt_content: str, script_text: str) -> No
                     raise ValueError(f"SRT safety check failed: unexpected word {w!r} not in script_text.")
 
 
+def _detect_pauses_numpy_rms(audio_path: str, min_silence_sec: float = 0.35, rms_thresh: float = 0.015) -> tuple[list[tuple[float, float]], float]:
+    """Detect active speech segments using 50ms RMS energy on 16kHz float32 PCM."""
+    import numpy as np
+
+    tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(audio_path), "-ar", "16000", "-ac", "1", "-sample_fmt", "s16", "-loglevel", "error", tmp_wav],
+            check=True,
+        )
+        arr = _load_wav_float32(tmp_wav)
+    finally:
+        if os.path.exists(tmp_wav):
+            os.remove(tmp_wav)
+
+    sr = 16000
+    total_dur = len(arr) / sr if len(arr) else _get_audio_duration(audio_path)
+    win = int(0.05 * sr)  # 50ms
+    if len(arr) < win:
+        return [(0.0, max(0.5, total_dur))], total_dur
+
+    n_frames = len(arr) // win
+    frames = arr[: n_frames * win].reshape(n_frames, win)
+    rms = np.sqrt(np.mean(frames * frames, axis=1))
+    is_speech = rms >= rms_thresh
+
+    speech_segs: list[tuple[float, float]] = []
+    min_sil_frames = max(1, int(round(min_silence_sec / 0.05)))
+    in_speech = False
+    seg_start = 0.0
+    sil_run = 0
+    for idx, sp in enumerate(is_speech):
+        t = idx * 0.05
+        if sp:
+            if not in_speech:
+                in_speech = True
+                seg_start = t
+            sil_run = 0
+        else:
+            if in_speech:
+                sil_run += 1
+                if sil_run >= min_sil_frames:
+                    seg_end = (idx - sil_run + 1) * 0.05
+                    if seg_end - seg_start >= 0.15:
+                        speech_segs.append((seg_start, seg_end))
+                    in_speech = False
+                    sil_run = 0
+    if in_speech:
+        speech_segs.append((seg_start, total_dur))
+    return (speech_segs or [(0.0, total_dur)]), total_dur
+
+
 def _generate_fast_ffmpeg_srt(
     audio_path: str,
     script_text: str,
     max_words: int = 4,
 ) -> tuple[str, str]:
-    """Instant (<1s) SRT using ffmpeg silencedetect + exact unbroken script clauses."""
+    """Instant (<1s) SRT using ffmpeg silencedetect + NumPy RMS fallback + exact script clauses."""
+    global _LAST_TIMING_STATUS
     t0 = time.perf_counter()
     total_dur = _get_audio_duration(audio_path)
-    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-35dB:d=0.40", "-f", "null", "-"]
+    cmd = ["ffmpeg", "-i", str(audio_path), "-af", "silencedetect=noise=-30dB:d=0.35", "-f", "null", "-"]
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     silences: list[tuple[float, float]] = []
@@ -161,8 +220,16 @@ def _generate_fast_ffmpeg_srt(
         pos = max(pos, s_end)
     if total_dur - pos >= 0.15:
         speech_segs.append((pos, total_dur))
-    if not speech_segs:
-        speech_segs = [(0.0, total_dur)]
+
+    if silences and speech_segs:
+        _LAST_TIMING_STATUS = f"Timing: ffmpeg silencedetect ({len(silences)} pauses cleared, {len(speech_segs)} speech segments)"
+    else:
+        speech_segs, total_dur = _detect_pauses_numpy_rms(audio_path, min_silence_sec=0.35)
+        n_pauses = max(0, len(speech_segs) - 1)
+        if n_pauses > 0:
+            _LAST_TIMING_STATUS = f"Timing: NumPy RMS energy ({n_pauses} pauses cleared, {len(speech_segs)} speech segments)"
+        else:
+            _LAST_TIMING_STATUS = "Timing: uniform fallback (0 pauses >0.35s detected)"
 
     clauses = _split_script_into_clauses(script_text)
     srt_content = _map_clauses_to_speech_segments(clauses, speech_segs)
@@ -256,6 +323,8 @@ def generate_synced_srt(
                 seg_s = nxt["start"]
     srt_content = _map_clauses_to_speech_segments(clauses, w_segs)
     _verify_srt_uses_only_script_words(srt_content, script_text)
+    global _LAST_TIMING_STATUS
+    _LAST_TIMING_STATUS = f"Timing: Whisper VAD ({max(0, len(w_segs) - 1)} pauses cleared, {len(w_segs)} speech segments)"
     srt_path = str(Path(audio_path).with_suffix(".srt"))
     Path(srt_path).write_text(srt_content, encoding="utf-8")
     return srt_content, srt_path

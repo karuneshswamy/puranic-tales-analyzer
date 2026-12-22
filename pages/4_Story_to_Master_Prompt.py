@@ -133,9 +133,13 @@ with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local)", expanded
                         model_size=srt_whisper_size,
                         mode=mode_val,
                     )
+                    from analyzer.srt_generator import get_last_timing_status
                     st.session_state["p4_synced_srt"] = srt_txt
+                    st.session_state["p4_srt_status"] = get_last_timing_status()
 
     if st.session_state.get("p4_synced_srt"):
+        if st.session_state.get("p4_srt_status"):
+            st.caption(st.session_state["p4_srt_status"])
         st.download_button(
             label="📥 Download synced.srt",
             data=st.session_state["p4_synced_srt"],
