@@ -100,22 +100,24 @@ def _map_clauses_to_speech_segments(
     for idx, clause in enumerate(clauses):
         wc = max(1, len(clause.split()))
         ch_dur = (wc / max(1, total_word_cnt)) * total_speech_dur
+
+        while seg_idx < len(speech_segs) - 1 and (speech_segs[seg_idx][1] - seg_cursor) < 0.15:
+            seg_idx += 1
+            seg_cursor = speech_segs[seg_idx][0]
+
+        seg_start, seg_end = speech_segs[seg_idx]
         c_start = max(prev_end, seg_cursor)
-        rem = ch_dur
-        while rem > 0.01 and seg_idx < len(speech_segs):
-            avail = speech_segs[seg_idx][1] - seg_cursor
-            if rem <= avail:
-                seg_cursor += rem
-                rem = 0.0
-            else:
-                rem -= avail
-                seg_idx += 1
-                if seg_idx < len(speech_segs):
-                    seg_cursor = speech_segs[seg_idx][0]
         if idx == len(clauses) - 1:
-            c_end = max(c_start + 0.25, speech_segs[-1][1])
+            c_end = max(c_start + 0.20, speech_segs[-1][1])
         else:
-            c_end = max(c_start + 0.25, seg_cursor)
+            c_end = min(seg_end, c_start + ch_dur)
+            c_end = max(c_start + 0.20, min(seg_end, c_end))
+
+        seg_cursor = c_end
+        if seg_cursor >= seg_end - 0.01 and seg_idx < len(speech_segs) - 1:
+            seg_idx += 1
+            seg_cursor = speech_segs[seg_idx][0]
+
         prev_end = c_end
         cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{clause}\n")
         cue_idx += 1
