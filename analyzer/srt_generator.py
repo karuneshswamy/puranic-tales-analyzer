@@ -55,7 +55,7 @@ def _split_script_into_clauses(script_text: str) -> list[str]:
     norm = re.sub(r"\s+", " ", (script_text or "").strip())
     if not norm:
         return []
-    raw_sents = re.split(r"(?<=[.!?—])\s+", norm)
+    raw_sents = re.split(r"(?<=[.!?।—])\s+", norm)
     clauses: list[str] = []
     for sent in raw_sents:
         sent = sent.strip()
@@ -102,9 +102,22 @@ def _map_clauses_to_speech_segments(
                 if seg_idx < len(speech_segs):
                     seg_cursor = speech_segs[seg_idx][0]
         c_end = max(c_start + 0.25, seg_cursor)
-        cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{clause.upper()}\n")
+        cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{clause}\n")
         cue_idx += 1
     return "\n".join(cues).strip()
+
+
+def _verify_srt_uses_only_script_words(srt_content: str, script_text: str) -> None:
+    """Hard safety check: ensure every word in SRT comes strictly from script_text."""
+    script_words = set(re.findall(r"\S+", script_text.lower()))
+    for block in srt_content.strip().split("\n\n"):
+        lines = block.strip().splitlines()
+        if len(lines) < 3:
+            continue
+        for line in lines[2:]:
+            for w in re.findall(r"\S+", line.lower()):
+                if w not in script_words:
+                    raise ValueError(f"SRT safety check failed: unexpected word {w!r} not in script_text.")
 
 
 def _generate_fast_ffmpeg_srt(
@@ -144,6 +157,7 @@ def _generate_fast_ffmpeg_srt(
 
     clauses = _split_script_into_clauses(script_text)
     srt_content = _map_clauses_to_speech_segments(clauses, speech_segs)
+    _verify_srt_uses_only_script_words(srt_content, script_text)
     srt_path = str(Path(audio_path).with_suffix(".srt"))
     Path(srt_path).write_text(srt_content, encoding="utf-8")
     print(f"[srt_generator] fast_ffmpeg_srt: {time.perf_counter() - t0:.2f}s")
@@ -167,7 +181,9 @@ def generate_synced_srt(
     mode: str = "whisper",
 ) -> tuple[str, str]:
     """Generate pause-aware SRT via Ultra-Fast ffmpeg ('fast') or faster-whisper ('whisper')."""
-    if mode == "fast" and (script_text or "").strip():
+    if not (script_text or "").strip():
+        raise ValueError("script_text is required: raw Whisper transcripts are never written to SRT.")
+    if mode == "fast":
         return _generate_fast_ffmpeg_srt(audio_path, script_text=script_text, max_words=max_words)
 
     tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
@@ -217,35 +233,20 @@ def generate_synced_srt(
                     all_words.append({"word": txt, "start": float(w.start), "end": float(w.end)})
 
     clauses = _split_script_into_clauses(script_text)
-    if clauses and all_words:
-        # Build active speech segments from Whisper word timestamps (splitting on >pause_threshold)
-        w_segs: list[tuple[float, float]] = []
-        seg_s = all_words[0]["start"]
-        for i, w in enumerate(all_words):
-            nxt = all_words[i + 1] if i + 1 < len(all_words) else None
-            if nxt is None or (nxt["start"] - w["end"]) > pause_threshold:
-                w_segs.append((seg_s, max(seg_s + 0.2, w["end"])))
-                if nxt is not None:
-                    seg_s = nxt["start"]
-        srt_content = _map_clauses_to_speech_segments(clauses, w_segs)
-    else:
-        cues: list[str] = []
-        chunk: list[dict[str, Any]] = []
-        cue_idx = 1
-        for i, w in enumerate(all_words):
-            chunk.append(w)
-            next_w = all_words[i + 1] if i + 1 < len(all_words) else None
-            gap = (next_w["start"] - w["end"]) if next_w else 0.0
-            ends_punct = w["word"][-1] in ".?!," if w["word"] else False
+    if not all_words:
+        return _generate_fast_ffmpeg_srt(audio_path, script_text=script_text, max_words=max_words)
 
-            if len(chunk) >= max_words or (next_w and gap > pause_threshold) or ends_punct or next_w is None:
-                c_start = chunk[0]["start"]
-                c_end = chunk[-1]["end"]
-                line_text = " ".join(item["word"] for item in chunk)
-                cues.append(f"{cue_idx}\n{_format_srt_ts(c_start)} --> {_format_srt_ts(c_end)}\n{line_text}\n")
-                cue_idx += 1
-                chunk = []
-        srt_content = "\n".join(cues).strip()
+    # Build active speech segments from Whisper word timestamps (splitting on >pause_threshold)
+    w_segs: list[tuple[float, float]] = []
+    seg_s = all_words[0]["start"]
+    for i, w in enumerate(all_words):
+        nxt = all_words[i + 1] if i + 1 < len(all_words) else None
+        if nxt is None or (nxt["start"] - w["end"]) > pause_threshold:
+            w_segs.append((seg_s, max(seg_s + 0.2, w["end"])))
+            if nxt is not None:
+                seg_s = nxt["start"]
+    srt_content = _map_clauses_to_speech_segments(clauses, w_segs)
+    _verify_srt_uses_only_script_words(srt_content, script_text)
     srt_path = str(Path(audio_path).with_suffix(".srt"))
     Path(srt_path).write_text(srt_content, encoding="utf-8")
     return srt_content, srt_path
