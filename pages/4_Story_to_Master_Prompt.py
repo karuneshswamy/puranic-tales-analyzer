@@ -237,8 +237,35 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         clean_title = reel_title.strip() or cleaned_script.splitlines()[0][:60]
         dur_str = f"{est_duration:.1f}s"
 
+        def _detect_reel_mode(txt: str) -> str:
+            if re.search(r"\b(naam|mantra|namah|shlok|jaap|teen naam|3 naam|bolna|sone se pehle|subah)\b", txt, re.IGNORECASE):
+                return "MANTRA/NAAM"
+            return "STORY"
+
+        def _build_reel_mode_block(mode: str) -> str:
+            if mode == "MANTRA/NAAM":
+                return (
+                    "- **Target Runtime & Payoff (MANTRA/NAAM):** Target 26–34s total (1 punchy benefit line per name/mantra). "
+                    "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room).\n"
+                    "- **Frame 1 Hook (0.0s):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. "
+                    "Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.\n"
+                    "- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). "
+                    "Tie the outro share CTA to someone specific the viewer cares about."
+                )
+            return (
+                "- **Frame 1 Hook (0.0s — STORY):** Open directly on the hero/conflict visual (no fade-in, no slow mist reveal). "
+                "Deliver the core conflict/curiosity hook within 3–4s.\n"
+                "- **Narrative Pacing:** Keep tight scene beats around the story's turning point and payoff, matching the exact voiceover.\n"
+                "- **Outro CTA:** End with a curiosity or devotional comment & share CTA."
+            )
+
+        reel_mode = _detect_reel_mode(cleaned_script)
+        mode_block = _build_reel_mode_block(reel_mode)
+        char_badge = ", ".join(f"[{cid}]" for cid, _ in matched_chars) if matched_chars else "None"
+
         prompt_text = (
             template
+            .replace("{reel_mode_block}", mode_block)
             .replace("{story_title}", clean_title)
             .replace("{audio_duration}", dur_str)
             .replace("{additional_references}", injected_block)
@@ -257,6 +284,8 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         last_two = " ".join(story_script.strip().splitlines()[-2:]).lower()
         if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
             st.warning("⚠️ Ending CTA Check: Final 2 lines lack a share/comment/save/follow trigger.")
+
+        st.info(f"Auto-mode: {reel_mode} | Chars: {char_badge}")
 
         m1, m2, m3 = st.columns(3)
         with m1:

@@ -2,9 +2,7 @@
 
 ## 1. OUTPUT, HOOK & RUNTIME
 - 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
-- **Target Runtime & Payoff:** Target 26–34s total (1 punchy benefit line per name/mantra). Deliver hook + all 3 names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room).
-- **Frame 1 Hook (0.0s):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.
-- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). Tie the outro share CTA to someone specific the viewer cares about.
+{reel_mode_block}
 
 ## 2. BRANDING (Watermark ONLY)
 - **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
