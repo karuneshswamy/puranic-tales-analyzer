@@ -2,13 +2,13 @@
 
 ## 1. OUTPUT, HOOK & RUNTIME
 - 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
+- **Missing Outro CTA:** If the MP3 ends without a spoken CTA line, add a brief clean visual CTA overlay on the final 2–3 seconds (or end cleanly on the payoff frame—never invent extra audio).
 {reel_mode_block}
 
 ## 2. BRANDING (Watermark ONLY)
-- **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
-- **Watermark:** `@puranic._tales` — bottom-right safe zone, small white/ivory sans-serif, 55–65% opacity, soft drop shadow.
+- `@puranic._tales` — bottom-right safe zone (`x = 1010, y = 1770`, right-aligned), `24px`, ivory `#D8CCB8`, ~55% opacity, soft drop shadow. No top banner, header, side-lines, or dots.
 
-### PuranicTales Visual Direction (Quality Spec)
+## 3. VISUAL DIRECTION (QUALITY SPEC)
 Canvas: 1080x1920 (9:16), 30 FPS. Style: clean, layered 2D geometric vector / shadow-puppet storytelling inspired by Indian miniature & temple murals—serene, sacred, and cinematic. No photorealism, no heavy black cartoon outlines, no cluttered UI elements.
 
 #### 1. Lighting, Depth & Atmosphere
@@ -34,22 +34,18 @@ Canvas: 1080x1920 (9:16), 30 FPS. Style: clean, layered 2D geometric vector / sh
 - Use smooth ease-in-out motion (`u*u*(3-2*u)`): subtle slow zoom/parallax drift on every shot, gentle diya flame flicker, rising gold dust, and smooth 0.4–0.6s cross-fades between beats. Avoid frantic cuts, jarring flashes, or bouncy cartoon movement.
 - Every spoken beat (every ~2.5–4s) should have a clear visual shift—either a new composition, a lighting pulse, or a focal camera push—matching the emotional weight of the line.
 
-#### 5. Captions & Branding (Fixed Safe Zone)
-- **Captions:** Centered serif uppercase (`Cinzel` or `Cardo-Bold` fallback), crisp ivory `#F5EFE0`, `42–46px`, generous letter spacing (`2.2–2.6px`), soft dark drop shadow (no solid background box), positioned at `y = 1390–1440` (~73% height). Max 2 lines, 3–5 words per cue, 100% verbatim Hinglish spelling.
-- **Watermark:** `@puranic._tales` in bottom-right (`x = 1010, y = 1770`, right-aligned, `24px`, `#D8CCB8` at ~52% opacity).
-- Always include `<meta charset="utf-8">` (for HTML/SVG pipelines) so special characters render cleanly on the first try.
-
 ## 4. CONTINUITY
 - Identical face, crown, tilak, palette, ornaments, and weapons per character across all angles. Preserve screen direction and eyelines.
 
 ## 5. CAPTIONS & SRT LOCK
-- **UPPERCASE Roman Hinglish ONLY** (NO Devanagari/Urdu). `Cinzel` / `Cormorant Garamond`, pure white/ivory, 34–42px, wide tracking, soft dark drop shadow, optional pale-gold emphasis on 1 key word/line. Zero outlines, boxes, bounce, or karaoke fill.
-- Fixed centered lower-third (`y=1300–1440px`, unaffected by camera) over a **feathered dark gradient scrim** (25–35% opacity). **2–4 words/screen** to prevent wrapping.
+- Centered serif uppercase Roman Hinglish ONLY (`Cinzel` or `Cardo-Bold` fallback; no Devanagari/Urdu).
+- Ivory `#F5EFE0`, `38–42px`, wide tracking (`2.2–2.6px`), soft dark drop shadow, optional pale-gold emphasis on 1 key word/line, fixed lower-third (`y = 1350–1440`) over a feathered dark gradient scrim (25–35% opacity). Max 2 lines, 2–4 words/cue, 100% verbatim Hinglish spelling. Zero boxes, outlines, bounce, or karaoke fill.
 - **SRT & Duration Lock:** Sync Sections 1, 5, and 6 to the exact MP3/SRT end time (`{audio_duration}`). Drive timing strictly from actual spoken waveform / SRT timestamps—forbid uniform stretching, scaling, or re-timing. Clear captions completely on silent pauses (`>0.4s`) and snap ON at exact speech onset.
 
 ## 6. CHARACTER REFERENCES
-- **Title:** {story_title}
+- **Title:** {story_title} *(keep full title intact, never clip mid-sentence)*
 - **Duration:** {audio_duration}
+- **Fallback Anchor:** If no refs are auto-detected below, lock a 1-line visual anchor for the main character (outfit, crown, build, expression) so `## 4. CONTINUITY` stays consistent across all scenes.
 {additional_references}
 
 ## 7. STORY SCRIPT
@@ -65,4 +61,4 @@ Canvas: 1080x1920 (9:16), 30 FPS. Style: clean, layered 2D geometric vector / sh
 - Do NOT run `fc-list` or probe `cairo`/`cairosvg`. Use `/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf` (and `Cardo-Regular.ttf`) directly.
 - Always include `<meta charset="utf-8">` in `i.html` on the first write.
 - Render **at most 1** contact sheet (`sheet.jpg`) to check layout, flames, and emblem placement; apply all fixes in a single edit and proceed straight to full render. Skip `qc.jpg` unless delivery fails.
-- Encode the final MP4 with `-c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -movflags +faststart` on the first pass so file size stays under ~26 MB and delivers cleanly without re-encoding.
+- Encode the final MP4 with `-c:v libx264 -preset medium -crf 23 -maxrate 2.8M -bufsize 5.6M -pix_fmt yuv420p -movflags +faststart` on the first pass so file size stays under ~26 MB and delivers cleanly without re-encoding.
