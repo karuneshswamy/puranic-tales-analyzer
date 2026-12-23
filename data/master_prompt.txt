@@ -2,7 +2,7 @@
 
 ## 1. OUTPUT, HOOK & RUNTIME
 - 9:16 vertical, 1080×1920, 30 FPS, MP4 (H.264 + AAC). Attached MP3 voiceover ONLY (`{audio_duration}`). Strictly NO SFX, NO BGM.
-- **Missing Outro CTA:** If the MP3 ends without a spoken CTA line, add a brief clean visual CTA overlay on the final 2–3 seconds (or end cleanly on the payoff frame—never invent extra audio).
+- **Outro CTA:** End with a curiosity or devotional comment & share CTA. If the MP3 ends without a spoken CTA line, add a brief clean visual CTA overlay on the final 2–3 seconds (or end cleanly on the payoff frame—never invent extra audio).
 {reel_mode_block}
 
 ## 2. BRANDING (Watermark ONLY)
@@ -43,7 +43,7 @@ Canvas: 1080x1920 (9:16), 30 FPS. Style: clean, layered 2D geometric vector / sh
 - **SRT & Duration Lock:** Sync Sections 1, 5, and 6 to the exact MP3/SRT end time (`{audio_duration}`). Drive timing strictly from actual spoken waveform / SRT timestamps—forbid uniform stretching, scaling, or re-timing. Clear captions completely on silent pauses (`>0.4s`) and snap ON at exact speech onset.
 
 ## 6. CHARACTER REFERENCES
-- **Title:** {story_title} *(keep full title intact, never clip mid-sentence)*
+- **Title:** {story_title}
 - **Duration:** {audio_duration}
 - **Fallback Anchor:** If no refs are auto-detected below, lock a 1-line visual anchor for the main character (outfit, crown, build, expression) so `## 4. CONTINUITY` stays consistent across all scenes.
 {additional_references}
