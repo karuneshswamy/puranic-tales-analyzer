@@ -8,13 +8,36 @@
 - **NO top title banner, header, side-lines, or dots.** Top frame stays clean sky/clouds/god-rays.
 - **Watermark:** `@puranic._tales` — bottom-right safe zone, small white/ivory sans-serif, 55–65% opacity, soft drop shadow.
 
-## 3. STYLE, FACIAL CRAFT & RIGGING
-- **Aesthetic:** Minimalist flat 2D layered vector / paper-cutout editorial shadow-art. Matte flat shapes, subtle grain, NO thick black outlines (thin ivory/pale-gold rim highlights only).
-- **Faces & Eyes:** Slender oval-tapered faces with defined necks (NO wide round heads), subtle two-tone vertical shading, narrow nose bridge, visible ears with *kundal*, shoulder-framing hair. Human/divine eyes: crisp, **narrow half-lidded almond white sclera** with upper lash-line covering top 20–25% of dark iris (NO blank glowing slits; NO wide/staring eyes). Reserve **glowing amber eyes** for fierce beast/asura avatars and **closed curved lines** for meditating sages. Emotion-matched thick brows, authentic *tilak/tripundra*, subtle expressive lips; facial hair (mustache/beard) applies **only** to characters whose ref explicitly specifies it—never on clean-shaven deities.
-- **Heroic 2D Anatomy (7.0–7.5 Heads):** Dignified athletic proportions—small regal head, defined neck, broad shoulders tapering to a gentle V-waist, natural muscular limb width (NO spindly/needle limbs or stick torsos), and substantial draped dhoti/saree folds leaving balanced legs visible.
-- **Rigging & Hygiene:** Keep feet/hips grounded (no vertical bobbing or camera shake; keep ambient life in halo/particles/rim light). Seamless color-matched joints (no exposed white rings), breathing, cloth sway, 3–5s blinks, 8–12 frame ease transitions. Enforce low asymmetric elbows tucked near the ribcage + articulated mudra hands with distinct fingers/thumb (NO mirrored `<>` chicken-wing arms, paddle hands, or floating fists). Strip any unused character/prop refs not in the current script.
-- **Environments & Staging:** Switch real story-specific sets every 1–2 beats (palace halls, moonlit forest, war chariots, temple arches, ocean waves)—NO repeating flat mountains. Anchor characters on solid ground with soft shadow. Turn dueling characters into 3/4 or side profile facing EACH OTHER with weapons aimed inward. Vary pose/head tilt/arm position across shots; ornamental-only rotating halos (NO literal digits); soft-blended fire/mist/rays.
-- **Palette (Pick 1 muted mood, zero neon):** *Slate Mystique* (charcoal/sage fog/ivory rim) | *Cosmic Navy* (midnight indigo/gold-white aura/sandstone) | *Storm Crimson* (burnt-umber/crimson clouds/pale-gold backlight).
+### PuranicTales Visual Direction (Quality Spec)
+Canvas: 1080x1920 (9:16), 30 FPS. Style: clean, layered 2D geometric vector / shadow-puppet storytelling inspired by Indian miniature & temple murals—serene, sacred, and cinematic. No photorealism, no heavy black cartoon outlines, no cluttered UI elements.
+
+#### 1. Lighting, Depth & Atmosphere
+- Build every frame in 4 clear depth layers:
+  1. **Far background:** Smooth sky gradient (`cosmic` #060C1A→#1B2F52, `dusk` #1E1926→#9C755E, or `spotlight` #3B2818→#120C06) + soft twinkling stars + distant hills or calm water reflections.
+  2. **Midground architecture / nature:** Temple arches, carved pillars, sacred trees, or lotus pond—kept slightly darker than the hero so the subject pops immediately.
+  3. **Hero & sacred light:** Place a soft radial glow + concentric spoke-burst halo behind deities (slow rotation 3–5 deg/s) or diagonal god-rays illuminating devotees/scrolls.
+  4. **Foreground:** Flickering clay diyas, subtle lotus petals, and gently drifting gold dust particles + soft edge vignette.
+
+#### 2. Exact Palette & Contrast Rules
+- **Cosmic Mode (Vishnu, Krishna, Mahadev):** Deep navy-indigo sky, luminous gold halos (#F4D99A / #C99B4E), antique gold ornaments (#D4A945 / #8F6A20), crimson sash accents (#8E2E20), divine blue (#1C3D73) or Shiva blue-grey (#6C92B8), muted pink lotus (#E8B4AE) on dark teal lily pads (#1E423B).
+- **Dusk Mode (Sages, devotion, night calm):** Plum-to-bronze sky (#1E1926 → #47353E → #9C755E), dark silhouetted foliage (#141118), cream robes (#D6CFC4), warm clay diyas (#6E3D22) with amber-white flames (#F4A940 / #FFF2B2).
+- **Spotlight Mode (Scrolls, mantras, battle focus):** Dark umber background (#3B2818 → #120C06), warm diagonal light beam (#D9B98A), parchment scroll (#E6DAC2).
+- Always keep high contrast between the hero silhouette and background—never place dark blue skin directly against dark navy without a gold halo or rim glow behind it.
+
+#### 3. Character Proportions & Clean Z-Order
+- Keep figures calm, symmetrical, and dignified: graceful rounded limbs, clean shoulders, serene closed or half-closed eyes, subtle tilak/bindi, crisp gold crown/jewellery accents, and soft fabric folds on dhotis/sashes.
+- **Strict back-to-front draw order:**
+  Sky/stars/water → temple frame/nature → halo/god-rays → back hair/cape/back arms → torso/dhoti/ornaments → head/crown/tilak → **held props (diya, bowl, flute, trishul, scroll)** → **front hands/fingers/forearms** → foreground diyas/particles → vignette → captions & watermark.
+
+#### 4. Framing, Motion & Pacing
+- Keep the **hero in the upper-center safe zone (`y = 280–1180`)** so faces, crowns, and key props never collide with captions or Instagram UI buttons.
+- Use smooth ease-in-out motion (`u*u*(3-2*u)`): subtle slow zoom/parallax drift on every shot, gentle diya flame flicker, rising gold dust, and smooth 0.4–0.6s cross-fades between beats. Avoid frantic cuts, jarring flashes, or bouncy cartoon movement.
+- Every spoken beat (every ~2.5–4s) should have a clear visual shift—either a new composition, a lighting pulse, or a focal camera push—matching the emotional weight of the line.
+
+#### 5. Captions & Branding (Fixed Safe Zone)
+- **Captions:** Centered serif uppercase (`Cinzel` or `Cardo-Bold` fallback), crisp ivory `#F5EFE0`, `42–46px`, generous letter spacing (`2.2–2.6px`), soft dark drop shadow (no solid background box), positioned at `y = 1390–1440` (~73% height). Max 2 lines, 3–5 words per cue, 100% verbatim Hinglish spelling.
+- **Watermark:** `@puranic._tales` in bottom-right (`x = 1010, y = 1770`, right-aligned, `24px`, `#D8CCB8` at ~52% opacity).
+- Always include `<meta charset="utf-8">` (for HTML/SVG pipelines) so special characters render cleanly on the first try.
 
 ## 4. CONTINUITY
 - Identical face, crown, tilak, palette, ornaments, and weapons per character across all angles. Preserve screen direction and eyelines.
@@ -37,6 +60,9 @@
 - **After 10.0s:** Shift every **2.5–4.0s**.
 - **Internal Pre-Render Check:** Confirm zero static holds `>2.5s` in the first `10s` or `>4s` afterward.
 
-## 8. DELIVERY & QC
-- Beat split → lock refs → storyboard → animate → audio/SRT sync → QC (Frame-1 hero/conflict hook, grounded feet/hips with no bobbing/camera shake, low asymmetric elbows + articulated mudra hands, clean-shaven deity locks, 7–7.5 head proportions, half-lidded regal eyes, varied poses/sets, unused refs stripped, UPPERCASE Roman Hinglish 2–4 words/screen synced to exact MP3/SRT end time with `>0.4s` pauses cleared, watermark-only `@puranic._tales`, no SFX/BGM).
-- Output ONLY: Final MP4 (or compact scene table: `Time | BG/Cam | Action | Caption`).
+### Token-Saving Execution Rules (Node/SVG Pipeline)
+- Do NOT inspect a reference MP4 or extract `sheet_01.png`/`sheet_02.png`. Follow the written PuranicTales visual spec directly.
+- Do NOT run `fc-list` or probe `cairo`/`cairosvg`. Use `/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf` (and `Cardo-Regular.ttf`) directly.
+- Always include `<meta charset="utf-8">` in `i.html` on the first write.
+- Render **at most 1** contact sheet (`sheet.jpg`) to check layout, flames, and emblem placement; apply all fixes in a single edit and proceed straight to full render. Skip `qc.jpg` unless delivery fails.
+- Encode the final MP4 with `-c:v libx264 -preset medium -crf 21 -maxrate 5M -bufsize 10M -pix_fmt yuv420p -movflags +faststart` on the first pass so file size stays under ~26 MB and delivers cleanly without re-encoding.
