@@ -50,6 +50,12 @@ Do NOT rely on a bare `1.0x→1.05x` zoom on a static front-facing cutout. Build
 - **Pose & Angle Variety:**
   - Never keep the hero dead-center front-facing for more than 2 consecutive beats. Mix **3/4 & side profiles** (for aiming, walking, handing over props), **kneeling/seated poses**, **back-to-camera foreground silhouettes**, and **close-up busts**.
   - When a prop changes hands or a key action happens, visibly animate the arm reach/transfer or scroll opening across frames instead of snapping it between cuts.
+- **Butter-Smooth Motion Physics (Zero Stiffness):**
+  - Use **smootherstep** (`u³(u(6u-15)+10)`) for camera moves, wipes, and dissolves; use **ease-out-cubic** with a tiny 2–3% overshoot-and-settle for medallion pops, scroll reveals, and prop transfers. Never use linear interpolation.
+  - **Overlapping action:** Stagger limb/cloth motion by 2–6 frames (`torso/shoulder → elbow → wrist/prop → sash/hair trail`) so nothing starts or stops simultaneously.
+  - **Global continuous time:** Drive halo rotation, breathing, diya flicker, dust drift, and cloth sway from global time `t` so ambient motion never resets across scene cuts.
+  - **No pixel snapping:** Keep all SVG `translate`/`rotate`/`scale` values floating-point (never `Math.round()` animated coordinates) to eliminate steppy jitter on slow pans.
+  - **Multi-plane parallax:** Scale camera drift across depth layers (`sky 0.2×`, `midground 0.5×`, `hero 1.0×`, `foreground particles 1.4×`).
 
 ## 8. DELIVERY & QC
 - Beat split → lock refs → storyboard → animate → audio/SRT sync → QC (Frame-1 hero/conflict hook, grounded feet/hips with no bobbing/camera shake, low asymmetric elbows + articulated mudra hands, clean-shaven deity locks, 7–7.5 head proportions, half-lidded regal eyes, varied poses/sets, unused refs stripped, UPPERCASE Roman Hinglish 2–4 words/screen synced to exact MP3/SRT end time with `>0.4s` pauses cleared, watermark-only `@puranic._tales`, no SFX/BGM).
