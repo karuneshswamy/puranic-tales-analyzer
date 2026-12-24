@@ -6,5 +6,6 @@ __pycache__/
 venv/
 *.mp4
 output/reels/
+outputs/voiceovers/
 .DS_Store
 Thumbs.db
