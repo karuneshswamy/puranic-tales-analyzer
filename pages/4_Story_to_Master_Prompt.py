@@ -263,20 +263,38 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         st.session_state["p4_pending_chars"] = pending_chars
 
         template = _load_master_prompt()
-        matched_chars = [
+        CANONICAL_ALIASES = {
+            "YAMA": "YAMRAJ",
+            "SHIV": "SHIVA", "SHANKAR": "SHIVA", "BHOLE": "SHIVA", "MAHADEV": "SHIVA",
+            "KANHA": "KRISHNA", "GOVINDA": "KRISHNA", "MADHAV": "KRISHNA", "SHYAM": "KRISHNA",
+            "RAGHAV": "RAMA", "SHRI RAM": "RAMA",
+            "BAJRANGBALI": "HANUMAN", "MARUTI": "HANUMAN", "PAVANPUTRA": "HANUMAN",
+            "PARTHA": "ARJUNA", "DHANANJAYA": "ARJUNA",
+        }
+        seen_cids: set[str] = set()
+        deduped_chars: list[tuple[str, str]] = []
+        for cid, full_line in [
             (c["name"].upper(), f"- `[{c['name'].upper()}]` ({c.get('series', '')}) — {c.get('visual_spec', '')}")
             for c in known_chars
-        ]
+        ]:
+            canon = CANONICAL_ALIASES.get(cid, cid)
+            if canon not in seen_cids:
+                seen_cids.add(canon)
+                deduped_chars.append((canon, full_line))
+        matched_chars = deduped_chars
 
         refs_lines: list[str] = []
         if matched_chars:
             refs_lines.append("### Active Characters Detected in This Story")
             for _, full_line in matched_chars:
                 refs_lines.append(full_line)
+        else:
+            st.warning("⚠️ No known Sec 6 character refs detected—fill the auto-generated rig card placeholder before rendering.")
+            refs_lines.append("- `[MAIN_CHARACTER]` (`1.00x`) — Editorial 2D rig placeholder: specify outfit, crown, build, and expression.")
         if extra_refs.strip():
             refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
-        injected_block = "\n".join(refs_lines).strip() or "- (No specific character refs detected)"
+        injected_block = "\n".join(refs_lines).strip()
         first_line = cleaned_script.splitlines()[0].strip()
         auto_title = first_line[:60].rsplit(" ", 1)[0] if len(first_line) > 60 and " " in first_line[:60] else first_line[:60]
         clean_title = reel_title.strip() or auto_title

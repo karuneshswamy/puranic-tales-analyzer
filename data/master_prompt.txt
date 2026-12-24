@@ -2,9 +2,8 @@
 
 ## 1. OUTPUT, AUDIO & UTILITY BEAT
 - **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** If `.srt` is already synced, trim leading silence ONLY to `<=0.05s` via `ffmpeg -i input.mp3 -af "silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05" trimmed.mp3` and subtract the exact cut offset from every SRT timestamp. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. If internal trimming is requested, run `silenceremove` BEFORE finalizing `.srt`, probe with `ffprobe`, and re-align captions. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
-- **Saveable Payoff Card (Stories):** At `~65–82%` runtime, hold a `1.5–2.5s` glowing emblem + 1-line repeatable takeaway/mantra (`3–6` words) with subtle glow/dust drift (never static).
-- **Outro CTA:** End with curiosity/devotional comment & share CTA; if MP3 ends without spoken CTA, show a clean 2–3s visual CTA overlay (never invent extra audio).
+- **Audio Tightness Gate (SRT-Safe):** Run `silencedetect=noise=-40dB:d=0.02` first; apply lead-trim offset ONLY if first `silence_start <= 0.02` (else `offset = 0.0s`). Trim via `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from SRT timestamps clamped at `00:00:00,000`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
+- **Saveable Payoff Card (Stories):** At `~72–90%` post-climax takeaway/blessing beat (aligned to exact SRT line—never mid-conflict), hold a `1.5–2.5s` glowing emblem + 1-line repeatable takeaway/mantra (`3–6` words) with subtle glow/dust drift.
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
@@ -14,7 +13,7 @@
 ## 3. STYLE, LIGHTING ARC & RIGGING
 - **Aesthetic:** Flat 2D layered vector / paper-cutout editorial shadow-art. Matte fills, subtle grain, zero thick black outlines (`1.5–2.5px` directional pale-gold/ivory rim stroke only).
 - **Depth, Lighting Arc & Contrast:** Pick 1 muted palette (*Slate Mystique* | *Cosmic Navy* | *Storm Crimson*, zero neon). 2-stage arc: cooler/higher-contrast during conflict (`0–55%`), warming into stronger pale-gold rim light + god-rays at payoff (`55–100%`). Mobile contrast floor: `12–18%` soft atmospheric haze sheet behind dark silhouettes.
-- **Faces & Expressions:** Slender oval-tapered faces, defined necks, narrow half-lidded almond white sclera with upper lash-line covering top `20–25%` of dark iris (glowing amber for fierce beasts/asuras; closed curves for meditating sages). Shift brow angle, head tilt, and mouth curve per beat. Authentic *tilak/tripundra*, *kundal*; facial hair only if specified in Sec 6.
+- **Faces & Expressions:** Slender oval-tapered faces, defined necks, narrow half-lidded almond white sclera with upper lash-line covering top `20–25%` of dark iris (glowing amber for fierce beasts/asuras; closed curves for meditating sages). **Expression-State Override:** Default calm/smile never overrides *raudra*, grief, or tension beats (keep almond white sclera for deities). Shift brow angle, head tilt, and mouth curve per beat. Authentic *tilak/tripundra*, *kundal*; facial hair only if specified in Sec 6.
 - **Anatomy & Rigging:** Heroic `7.0–7.5` head athletic proportions, natural muscular limb width, draped dhoti/saree folds, grounded feet/hips (zero vertical bobbing or camera shake). Seamless color-matched joints; low asymmetric elbows tucked near ribcage + articulated mudra hands. No clipping of halos/crowns/weapons/hands on frame edges, faces, or caption zone (`y>1260px`). Strip unused Sec 6 refs.
 - **Environments & Staging:** Switch story-specific sets every `1–2` beats (anchor on solid ground). Turn dueling characters 3/4 or side profile facing each other with inward weapons. Ornamental-only rotating halos; soft-blended fire/mist/rays.
 
@@ -23,7 +22,7 @@
 
 ## 5. CAPTIONS & SRT LOCK
 - **Typography:** UPPERCASE Roman Hinglish ONLY (zero Devanagari/Urdu). `Cardo-Bold` / `Cardo-Regular` (`Cardo-Bold.ttf`), pure ivory `#F5EFE0`, soft drop shadow, feathered dark scrim (`25–35%` opacity) at `y=1350–1440px`. Zero boxes, outlines, bounce, or karaoke fill.
-- **Hook Hierarchy (`0.0–2.5s`):** `46–52px`, `max-width:780–820px`, `2–3` words/line centered inside safe box, pale-gold highlight on 1 emotional trigger word; revert to `34–42px` ivory afterward.
+- **Hook Hierarchy (`0.0–2.5s`):** `46–52px`, `max-width:780–820px`, `2–3` words/screen, single-line ONLY centered inside safe box, pale-gold highlight on 1 emotional trigger word; revert to `34–42px` ivory afterward.
 - **Auto-Split & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps (`2–4` words/screen, single-line only). Strip `\u200b` and `\ufeff`; normalize smart quotes and em-dashes before rendering.
 - **SRT & Micro-Gap Lock:** Sync Sec 1/5/6 to exact MP3/SRT end (`{audio_duration}`). Drive timing strictly from SRT/waveform timestamps (forbid uniform stretching). Hold captions across pauses `<=0.4s`; clear strictly on pauses `>0.4s`.
 
