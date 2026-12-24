@@ -312,7 +312,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         with m2:
             st.metric("Estimated Narration Duration", f"{est_duration:.1f}s")
         with m3:
-            char_names = ", ".join(cid for cid, _ in matched_chars) if matched_chars else "None"
+            char_names = ", ".join(active_cids) if active_cids else "None"
             st.metric("Detected Characters", char_names)
 
         st.subheader("🎭 Detected Characters Injected")
