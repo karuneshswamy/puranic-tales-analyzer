@@ -112,7 +112,7 @@ def build_reel_mode_block(
     if mode == "MANTRA/NAAM":
         return (
             "- **Target Runtime & Payoff (MANTRA/NAAM):** Target 26–34s total (1 punchy benefit line per name/mantra). "
-            "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room).\n"
+            "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room); allow `0.4–0.6s` breath pauses.\n"
             "- **Frame 1 Hook (0.0s — MANTRA/NAAM):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. "
             "Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.\n"
             "- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). "
@@ -120,7 +120,7 @@ def build_reel_mode_block(
         )
 
     manifest = extract_story_manifest(script_text, mode)
-    takeaway = payoff_override.strip() or manifest["payoff_takeaway"]
+    takeaway = payoff_override.strip() or "[DERIVE: sacred emblem + 3–6w UPPERCASE Hinglish takeaway]"
     cta_l1 = cta_l1_override.strip() or manifest["cta_line_1"]
     cta_l2 = cta_l2_override.strip() or manifest["cta_line_2"]
 
@@ -128,7 +128,7 @@ def build_reel_mode_block(
         "- **Outro CTA:** Spoken CTA present in Sec 7—sync cleanly to final SRT beat."
         if has_spoken_cta
         else (
-            f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Clean 2.5s visual-only 2-line overlay inside safe box (zero invented audio, zero silent padding):\n"
+            f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Visual-only 2-line overlay inside safe box (no added audio/padding):\n"
             f"  * Line 1: `{cta_l1}`\n"
             f"  * Line 2: `{cta_l2}`"
         )
@@ -160,10 +160,9 @@ def build_character_and_prop_block(
         seen_cids.add(canon)
         ratio = HEIGHT_RATIOS.get(canon, "1.00x")
         alias_note = f", alias: {raw_id}" if raw_id != canon else ""
-        card_lines.append(
-            f"- `[{canon}]` (`{ratio}`{alias_note}) — {c.get('visual_spec', '')} "
-            "(Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.)"
-        )
+        spec = re.sub(r"\(?\b(?:hidden/)?color-matched pin joints[^)]*\)?", "", c.get("visual_spec", ""), flags=re.I).strip()
+        spec = re.sub(r"\s{2,}", " ", spec)
+        card_lines.append(f"- `[{canon}]` (`{ratio}`{alias_note}) — {spec}")
 
     for pat in SECONDARY_PATTERNS:
         for m in re.finditer(pat, combined_text):
@@ -171,16 +170,22 @@ def build_character_and_prop_block(
             canon_sec = CANONICAL_ALIASES.get(sec_name, sec_name)
             if canon_sec not in seen_cids:
                 seen_cids.add(canon_sec)
-                ratio = HEIGHT_RATIOS.get(canon_sec, "0.88x" if "PATNI" in m.group(0).upper() or "MATA" in m.group(0).upper() else "0.96x")
+                is_fem = any(k in m.group(0).upper() for k in ("PATNI", "MATA", "MAA", "AMMA", "PUTRI", "BEHEN", "RANI", "DAASI"))
+                ratio = HEIGHT_RATIOS.get(canon_sec, "0.88x" if is_fem else "1.02x")
                 card_lines.append(
-                    f"- `[{canon_sec}]` (`{ratio}`, auto-stub) — [DERIVE FROM SEC 7: outfit, age/build, facial-hair/drape, color-matched pin joints]."
+                    f"- `[{canon_sec}]` (`{ratio}`, auto-stub) — [DERIVE FROM SEC 7: outfit, age/build, facial-hair/drape]."
                 )
                 warnings.append(f"Auto-stubbed secondary character `[{canon_sec}]`—verify rig details before render.")
 
+    crowd_lines: list[str] = []
     for c_pat, c_id, c_ratio in CROWD_PATTERNS:
         if re.search(c_pat, combined_text, re.I) and c_id not in seen_cids:
             seen_cids.add(c_id)
-            card_lines.append(f"- `[{c_id}]` (`{c_ratio}`, crowd) — Dark layered background/midground silhouettes.")
+            crowd_lines.append(f"- `[{c_id}]` (`{c_ratio}`)")
+    if len(crowd_lines) > 1 and any("[BARAAT_CROWD]" in ln for ln in crowd_lines):
+        crowd_lines = [ln for ln in crowd_lines if "[BARAAT_CROWD]" not in ln]
+    if crowd_lines:
+        card_lines.append("- **Crowds (dark layered silhouettes):** " + ", ".join(ln[2:] for ln in crowd_lines))
 
     if not card_lines:
         warnings.append("No known Sec 6 character refs detected—derive all characters from Sec 7 before render.")
@@ -196,9 +201,9 @@ def build_character_and_prop_block(
 
     blocks = [
         "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
-        "- Populate and verify every `[DERIVE FROM SEC 7]` slot below (Title, unmapped characters/crowds, 2-stage form/emotion shifts, beat-specific prop actions, Payoff Takeaway, and Outro CTA) BEFORE writing SVG/HTML code.",
-        "- Print a compact 1-line locked manifest summary inside the pre-render QC output.",
+        "- Populate every `[DERIVE...]` slot from Sec 7 BEFORE writing SVG/HTML; print 1-line locked manifest in QC.",
         "\n### Active Characters & Scale Ratios",
+        "- *Baseline Rule:* Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.",
         *card_lines,
     ]
     if prop_lines:

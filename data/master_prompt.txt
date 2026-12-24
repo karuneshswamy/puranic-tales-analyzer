@@ -2,7 +2,7 @@
 
 ## 1. OUTPUT, AUDIO & UTILITY BEAT
 - **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
+- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`). Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
@@ -20,15 +20,13 @@
 - Lock face, crown, tilak, palette, ornaments, screen direction, and eyelines per character across all angles.
 
 ## 5. CAPTIONS & SRT LOCK
-- **Typography:** UPPERCASE Roman Hinglish ONLY (zero Devanagari/Urdu). `Cardo-Bold` / `Cardo-Regular` (`Cardo-Bold.ttf`), pure ivory `#F5EFE0`, soft drop shadow, feathered dark scrim (`25–35%` opacity) at `y=1350–1440px`. Zero boxes, outlines, bounce, or karaoke fill.
+- **Typography:** UPPERCASE Roman Hinglish ONLY (zero Devanagari/Urdu). `Cardo-Bold.ttf` / `Cardo-Regular.ttf`, pure ivory `#F5EFE0`, soft drop shadow, feathered dark scrim (`25–35%` opacity) at `y=1350–1440px`. Zero boxes, outlines, bounce, or karaoke fill.
 - **Hook Hierarchy (`0.0–2.5s`):** `46–52px`, `max-width:780–820px`, `2–3` words/screen, single-line ONLY centered inside safe box, pale-gold highlight on 1 emotional trigger word; revert to `34–42px` ivory afterward.
 - **Auto-Split & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps (`2–4` words/screen, single-line only). Strip `\u200b` and `\ufeff`; normalize smart quotes and em-dashes before rendering.
 - **SRT & Micro-Gap Lock:** Sync Sec 1/5/6 to exact MP3/SRT end (`{audio_duration}`). Drive timing strictly from SRT/waveform timestamps (forbid uniform stretching). Hold captions across pauses `<=0.4s`; clear strictly on pauses `>0.4s`.
 
 ## 6. CHARACTER REFERENCES, SCALE & PROPS
 - **Title:** {story_title} | **Duration:** {audio_duration}
-- **Active Character Audit:** Every named character in Sec 7 must have a locked rig card below with relative height ratio (e.g., `[RAVANA] 1.12x`, `[RAMA] 1.02x`, `[SUDAMA] 0.92x`).
-- **Prop Lock:** List key props, anchor palm/pivot, and handoff timestamps so props never float, lose strings/shafts, or swap sides.
 {additional_references}
 
 ## 7. STORY SCRIPT
@@ -40,6 +38,6 @@
 - **Butter-Smooth Motion Physics:** Use **smootherstep** (`u³(u(6u-15)+10)`) for camera/wipes/dissolves; **ease-out-cubic** (2–3% overshoot) for pops/transfers (zero linear). Stagger overlapping action `2–6` frames (`torso→elbow→wrist/prop→sash`). Drive ambient halo/breathing/diya/dust/cloth from global continuous time `t`. Keep SVG transforms floating-point (no `Math.round()`). Multi-plane parallax: `sky 0.2×`, `midground 0.5×`, `hero 1.0×`, `particles 1.4×`.
 
 ## 8. AUTOMATED PRE-RENDER QC & EXECUTION
-- **Pre-Render QC:** Verify (1) `MP3 vs SRT vs Sec 1/5/6` delta `<=0.15s`, (2) leading silence `<=0.05s` & max gap `0–8s <=0.20s` (`0.4–0.6s` allowed for mantra breaths), (3) zero missing Sec 6 character refs, (4) zero static holds `>2.5s` (`0–10s`) / `>4s` (`10s+`), (5) UI safe-zone clearance, (6) invisible-char cleanup.
+- **Pre-Render QC:** Verify: (1) MP3/SRT/Sec1-5-6 delta `<=0.15s`, (2) Sec 1 silence/gap checks, (3) zero missing Sec 6 chars/props/slots, (4) static holds `<=2.5s` (`0–10s`) / `<=4s` (`10s+`), (5) Sec 2 safe box, (6) Sec 5 sanitizer.
 - **Token-Saving Execution Rules:** Include `<meta charset="utf-8">` on first write; use `Cardo-Bold.ttf` / `Cardo-Regular.ttf` directly (no `fc-list` or reference MP4 inspection); render in `~350–450` frame chunks; encode with `-c:v libx264 -preset veryfast -crf 23 -maxrate 2.8M -bufsize 5.6M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart`.
-- **Deliverables:** Output 1 single 6-frame contact sheet (`0.0s`, `1.5s`, `3.0s`, `midpoint`, `payoff`, `CTA`) + 1-line numeric QC summary + final MP4.
+- **Quiet Output:** Do NOT echo full HTML/SVG or narrate steps between render chunks; return only the 1-line locked manifest, 1-line numeric QC summary, 6-frame contact sheet (`0.0s`, `1.5s`, `3.0s`, `midpoint`, `payoff`, `CTA`), and final MP4 path.
