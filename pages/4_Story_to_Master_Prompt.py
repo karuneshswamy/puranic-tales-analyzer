@@ -324,6 +324,26 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
 
         with st.expander("📋 Generated Master Prompt (Click to Expand / Copy)", expanded=False):
             st.code(prompt_text, language="markdown")
+
+        with st.expander("🎨 Style Reference (for Claude)", expanded=False):
+            st.caption("Upload or paste this with your story spec + MP3 + SRT instead of reference MP4s.")
+            _style_ref_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                "data",
+                "puranic_tales_style_reference.md",
+            )
+            try:
+                with open(_style_ref_path, "r", encoding="utf-8") as _sf:
+                    _style_ref_text = _sf.read()
+                st.code(_style_ref_text, language="markdown")
+                st.download_button(
+                    "Download .md",
+                    data=_style_ref_text.encode("utf-8"),
+                    file_name="puranic_tales_style_reference.md",
+                    mime="text/markdown",
+                )
+            except FileNotFoundError:
+                st.warning("Style reference file not found at data/puranic_tales_style_reference.md.")
         st.download_button(
             label="📥 Download master_prompt_ready.txt",
             data=prompt_text,
