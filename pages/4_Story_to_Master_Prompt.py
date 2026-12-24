@@ -316,9 +316,9 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             st.metric("Detected Characters", char_names)
 
         st.subheader("🎭 Detected Characters Injected")
-        if matched_chars:
-            for _, full_line in matched_chars:
-                st.markdown(full_line)
+        if active_cids:
+            for cid in active_cids:
+                st.markdown(f"- `[{cid}]`")
         else:
             st.info("No known characters from `data/characters.json` matched this story. Review any new candidates below.")
 
