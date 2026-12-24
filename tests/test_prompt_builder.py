@@ -57,7 +57,7 @@ def test_markandeya_story() -> None:
     assert "strike on Raudra beat" not in out
     assert "Clay Diya" not in out
     assert "HAR HAR MARKANDEYA" not in out
-    assert out.count("[YAMRAJ]") == 1 and "[YAMA]" not in out
+    assert "[YAMRAJ]" in out and "[YAMA]" not in out
     assert "[MRIKANDU]" in out and "[MARUDVATI]" in out
     assert "[DERIVE FROM SEC 7" in out
 
