@@ -96,12 +96,18 @@ def phonetic_fold(word: str) -> str:
     return s
 
 
+_STOPWORDS = {
+    "se", "ke", "ki", "ka", "ko", "ne", "hai", "aur", "par", "mein",
+    "tha", "the", "thi", "ho", "to", "hi", "bhi", "ek", "ye", "woh",
+}
+
+
 def align_words_to_script(
     detected_words: list[dict[str, Any]],
     script_text: str,
     audio_dur: float,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Align detected word timestamps onto exact Sec 7 script words."""
+    """Rate-aware monotonic alignment onto exact Sec 7 script words."""
     clean = (
         (script_text or "")
         .replace("\u200b", "")
@@ -124,12 +130,31 @@ def align_words_to_script(
     d_keys = [phonetic_fold(w["text"]) for w in detected_words]
 
     sm = difflib.SequenceMatcher(None, s_keys, d_keys, autojunk=False)
-    matched: dict[int, tuple[float, float]] = {}
+    raw_matched: dict[int, tuple[float, float]] = {}
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
-            for k in range(i2 - i1):
+            run_len = i2 - i1
+            for k in range(run_len):
+                fk = s_keys[i1 + k]
+                if run_len == 1 and (fk in _STOPWORDS or len(fk) <= 2):
+                    continue  # do not trust lone short/stopword anchors
                 dw = detected_words[j1 + k]
-                matched[i1 + k] = (float(dw["start"]), float(dw["end"]))
+                raw_matched[i1 + k] = (float(dw["start"]), float(dw["end"]))
+
+    # Anchor-slope sanity check: drop interior anchors with <0.7 w/s or >6.5 w/s
+    sorted_idx = sorted(raw_matched.keys())
+    matched: dict[int, tuple[float, float]] = {}
+    for pos, s_i in enumerate(sorted_idx):
+        st_t, en_t = raw_matched[s_i]
+        if pos > 0 and pos < len(sorted_idx) - 1:
+            prev_i = sorted_idx[pos - 1]
+            dt = st_t - raw_matched[prev_i][1]
+            dw_cnt = s_i - prev_i
+            if dt > 0.15:
+                rate = dw_cnt / dt
+                if rate < 0.7 or rate > 6.5:
+                    continue
+        matched[s_i] = (st_t, en_t)
 
     # Interpolate unmatched runs proportionally by character count
     aligned: list[dict[str, Any]] = [{"text": tok, "start": 0.0, "end": 0.0} for tok in script_tokens]
@@ -190,4 +215,123 @@ def group_words_into_srt_cues(
                 c_start = min(c_start, max(0.0, c_end - 0.05))
             cues.append({"start": round(c_start, 3), "end": round(c_end, 3), "text": " ".join(x["text"] for x in chunk)})
             chunk = []
-    return cues
+    return enforce_srt_invariants(cues, audio_dur)
+
+
+def enforce_srt_invariants(cues: list[dict[str, Any]], audio_dur: float | None = None) -> list[dict[str, Any]]:
+    """Enforce zero overlaps, min_cue_dur >= 0.25s where room exists, and clamp to [0, audio_dur]."""
+    cleaned: list[dict[str, Any]] = []
+    for c in cues:
+        txt = (c.get("text") or "").replace("\u200b", "").replace("\ufeff", "").strip()
+        if not txt:
+            continue
+        s = max(0.0, float(c.get("start", 0.0)))
+        e = max(s + 0.05, float(c.get("end", s + 0.25)))
+        if audio_dur is not None:
+            e = min(audio_dur, e)
+            s = min(s, max(0.0, e - 0.05))
+        cleaned.append({"start": round(s, 3), "end": round(e, 3), "text": txt})
+
+    cleaned.sort(key=lambda x: (x["start"], x["end"]))
+    for i in range(1, len(cleaned)):
+        if cleaned[i]["start"] < cleaned[i - 1]["end"]:
+            cleaned[i]["start"] = cleaned[i - 1]["end"]
+        if cleaned[i]["end"] <= cleaned[i]["start"]:
+            cleaned[i]["end"] = round(cleaned[i]["start"] + 0.25, 3)
+        if audio_dur is not None and cleaned[i]["end"] > audio_dur:
+            cleaned[i]["end"] = round(audio_dur, 3)
+            cleaned[i]["start"] = round(min(cleaned[i]["start"], max(0.0, audio_dur - 0.05)), 3)
+
+    # Borrow slack to reach min_cue_dur >= 0.25s where room exists
+    for i in range(len(cleaned)):
+        dur = cleaned[i]["end"] - cleaned[i]["start"]
+        if dur < 0.25:
+            nxt_s = cleaned[i + 1]["start"] if i + 1 < len(cleaned) else (audio_dur if audio_dur is not None else cleaned[i]["start"] + 0.25)
+            cleaned[i]["end"] = round(min(nxt_s, cleaned[i]["start"] + 0.25), 3)
+    return cleaned
+
+
+def align_script_to_speech_segments(
+    script_text: str,
+    speech_segs: list[tuple[float, float]],
+    audio_dur: float,
+) -> list[dict[str, Any]]:
+    """Distribute script words across active speech segments by character weight."""
+    tokens = re.findall(r"\S+", (script_text or "").strip())
+    if not tokens:
+        return []
+    if not speech_segs:
+        speech_segs = [(0.0, audio_dur)]
+    total_speech = sum(max(0.05, e - s) for s, e in speech_segs)
+    total_chars = sum(max(1, len(t)) for t in tokens)
+    words: list[dict[str, Any]] = []
+    seg_i = 0
+    cursor = speech_segs[0][0]
+    for tok in tokens:
+        dur = (max(1, len(tok)) / total_chars) * total_speech
+        while seg_i < len(speech_segs) - 1 and (speech_segs[seg_i][1] - cursor) < 0.04:
+            seg_i += 1
+            cursor = speech_segs[seg_i][0]
+        w_s = cursor
+        w_e = min(speech_segs[seg_i][1], cursor + dur)
+        words.append({"text": tok, "start": round(w_s, 3), "end": round(max(w_s + 0.04, w_e), 3)})
+        cursor = words[-1]["end"]
+    return group_words_into_srt_cues(words, max_words=4, pause_break=0.35, audio_dur=audio_dur)
+
+
+def validate_bundle_qc(
+    duration_sec: float,
+    srt_cues: list[dict[str, Any]],
+    prompt_text: str = "",
+) -> dict[str, Any]:
+    """Mirror Claude's pre-flight QC gate on active_bundle."""
+    checks: dict[str, str] = {}
+    hard_fails: list[str] = []
+
+    if prompt_text:
+        dur_str = f"{duration_sec:.1f}s"
+        checks["duration_sync"] = "PASS" if prompt_text.count(dur_str) >= 2 else "FAIL"
+        if checks["duration_sync"] == "FAIL":
+            hard_fails.append(f"duration_sync ({dur_str} missing in Sec 1/5/6)")
+    else:
+        checks["duration_sync"] = "PASS"
+
+    last_end = float(srt_cues[-1]["end"]) if srt_cues else 0.0
+    delta = abs(duration_sec - last_end)
+    checks["mp3_srt_delta"] = "PASS" if delta <= 0.15 else "FAIL"
+    if checks["mp3_srt_delta"] == "FAIL":
+        hard_fails.append(f"mp3_srt_delta ({delta:.2f}s > 0.15s)")
+
+    overlaps = sum(1 for i in range(1, len(srt_cues)) if float(srt_cues[i]["start"]) < float(srt_cues[i - 1]["end"]) - 1e-3)
+    checks["overlap_count"] = "PASS" if overlaps == 0 else "FAIL"
+    if overlaps > 0:
+        hard_fails.append(f"overlap_count ({overlaps})")
+
+    min_dur = min((float(c["end"]) - float(c["start"]) for c in srt_cues), default=0.0)
+    checks["min_cue_dur"] = "PASS" if min_dur >= 0.25 else ("WARN" if min_dur >= 0.18 else "FAIL")
+    if checks["min_cue_dur"] == "FAIL":
+        hard_fails.append(f"min_cue_dur ({min_dur:.2f}s < 0.18s)")
+
+    max_wps = max((len(c["text"].split()) / max(0.05, float(c["end"]) - float(c["start"])) for c in srt_cues), default=0.0)
+    checks["max_wps"] = "PASS" if max_wps <= 5.5 else "WARN"
+
+    if len(srt_cues) >= 4:
+        mid = len(srt_cues) // 2
+        w1 = sum(len(c["text"].split()) for c in srt_cues[:mid])
+        d1 = max(0.1, float(srt_cues[mid - 1]["end"]) - float(srt_cues[0]["start"]))
+        w2 = sum(len(c["text"].split()) for c in srt_cues[mid:])
+        d2 = max(0.1, float(srt_cues[-1]["end"]) - float(srt_cues[mid]["start"]))
+        r1, r2 = w1 / d1, w2 / d2
+        ratio = max(r1, r2) / max(min(r1, r2), 0.01)
+    else:
+        ratio = 1.0
+    checks["half_rate_ratio"] = "PASS" if ratio <= 2.0 else "FAIL"
+    if ratio > 2.2:
+        hard_fails.append(f"half_rate_ratio ({ratio:.2f} > 2.2)")
+
+    dev_cnt = sum(1 for c in srt_cues for ch in c["text"] if "\u0900" <= ch <= "\u097f")
+    checks["devanagari_count"] = "PASS" if dev_cnt == 0 else "FAIL"
+    if dev_cnt > 0:
+        hard_fails.append(f"devanagari_count ({dev_cnt})")
+
+    return {"checks": checks, "hard_fails": hard_fails, "passed": len(hard_fails) == 0, "half_rate_ratio": round(ratio, 2)}

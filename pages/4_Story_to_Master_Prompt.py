@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
 import os
 import re
 import tempfile
+import zipfile
 import streamlit as st
 from analyzer.character_manager import (
     detect_known_characters,
@@ -253,7 +256,20 @@ with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=F
                             dst_f.write(src_f.read())
                     t_dur = probe_duration(out_mp3_path)
                     with open(out_mp3_path, "rb") as mf:
-                        st.session_state["p4_trimmed_mp3_bytes"] = mf.read()
+                        mp3_bytes = mf.read()
+                    sha12 = hashlib.sha256(mp3_bytes).hexdigest()[:12]
+                    st.session_state["active_bundle"] = {
+                        "audio_sha256": sha12,
+                        "source_name": srt_audio.name,
+                        "mp3_bytes": mp3_bytes,
+                        "duration_sec": t_dur,
+                        "srt_text": "",
+                        "srt_cues": [],
+                        "engine_used": "",
+                        "qc_report": {},
+                        "script_sha256": hashlib.sha256(align_script.encode("utf-8")).hexdigest()[:12],
+                    }
+                    st.session_state["p4_trimmed_mp3_bytes"] = mp3_bytes
                     st.session_state["p4_orig_dur"] = o_dur
                     st.session_state["p4_trimmed_dur"] = t_dur
 
@@ -300,6 +316,14 @@ with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=F
             st.download_button("📥 Download trimmed.srt", data=edited_srt, file_name="trimmed.srt", mime="text/plain")
         with dc3:
             if st.button("✅ Apply Trimmed Duration & SRT to Prompt Builder"):
+                if "active_bundle" in st.session_state:
+                    from analyzer.auto_srt import enforce_srt_invariants, validate_bundle_qc
+                    cues_clean = enforce_srt_invariants(parse_srt(edited_srt), st.session_state["active_bundle"]["duration_sec"])
+                    st.session_state["active_bundle"]["srt_cues"] = cues_clean
+                    st.session_state["active_bundle"]["srt_text"] = format_srt(cues_clean)
+                    st.session_state["active_bundle"]["qc_report"] = validate_bundle_qc(
+                        st.session_state["active_bundle"]["duration_sec"], cues_clean
+                    )
                 st.success("Applied trimmed duration & SRT to Prompt Builder.")
 
     append_srt = st.checkbox("Append SRT to prompt", value=False)

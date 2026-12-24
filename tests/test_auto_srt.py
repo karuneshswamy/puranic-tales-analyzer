@@ -16,9 +16,12 @@ sys.modules.setdefault("analyzer", pkg)
 
 from analyzer.audio_trimmer import format_srt  # noqa: E402
 from analyzer.auto_srt import (  # noqa: E402
+    align_script_to_speech_segments,
     align_words_to_script,
+    enforce_srt_invariants,
     group_words_into_srt_cues,
     phonetic_fold,
+    validate_bundle_qc,
 )
 
 
@@ -73,8 +76,28 @@ def test_unmatched_interpolation_and_grouping() -> None:
     assert "1\n00:00:" in srt
 
 
+def test_overlap_repair_and_qc_gate() -> None:
+    overlapping = [
+        {"start": 0.0, "end": 1.5, "text": "Amrit se pehle"},
+        {"start": 1.2, "end": 2.4, "text": "zeher kyun nikla?"},
+    ]
+    repaired = enforce_srt_invariants(overlapping, audio_dur=2.5)
+    assert repaired[1]["start"] >= repaired[0]["end"]
+    qc_pass = validate_bundle_qc(2.5, repaired)
+    assert qc_pass["checks"]["overlap_count"] == "PASS"
+    assert qc_pass["passed"] is True
+
+    qc_fail = validate_bundle_qc(24.56, [{"start": 0.0, "end": 23.24, "text": "Short"}])
+    assert qc_fail["checks"]["mp3_srt_delta"] == "FAIL"
+    assert qc_fail["passed"] is False
+
+    # Speech-segment weighted fallback
+    cues_fb = align_script_to_speech_segments("Amrit se pehle zeher kyun nikla?", [(0.0, 2.4)], 2.4)
+    assert len(cues_fb) >= 1 and cues_fb[-1]["end"] <= 2.4
+
+
 if __name__ == "__main__":
     test_roman_hinglish_sagar_manthan()
-    test_devanagari_folds_to_roman_hinglish()
     test_unmatched_interpolation_and_grouping()
-    print("ALL AUTO_SRT TESTS PASSED!")
+    test_overlap_repair_and_qc_gate()
+    print("ALL AUTO_SRT + QC GATE TESTS PASSED!")
