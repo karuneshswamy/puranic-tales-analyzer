@@ -43,8 +43,27 @@ def transcribe_words(
         _MODEL_CACHE[model_size] = WhisperModel(model_size, device="cpu", compute_type="int8")
     model = _MODEL_CACHE[model_size]
 
+    import os
+    import subprocess
+    import tempfile
+    import wave
+    import numpy as np
+
+    tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(audio_path), "-ar", "16000", "-ac", "1", "-sample_fmt", "s16", "-loglevel", "error", tmp_wav],
+            check=True,
+        )
+        with wave.open(tmp_wav, "rb") as wf:
+            frames = wf.readframes(wf.getnframes())
+        audio_array = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+    finally:
+        if os.path.exists(tmp_wav):
+            os.remove(tmp_wav)
+
     segs_gen, _ = model.transcribe(
-        str(audio_path),
+        audio_array,
         language=None if language == "auto" else language,
         initial_prompt=initial_prompt or None,
         word_timestamps=True,
