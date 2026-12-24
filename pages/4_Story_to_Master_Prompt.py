@@ -11,6 +11,12 @@ from analyzer.character_manager import (
     find_pending_new_characters,
     save_approved_characters,
 )
+from analyzer.prompt_builder import (
+    build_character_and_prop_block,
+    build_reel_mode_block,
+    detect_reel_mode,
+    extract_short_title,
+)
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
 

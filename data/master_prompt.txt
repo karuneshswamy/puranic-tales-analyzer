@@ -2,13 +2,12 @@
 
 ## 1. OUTPUT, AUDIO & UTILITY BEAT
 - **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** Run `silencedetect=noise=-40dB:d=0.02` first; apply lead-trim offset ONLY if first `silence_start <= 0.02` (else `offset = 0.0s`). Trim via `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from SRT timestamps clamped at `00:00:00,000`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
-- **Saveable Payoff Card (Stories):** At `~72–90%` post-climax takeaway/blessing beat (aligned to exact SRT line—never mid-conflict), hold a `1.5–2.5s` glowing emblem + 1-line repeatable takeaway/mantra (`3–6` words) with subtle glow/dust drift.
+- **Audio Tightness Gate (SRT-Safe):** Only run `silenceremove` and subtract `cut = max(0, silence_end - 0.05)` if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Trim via `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` clamped at `00:00:00,000`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
 - **Safe Box (`1080×1920`):** Keep hero faces, props, and captions inside `x:60–900px, y:220–1480px` (clear of top chrome, right icons `x>920px`, bottom UI `y>1500px`). Zero top title banners, headers, or dots.
-- **Watermark:** `@puranic._tales` right-aligned at `x≈895px, y≈1465–1490px`, clean sans-serif, `55–65%` opacity, soft shadow, clear below caption band (`y=1350–1440px`).
+- **Watermark:** `@puranic._tales` right-aligned at `x≈895px, y≈1458–1478px`, clean sans-serif, `55–65%` opacity, soft shadow, clear below caption band (`y=1350–1440px`).
 
 ## 3. STYLE, LIGHTING ARC & RIGGING
 - **Aesthetic:** Flat 2D layered vector / paper-cutout editorial shadow-art. Matte fills, subtle grain, zero thick black outlines (`1.5–2.5px` directional pale-gold/ivory rim stroke only).
