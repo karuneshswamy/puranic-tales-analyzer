@@ -278,7 +278,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         clean_title = extract_short_title(cleaned_script, reel_title)
         dur_str = f"{est_duration:.1f}s"
         reel_mode = detect_reel_mode(cleaned_script, est_duration)
-        primary_deity = active_cids[0] if active_cids else "MAHADEV"
+        primary_deity = next((cid for cid in active_cids if cid in ("SHIVA", "KRISHNA", "RAMA", "HANUMAN", "VISHNU", "SHANI")), "SHIVA")
         mode_block = build_reel_mode_block(reel_mode, cleaned_script, est_duration, primary_deity)
         char_badge = ", ".join(f"[{cid}]" for cid in active_cids) if active_cids else "None"
 

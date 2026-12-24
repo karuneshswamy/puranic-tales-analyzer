@@ -45,8 +45,17 @@ PROP_SPECS: list[tuple[str, str, str, str]] = [
 ]
 
 SECONDARY_PATTERNS = [
-    r"\b(?:Rishi|Maharshi|Raja|Bhakt|Mata|Patni|Putra)\s+([A-Z][a-z]{2,})\b",
+    r"\b(?:Rishi|Maharshi|Raja|Bhakt|Mata|Patni|Putra|Pita|Bhrata|Putri|Guru|Rani|Senapati)\s+([A-Z][a-z]{2,})\b",
 ]
+
+DEITY_CTA_MAP: dict[str, tuple[str, str]] = {
+    "SHIVA": ("HAR HAR MAHADEV", "SAVE • SHARE TO A SHIV BHAKT"),
+    "KRISHNA": ("RADHE RADHE", "SAVE • SHARE TO A KRISHNA BHAKT"),
+    "RAMA": ("JAI SHRI RAM", "SAVE • SHARE TO A RAM BHAKT"),
+    "HANUMAN": ("JAI BAJRANGBALI", "SAVE • SHARE TO A HANUMAN BHAKT"),
+    "VISHNU": ("OM NAMO NARAYANAYA", "SAVE • SHARE TO A VISHNU BHAKT"),
+    "SHANI": ("JAI SHANI DEV", "SAVE • SHARE TO A SHANI BHAKT"),
+}
 
 
 def detect_reel_mode(script_text: str, duration_sec: float = 0.0) -> str:
@@ -61,20 +70,22 @@ def detect_reel_mode(script_text: str, duration_sec: float = 0.0) -> str:
 
 
 def extract_short_title(script_text: str, reel_title: str = "") -> str:
-    """Return concise 3-8 word title."""
+    """Return concise 3-8 word title, stripping boilerplate prefixes."""
     if reel_title and reel_title.strip():
         return reel_title.strip()
     first_line = re.split(r"[.!?।—\n]", (script_text or "").strip())[0].strip()
+    first_line = re.sub(r"^(yeh\s+kahani\s+hai|ek\s+baar\s+ki\s+baat\s+hai|aaj\s+hum\s+baat\s+karenge)\s+", "", first_line, flags=re.I).strip()
     words = first_line.split()
     return " ".join(words[:7]) if len(words) > 7 else first_line
 
 
-def build_reel_mode_block(mode: str, script_text: str, duration_sec: float, primary_deity: str = "DEITY") -> str:
+def build_reel_mode_block(mode: str, script_text: str, duration_sec: float, primary_deity: str = "SHIVA") -> str:
     """Emit exclusive STORY or MANTRA/NAAM bullets for Section 1."""
     last_two = " ".join((script_text or "").strip().splitlines()[-2:]).lower()
     has_spoken_cta = any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao"))
     dur_s = f"{duration_sec:.1f}s"
     start_cta = f"{max(0.0, duration_sec - 2.5):.1f}s"
+    chant, share_line = DEITY_CTA_MAP.get(primary_deity, ("HAR HAR MAHADEV", "SAVE • SHARE TO SOMEONE WHO NEEDS FAITH"))
 
     if mode == "MANTRA/NAAM":
         return (
@@ -91,15 +102,15 @@ def build_reel_mode_block(mode: str, script_text: str, duration_sec: float, prim
         if has_spoken_cta
         else (
             f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Clean 2.5s visual-only 2-line overlay inside safe box (zero invented audio, zero silent padding):\n"
-            f"  * Line 1: `COMMENT: HAR HAR {primary_deity}`\n"
-            f"  * Line 2: `SAVE • SHARE TO SOMEONE WHO NEEDS FAITH TODAY`"
+            f"  * Line 1: `COMMENT: {chant}`\n"
+            f"  * Line 2: `{share_line}`"
         )
     )
     return (
         "- **Frame 1 Hook (0.0s — STORY):** Direct high-contrast conflict OR calm heroic deity (no fade-in, no mist reveal); trigger first visual shift at `1.2–1.5s`.\n"
         "- **Narrative Pacing:** Dynamic arc aligned to script beats (`0–28%` setup → `28–55%` build/conflict → `55–76%` climax → `76–100%` payoff/blessing).\n"
         "- **Saveable Payoff Card (STORY):** Anchored on post-climax takeaway/blessing beat (`~72–90%`, aligned to exact SRT line—never mid-conflict): "
-        "glowing sacred emblem + `BHAKTI HAR SANKAT HAR LETI HAI`.\n"
+        "hold 1.8–2.2s, slow halo rotation + dust drift (never static) + `BHAKTI HAR SANKAT HAR LETI HAI`.\n"
         + outro_line
     )
 
@@ -123,7 +134,7 @@ def build_character_and_prop_block(
             continue
         seen_cids.add(canon)
         ratio = HEIGHT_RATIOS.get(canon, "1.00x")
-        alias_note = f" (alias: {raw_id})" if raw_id != canon else ""
+        alias_note = f", alias: {raw_id}" if raw_id != canon else ""
         line = f"- `[{canon}]` (`{ratio}`{alias_note}) — {c.get('visual_spec', '')}"
         if has_raudra and canon in ("SHIVA", "RAMA", "KRISHNA", "VISHNU"):
             line += " **Expression arc:** serene baseline → Raudra/tension beat ONLY: furrowed V-brows, stern mouth, intensified aura, retaining narrow almond white sclera (NOT beast amber eyes)."
@@ -146,10 +157,13 @@ def build_character_and_prop_block(
         warnings.append("No known Sec 6 character refs detected—fill `[MAIN_CHARACTER]` rig placeholder before render.")
         card_lines.append("- `[MAIN_CHARACTER]` (`1.00x`, auto-stub) — Editorial 2D rig, color-matched pin joints, outfit/crown placeholder.")
 
-    # Structured Prop Lock
+    # Structured Prop Lock (scan Sec 7 script AND matched Sec 6 card descriptions)
+    prop_scan_text = f"{combined_text}\n" + "\n".join(card_lines)
     prop_lines: list[str] = []
     for pat, pname, anchor, action in PROP_SPECS:
-        if re.search(pat, combined_text, re.I):
+        if pname == "Clay Diya" and not re.search(pat, combined_text, re.I):
+            continue
+        if re.search(pat, prop_scan_text, re.I):
             prop_lines.append(f"- **{pname}:** Anchor `{anchor}` → {action}.")
 
     blocks = ["### Active Characters & Scale Ratios", *card_lines]
