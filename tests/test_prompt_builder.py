@@ -105,7 +105,24 @@ def run_all() -> None:
     ignored_bp = inject_visual_beat_plan(out6, "MANTRA/NAAM", bp)
     assert "### Story Beat Plan" not in ignored_bp
 
-    print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN TESTS PASSED!")
+    # 8. Overlap Guard & Unused Trishula Guard
+    ov = build_reel_mode_block("STORY", "Amrit se pehle zeher.", 24.50, final_srt_end=24.36)
+    assert "Overlap Guard:" in ov and "24.36s" in ov and "y=920–1160px" in ov
+    no_ov = build_reel_mode_block("STORY", "Amrit se pehle zeher.", 24.50, final_srt_end=21.00)
+    assert "Overlap Guard:" not in no_ov
+
+    sagar_blk, _, _ = build_character_and_prop_block(
+        "Sirf Mahadev aage badhe aur ban gaye Neelkanth.",
+        [{"name": "Shiva", "visual_spec": "Slate-blue skin, holding Trishula."}],
+    )
+    assert "Trishula" not in sagar_blk
+    trishul_blk, _, _ = build_character_and_prop_block(
+        "Tab Shiva ne trishula uthaya.",
+        [{"name": "Shiva", "visual_spec": "Slate-blue skin, holding Trishula."}],
+    )
+    assert "Trishula" in trishul_blk
+
+    print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN + GUARD TESTS PASSED!")
 
 
 if __name__ == "__main__":

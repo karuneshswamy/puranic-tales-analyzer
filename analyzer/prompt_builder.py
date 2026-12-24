@@ -103,6 +103,7 @@ def build_reel_mode_block(
     payoff_override: str = "",
     cta_l1_override: str = "",
     cta_l2_override: str = "",
+    final_srt_end: float | None = None,
 ) -> str:
     """Emit exclusive STORY or MANTRA/NAAM bullets for Section 1."""
     last_two = " ".join((script_text or "").strip().splitlines()[-2:]).lower()
@@ -125,13 +126,23 @@ def build_reel_mode_block(
     cta_l1 = cta_l1_override.strip() or manifest["cta_line_1"]
     cta_l2 = cta_l2_override.strip() or manifest["cta_line_2"]
 
+    cta_start = max(0.0, duration_sec - 2.5)
+    overlap_note = ""
+    if final_srt_end is not None and final_srt_end > cta_start:
+        overlap_note = (
+            f"\n  * **Overlap Guard:** Final SRT cue ends at {final_srt_end:.2f}s "
+            f"(inside CTA window {cta_start:.2f}s→{duration_sec:.2f}s); "
+            f"place Outro CTA at y=920–1160px clear of captions (y=1350–1440px), "
+            f"and end Saveable Payoff Card <= {cta_start:.2f}s."
+        )
+
     outro_line = (
         "- **Outro CTA:** Spoken CTA present in Sec 7—sync cleanly to final SRT beat."
         if has_spoken_cta
         else (
             f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Visual-only 2-line overlay inside safe box (no added audio/padding):\n"
             f"  * Line 1: `{cta_l1}`\n"
-            f"  * Line 2: `{cta_l2}`"
+            f"  * Line 2: `{cta_l2}`{overlap_note}"
         )
     )
     return (
@@ -174,6 +185,8 @@ def build_character_and_prop_block(
         ratio = HEIGHT_RATIOS.get(canon, "1.00x")
         alias_note = f", alias: {raw_id}" if raw_id != canon else ""
         spec = _clean_card_text(c.get("visual_spec", ""))
+        if canon == "SHIVA" and not re.search(r"\b(trishul|trishula|trident)\b", combined_text, re.I):
+            spec = re.sub(r",?\s*(?:holding|with)\s+trishul(?:a)?[^.,;]*", "", spec, flags=re.I).strip(" ,")
         card_lines.append(f"- `[{canon}]` (`{ratio}`{alias_note}) — {spec}")
 
     for pat in SECONDARY_PATTERNS:
@@ -207,6 +220,8 @@ def build_character_and_prop_block(
     prop_lines: list[str] = []
     for pat, pname, anchor in PROP_ANCHORS:
         if pname == "Clay Diya" and not re.search(pat, combined_text, re.I):
+            continue
+        if pname == "Trishula" and not re.search(r"\b(trishul|trishula|trident)\b", combined_text, re.I):
             continue
         if re.search(pat, prop_scan_text, re.I):
             prop_lines.append(f"- **{pname}:** Anchor `{anchor}` → `[DERIVE FROM SEC 7: beat action / handoff / dissolve]`.")
