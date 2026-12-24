@@ -1,4 +1,4 @@
-"""Pure-Python Master Prompt builder with strict STORY vs MANTRA/NAAM branching."""
+"""Pure-Python Master Prompt builder: Technical Locks + Appearance-Only Rig Library + Derivation Contract."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ CANONICAL_ALIASES: dict[str, str] = {
     "RAGHAV": "RAMA", "SHRI RAM": "RAMA",
     "BAJRANGBALI": "HANUMAN", "MARUTI": "HANUMAN", "PAVANPUTRA": "HANUMAN",
     "PARTHA": "ARJUNA", "DHANANJAYA": "ARJUNA",
+    "GAURI": "PARVATI", "UMA": "PARVATI",
 }
 
 HEIGHT_RATIOS: dict[str, str] = {
@@ -21,31 +22,33 @@ HEIGHT_RATIOS: dict[str, str] = {
     "RAMA": "1.02x",
     "KRISHNA": "1.02x",
     "ARJUNA": "1.00x",
+    "PARVATI": "0.96x",
     "MRIKANDU": "0.96x",
     "SUDAMA": "0.92x",
     "MARUDVATI": "0.88x",
     "MARKANDEYA": "0.84x",
 }
 
-PROP_SPECS: list[tuple[str, str, str, str]] = [
-    (r"\b(shivling|lingam)\b", "Shivling", "Stone pedestal (center-ground)", "Embraced/held by devotee until climax glow"),
-    (r"\b(trishula|trishul)\b", "Trishula", "Right palm pivot (SHIVA)", "Vertical/forward strike on Raudra beat"),
-    (r"\b(danda)\b", "Kaal Danda", "Right palm pivot (YAMRAJ)", "Raised at confrontation; lowered on Shiva reveal"),
-    (r"\b(pasha|paash)\b", "Kaal Pasha (noose)", "Left palm pivot (YAMRAJ)", "Cast toward devotee; dissolved by Shiva rim light"),
-    (r"\b(dhanush|bow)\b", "Bow", "Left palm grip", "Slung at rest; drawn on combat beat"),
-    (r"\b(baan|arrow)\b", "Arrow", "Right-hand nock/quiver", "Drawn from quiver on strike beat"),
-    (r"\b(gada)\b", "Gada", "Right palm grip", "Grounded/held upright"),
-    (r"\b(chakra)\b", "Sudarshana Chakra", "Right index/palm pivot", "Spinning aura on reveal beat"),
-    (r"\b(bansuri|flute)\b", "Bansuri", "Two-hand diagonal hold", "Held at lips on calm beat"),
-    (r"\b(lota|kamandalu)\b", "Lota / Kamandalu", "Right palm handle", "Poured/offered on ritual beat"),
-    (r"\b(thali)\b", "Puja Thali", "Two-hand palm support", "Held at chest level"),
-    (r"\b(granth|scroll)\b", "Palm-Leaf Granth", "Two-hand open hold", "Unrolled on wisdom beat"),
-    (r"\b(diya)\b", "Clay Diya", "Palm/foreground ledge", "Flickering warm flame"),
-    (r"\b(saanp|naag|sarp)\b", "Saanp / Naag", "Draped around neck/shoulders (SHIVA)", "Coiled on ascetic beat; replaced by floral garland on Divya reveal"),
-    (r"\b(ganga)\b", "Ganga Stream", "Jata crown pivot (SHIVA)", "Subtle glowing mist stream"),
-    (r"\b(varmala|mala)\b", "Varmala / Garland", "Two-hand palm hold", "Lifted and placed gently on vivaah beat"),
-    (r"\b(havan|agni|yagya)\b", "Havan / Sacred Agni", "Center-ground altar", "Warm flickering ceremonial flame"),
-    (r"\b(shankh)\b", "Shankh", "Two-hand hold", "Raised on invocation beat"),
+# Appearance-only prop anchors (no hardcoded combat/plot verbs)
+PROP_ANCHORS: list[tuple[str, str, str]] = [
+    (r"\b(shivling|lingam)\b", "Shivling", "Stone pedestal (center-ground)"),
+    (r"\b(trishula|trishul)\b", "Trishula", "Right palm pivot (SHIVA)"),
+    (r"\b(danda)\b", "Kaal Danda", "Right palm pivot (YAMRAJ)"),
+    (r"\b(pasha|paash)\b", "Kaal Pasha (noose)", "Left palm pivot (YAMRAJ)"),
+    (r"\b(dhanush|bow)\b", "Bow", "Left palm grip"),
+    (r"\b(baan|arrow)\b", "Arrow", "Right-hand nock/quiver"),
+    (r"\b(gada)\b", "Gada", "Right palm grip"),
+    (r"\b(chakra)\b", "Sudarshana Chakra", "Right index/palm pivot"),
+    (r"\b(bansuri|flute)\b", "Bansuri", "Two-hand diagonal hold"),
+    (r"\b(lota|kamandalu)\b", "Lota / Kamandalu", "Right palm handle"),
+    (r"\b(thali)\b", "Puja Thali", "Two-hand palm support"),
+    (r"\b(granth|scroll)\b", "Palm-Leaf Granth", "Two-hand open hold"),
+    (r"\b(diya)\b", "Clay Diya", "Palm/foreground ledge"),
+    (r"\b(saanp|naag|sarp)\b", "Saanp / Naag", "Draped around neck/shoulders (SHIVA)"),
+    (r"\b(ganga)\b", "Ganga Stream", "Jata crown pivot (SHIVA)"),
+    (r"\b(varmala|mala)\b", "Varmala / Garland", "Two-hand palm hold"),
+    (r"\b(havan|agni|yagya)\b", "Havan / Sacred Agni", "Center-ground altar"),
+    (r"\b(shankh)\b", "Shankh", "Two-hand hold"),
 ]
 
 SECONDARY_PATTERNS = [
@@ -54,21 +57,12 @@ SECONDARY_PATTERNS = [
 ]
 
 CROWD_PATTERNS: list[tuple[str, str, str]] = [
-    (r"\b(baraat)\b", "BARAAT_CROWD", "0.90x–1.05x", ),
+    (r"\b(baraat)\b", "BARAAT_CROWD", "0.90x–1.05x"),
     (r"\b(devta|devtaon)\b", "DEVTA_GROUP", "1.00x"),
     (r"\b(bhoot|pret|pishaach|gan)\b", "SHIVA_GANA_CROWD", "0.85x–0.98x"),
     (r"\b(sena)\b", "SENA_CROWD", "0.95x"),
     (r"\b(praja|gaav)\b", "PRAJA_CROWD", "0.92x"),
 ]
-
-DEITY_CTA_MAP: dict[str, tuple[str, str]] = {
-    "SHIVA": ("HAR HAR MAHADEV", "SAVE • SHARE TO A SHIV BHAKT"),
-    "KRISHNA": ("RADHE RADHE", "SAVE • SHARE TO A KRISHNA BHAKT"),
-    "RAMA": ("JAI SHRI RAM", "SAVE • SHARE TO A RAM BHAKT"),
-    "HANUMAN": ("JAI BAJRANGBALI", "SAVE • SHARE TO A HANUMAN BHAKT"),
-    "VISHNU": ("OM NAMO NARAYANAYA", "SAVE • SHARE TO A VISHNU BHAKT"),
-    "SHANI": ("JAI SHANI DEV", "SAVE • SHARE TO A SHANI BHAKT"),
-}
 
 
 def detect_reel_mode(script_text: str, duration_sec: float = 0.0) -> str:
@@ -82,38 +76,38 @@ def detect_reel_mode(script_text: str, duration_sec: float = 0.0) -> str:
     return "STORY"
 
 
+def extract_story_manifest(script_text: str, mode: str = "STORY") -> dict[str, Any]:
+    """Offline manifest extractor (clean hook for optional LLM JSON extraction later)."""
+    return {
+        "mode": mode,
+        "title": "[DERIVE FROM SEC 7: concise 3–6 word story title]",
+        "payoff_takeaway": "[DERIVE FROM SEC 7: 3–6 word UPPERCASE Hinglish takeaway]",
+        "cta_line_1": "[DERIVE FROM SEC 7: short devotional/curiosity comment prompt]",
+        "cta_line_2": "[DERIVE FROM SEC 7: concise <=6 word share prompt]",
+    }
+
+
 def extract_short_title(script_text: str, reel_title: str = "") -> str:
-    """Return concise 3-8 word title, stripping boilerplate prefixes & orphan particles."""
+    """Return user-provided title or explicit derivation slot (never truncate mid-sentence)."""
     if reel_title and reel_title.strip():
         return reel_title.strip()
-    first_line = re.split(r"[.!?।—\n]", (script_text or "").strip())[0].strip()
-    first_line = re.sub(r"^(yeh\s+kahani\s+hai|ek\s+baar\s+ki\s+baat\s+hai|aaj\s+hum\s+baat\s+karenge)\s+", "", first_line, flags=re.I).strip()
-    words = first_line.split()[:7]
-    while words and words[-1].lower() in ("ke", "ka", "ki", "ko", "aur", "mein", "se"):
-        words.pop()
-    return " ".join(words) if words else first_line
+    return "[DERIVE FROM SEC 7: concise 3–6 word story title]"
 
 
-def _pick_payoff_takeaway(script_text: str) -> str:
-    txt = (script_text or "").lower()
-    if re.search(r"\b(vivaah|prem|swaroop)\b", txt):
-        return "SACHCHA PREM SWAROOP DEKHTA HAI"
-    if re.search(r"\b(daan|bhookh|pyaas)\b", txt):
-        return "DOOSRON KA DUKH HI SACHCHI SEVA"
-    if re.search(r"\b(bhakti|kaal|raksha|markandeya)\b", txt):
-        return "BHAKTI HAR SANKAT HAR LETI HAI"
-    if re.search(r"\b(satya|dharma|nyay)\b", txt):
-        return "SADA DHARMA KI HI JEET"
-    return "SHRADDHA AUR SATYA HI MARG HAI"
-
-
-def build_reel_mode_block(mode: str, script_text: str, duration_sec: float, primary_deity: str = "SHIVA") -> str:
+def build_reel_mode_block(
+    mode: str,
+    script_text: str,
+    duration_sec: float,
+    primary_deity: str = "",
+    payoff_override: str = "",
+    cta_l1_override: str = "",
+    cta_l2_override: str = "",
+) -> str:
     """Emit exclusive STORY or MANTRA/NAAM bullets for Section 1."""
     last_two = " ".join((script_text or "").strip().splitlines()[-2:]).lower()
     has_spoken_cta = any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao"))
     dur_s = f"{duration_sec:.1f}s"
     start_cta = f"{max(0.0, duration_sec - 2.5):.1f}s"
-    chant, share_line = DEITY_CTA_MAP.get(primary_deity, ("HAR HAR MAHADEV", "SAVE • SHARE TO SOMEONE WHO NEEDS FAITH"))
 
     if mode == "MANTRA/NAAM":
         return (
@@ -125,16 +119,20 @@ def build_reel_mode_block(mode: str, script_text: str, duration_sec: float, prim
             "Tie the outro share CTA to someone specific the viewer cares about."
         )
 
+    manifest = extract_story_manifest(script_text, mode)
+    takeaway = payoff_override.strip() or manifest["payoff_takeaway"]
+    cta_l1 = cta_l1_override.strip() or manifest["cta_line_1"]
+    cta_l2 = cta_l2_override.strip() or manifest["cta_line_2"]
+
     outro_line = (
         "- **Outro CTA:** Spoken CTA present in Sec 7—sync cleanly to final SRT beat."
         if has_spoken_cta
         else (
             f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Clean 2.5s visual-only 2-line overlay inside safe box (zero invented audio, zero silent padding):\n"
-            f"  * Line 1: `COMMENT: {chant}`\n"
-            f"  * Line 2: `{share_line}`"
+            f"  * Line 1: `{cta_l1}`\n"
+            f"  * Line 2: `{cta_l2}`"
         )
     )
-    takeaway = _pick_payoff_takeaway(script_text)
     return (
         "- **Frame 1 Hook (0.0s — STORY):** Direct high-contrast conflict OR calm heroic deity (no fade-in, no mist reveal); trigger first visual shift at `1.2–1.5s`.\n"
         "- **Narrative Pacing:** Dynamic arc aligned to script beats (`0–28%` setup → `28–55%` build/conflict → `55–76%` climax → `76–100%` payoff/blessing).\n"
@@ -149,14 +147,10 @@ def build_character_and_prop_block(
     known_chars: list[dict[str, Any]],
     extra_refs: str = "",
 ) -> tuple[str, list[str], list[str]]:
-    """Canonicalize aliases, add secondary chars, height ratios, expression overrides, and Prop Lock."""
+    """Canonicalize aliases, emit appearance-only cards, secondary/crowd stubs, and Prop Anchors."""
     seen_cids: set[str] = set()
     card_lines: list[str] = []
     warnings: list[str] = []
-
-    has_raudra = bool(re.search(r"\b(raudra|krodh|gussa|tandav|pralay|dukhi|dukh|shok|tadap|bhay|darr)\b", combined_text, re.I))
-    has_transform = bool(re.search(r"\b(roop|bhasm|bhayankar|divya roop|vishwaroop|avtar)\b", combined_text, re.I))
-    has_combat = bool(re.search(r"\b(raudra|krodh|yuddh|prahaar|vadh)\b", combined_text, re.I))
 
     for c in known_chars:
         raw_id = c["name"].upper()
@@ -166,14 +160,11 @@ def build_character_and_prop_block(
         seen_cids.add(canon)
         ratio = HEIGHT_RATIOS.get(canon, "1.00x")
         alias_note = f", alias: {raw_id}" if raw_id != canon else ""
-        line = f"- `[{canon}]` (`{ratio}`{alias_note}) — {c.get('visual_spec', '')}"
-        if has_raudra and canon in ("SHIVA", "RAMA", "KRISHNA", "VISHNU"):
-            line += " **Expression arc:** serene baseline → Raudra/tension beat ONLY: furrowed V-brows, stern mouth, intensified aura, retaining narrow almond white sclera (NOT beast amber eyes)."
-        if has_transform and canon in ("SHIVA", "KRISHNA", "VISHNU", "HANUMAN"):
-            line += " **Appearance arc:** bhayankar/ascetic beat (bhasm/saanp/Ganga if mentioned) → Divya/groom reveal with serene luminous aura."
-        card_lines.append(line)
+        card_lines.append(
+            f"- `[{canon}]` (`{ratio}`{alias_note}) — {c.get('visual_spec', '')} "
+            "(Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.)"
+        )
 
-    # Secondary-character extraction (Rishi, Maharshi, Raja, Patni, Putra, Mata, Bhakt)
     for pat in SECONDARY_PATTERNS:
         for m in re.finditer(pat, combined_text):
             sec_name = m.group(1).upper()
@@ -182,35 +173,36 @@ def build_character_and_prop_block(
                 seen_cids.add(canon_sec)
                 ratio = HEIGHT_RATIOS.get(canon_sec, "0.88x" if "PATNI" in m.group(0).upper() or "MATA" in m.group(0).upper() else "0.96x")
                 card_lines.append(
-                    f"- `[{canon_sec}]` (`{ratio}`, auto-stub) — Editorial 2D rig, color-matched pin joints, facial-hair/drape placeholder (review before render)."
+                    f"- `[{canon_sec}]` (`{ratio}`, auto-stub) — [DERIVE FROM SEC 7: outfit, age/build, facial-hair/drape, color-matched pin joints]."
                 )
                 warnings.append(f"Auto-stubbed secondary character `[{canon_sec}]`—verify rig details before render.")
 
-    # Grouped crowd silhouettes
     for c_pat, c_id, c_ratio in CROWD_PATTERNS:
         if re.search(c_pat, combined_text, re.I) and c_id not in seen_cids:
             seen_cids.add(c_id)
             card_lines.append(f"- `[{c_id}]` (`{c_ratio}`, crowd) — Dark layered background/midground silhouettes.")
 
     if not card_lines:
-        warnings.append("No known Sec 6 character refs detected—fill `[MAIN_CHARACTER]` rig placeholder before render.")
-        card_lines.append("- `[MAIN_CHARACTER]` (`1.00x`, auto-stub) — Editorial 2D rig, color-matched pin joints, outfit/crown placeholder.")
+        warnings.append("No known Sec 6 character refs detected—derive all characters from Sec 7 before render.")
+        card_lines.append("- `[DERIVE FROM SEC 7: ALL NAMED CHARACTERS]` (`0.85x–1.10x`) — Build appearance-only rig cards from Sec 7.")
 
-    # Structured Prop Lock (scan Sec 7 script AND matched Sec 6 card descriptions)
     prop_scan_text = f"{combined_text}\n" + "\n".join(card_lines)
     prop_lines: list[str] = []
-    for pat, pname, anchor, action in PROP_SPECS:
+    for pat, pname, anchor in PROP_ANCHORS:
         if pname == "Clay Diya" and not re.search(pat, combined_text, re.I):
             continue
         if re.search(pat, prop_scan_text, re.I):
-            act = action
-            if pname == "Trishula" and not has_combat:
-                act = "Held upright/grounded calmly (lowered aside during peaceful/ceremonial beats)"
-            prop_lines.append(f"- **{pname}:** Anchor `{anchor}` → {act}.")
+            prop_lines.append(f"- **{pname}:** Anchor `{anchor}` → `[DERIVE FROM SEC 7: beat action / handoff / dissolve]`.")
 
-    blocks = ["### Active Characters & Scale Ratios", *card_lines]
+    blocks = [
+        "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
+        "- Populate and verify every `[DERIVE FROM SEC 7]` slot below (Title, unmapped characters/crowds, 2-stage form/emotion shifts, beat-specific prop actions, Payoff Takeaway, and Outro CTA) BEFORE writing SVG/HTML code.",
+        "- Print a compact 1-line locked manifest summary inside the pre-render QC output.",
+        "\n### Active Characters & Scale Ratios",
+        *card_lines,
+    ]
     if prop_lines:
-        blocks.extend(["\n### Prop Lock", *prop_lines])
+        blocks.extend(["\n### Prop Lock (Anchors)", *prop_lines])
     if extra_refs.strip():
         blocks.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
