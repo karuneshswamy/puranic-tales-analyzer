@@ -269,68 +269,18 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         st.session_state["p4_pending_chars"] = pending_chars
 
         template = _load_master_prompt()
-        CANONICAL_ALIASES = {
-            "YAMA": "YAMRAJ",
-            "SHIV": "SHIVA", "SHANKAR": "SHIVA", "BHOLE": "SHIVA", "MAHADEV": "SHIVA",
-            "KANHA": "KRISHNA", "GOVINDA": "KRISHNA", "MADHAV": "KRISHNA", "SHYAM": "KRISHNA",
-            "RAGHAV": "RAMA", "SHRI RAM": "RAMA",
-            "BAJRANGBALI": "HANUMAN", "MARUTI": "HANUMAN", "PAVANPUTRA": "HANUMAN",
-            "PARTHA": "ARJUNA", "DHANANJAYA": "ARJUNA",
-        }
-        seen_cids: set[str] = set()
-        deduped_chars: list[tuple[str, str]] = []
-        for cid, full_line in [
-            (c["name"].upper(), f"- `[{c['name'].upper()}]` ({c.get('series', '')}) — {c.get('visual_spec', '')}")
-            for c in known_chars
-        ]:
-            canon = CANONICAL_ALIASES.get(cid, cid)
-            if canon not in seen_cids:
-                seen_cids.add(canon)
-                deduped_chars.append((canon, full_line))
-        matched_chars = deduped_chars
+        injected_block, active_cids, char_warnings = build_character_and_prop_block(
+            combined_text, known_chars, extra_refs=extra_refs
+        )
+        for w_msg in char_warnings:
+            st.warning(f"⚠️ {w_msg}")
 
-        refs_lines: list[str] = []
-        if matched_chars:
-            refs_lines.append("### Active Characters Detected in This Story")
-            for _, full_line in matched_chars:
-                refs_lines.append(full_line)
-        else:
-            st.warning("⚠️ No known Sec 6 character refs detected—fill the auto-generated rig card placeholder before rendering.")
-            refs_lines.append("- `[MAIN_CHARACTER]` (`1.00x`) — Editorial 2D rig placeholder: specify outfit, crown, build, and expression.")
-        if extra_refs.strip():
-            refs_lines.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
-
-        injected_block = "\n".join(refs_lines).strip()
-        first_line = cleaned_script.splitlines()[0].strip()
-        auto_title = first_line[:60].rsplit(" ", 1)[0] if len(first_line) > 60 and " " in first_line[:60] else first_line[:60]
-        clean_title = reel_title.strip() or auto_title
+        clean_title = extract_short_title(cleaned_script, reel_title)
         dur_str = f"{est_duration:.1f}s"
-
-        def _detect_reel_mode(txt: str) -> str:
-            if re.search(r"\b(naam|mantra|namah|shlok|jaap|teen naam|3 naam|bolna|sone se pehle|subah)\b", txt, re.IGNORECASE):
-                return "MANTRA/NAAM"
-            return "STORY"
-
-        def _build_reel_mode_block(mode: str) -> str:
-            if mode == "MANTRA/NAAM":
-                return (
-                    "- **Target Runtime & Payoff (MANTRA/NAAM):** Target 26–34s total (1 punchy benefit line per name/mantra). "
-                    "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room).\n"
-                    "- **Frame 1 Hook (0.0s):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. "
-                    "Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.\n"
-                    "- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). "
-                    "Tie the outro share CTA to someone specific the viewer cares about."
-                )
-            return (
-                "- **Frame 1 Hook (0.0s — STORY):** Open directly on the hero/conflict visual (no fade-in, no slow mist reveal). "
-                "Deliver the core conflict/curiosity hook within 3–4s.\n"
-                "- **Narrative Pacing:** Keep tight scene beats around the story's turning point and payoff, matching the exact voiceover.\n"
-                "- **Outro CTA:** End with a curiosity or devotional comment & share CTA."
-            )
-
-        reel_mode = _detect_reel_mode(cleaned_script)
-        mode_block = _build_reel_mode_block(reel_mode)
-        char_badge = ", ".join(f"[{cid}]" for cid, _ in matched_chars) if matched_chars else "None"
+        reel_mode = detect_reel_mode(cleaned_script, est_duration)
+        primary_deity = active_cids[0] if active_cids else "MAHADEV"
+        mode_block = build_reel_mode_block(reel_mode, cleaned_script, est_duration, primary_deity)
+        char_badge = ", ".join(f"[{cid}]" for cid in active_cids) if active_cids else "None"
 
         prompt_text = (
             template

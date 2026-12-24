@@ -2,7 +2,7 @@
 
 ## 1. OUTPUT, AUDIO & UTILITY BEAT
 - **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** Only run `silenceremove` and subtract `cut = max(0, silence_end - 0.05)` if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Trim via `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` clamped at `00:00:00,000`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
+- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`) on story reels; allow `0.4–0.6s` breath pauses on mantra/naam reels. Warn/fail if MP3 length differs from Sec 1/5/6 or final SRT end by `>0.15s`.
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
