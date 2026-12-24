@@ -81,8 +81,10 @@ def run_all() -> None:
     _assert_universal_invariants(out3, 72.6, True)
 
     # 4. Raja Rantideva (0 known deity cards)
-    script = (
-        "Yeh kahani hai Raja Rantideva ki jinhone bhojan aur paani sabhi ko daan kiya."
+    out4 = _render(
+        "Yeh kahani hai Raja Rantideva ki jinhone bhojan aur paani sabhi ko daan kiya.",
+        64.8,
+        [],
     )
     _assert_universal_invariants(out4, 64.8, True)
 
