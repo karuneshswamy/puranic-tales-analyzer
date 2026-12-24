@@ -16,6 +16,7 @@ from analyzer.prompt_builder import (
     build_reel_mode_block,
     detect_reel_mode,
     extract_short_title,
+    inject_visual_beat_plan,
 )
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
@@ -137,6 +138,12 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         height=100,
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
+    beat_plan_input = st.text_area(
+        "Optional Visual Beat Plan (line-anchored, no ElevenLabs tags)",
+        height=180,
+        placeholder="Beat 1 (Hook | line cue): ...",
+    )
+    st.caption("Optional. Anchor beats to script lines instead of fixed seconds — actual SRT timestamps always take precedence.")
 
 @st.cache_data(show_spinner=False)
 def _load_scriptwriter_prompt() -> str:
@@ -291,6 +298,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_script}", cleaned_script)
             .strip()
         )
+        prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, beat_plan_input)
         if append_srt and st.session_state.get("p4_synced_srt"):
             prompt_text += (
                 "\n\n### ATTACHED WORD-TIMESTAMPED SRT (STRICT SYNC)\n"

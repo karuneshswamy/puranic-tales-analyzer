@@ -13,6 +13,7 @@ from analyzer.prompt_builder import (  # noqa: E402
     build_reel_mode_block,
     detect_reel_mode,
     extract_short_title,
+    inject_visual_beat_plan,
 )
 
 TPL = (ROOT / "data" / "master_prompt.txt").read_text(encoding="utf-8")
@@ -93,7 +94,16 @@ def run_all() -> None:
     out6 = _render("Shani Dev ke yeh teen mantra bolo. Pehla Om Sham Shanaishcharaya Namah.", 28.0, [{"name": "Shani", "visual_spec": "Deep charcoal-indigo skin."}])
     _assert_universal_invariants(out6, 28.0, False)
 
-    print("ALL 6 UNIVERSAL INVARIANT FIXTURES PASSED!")
+    # 7. Beat Plan injection tests
+    assert "### Story Beat Plan" not in out1
+    bp = "Beat 1 (Hook | line 1): Hero deity silhouette."
+    with_bp = inject_visual_beat_plan(out1, "STORY", bp)
+    assert "### Story Beat Plan (Line-Anchored — SRT Timestamps Override Any Timing)" in with_bp
+    assert with_bp.index("### Story Beat Plan") < with_bp.index("## 8.")
+    ignored_bp = inject_visual_beat_plan(out6, "MANTRA/NAAM", bp)
+    assert "### Story Beat Plan" not in ignored_bp
+
+    print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN TESTS PASSED!")
 
 
 if __name__ == "__main__":

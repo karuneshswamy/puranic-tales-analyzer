@@ -230,3 +230,26 @@ def build_character_and_prop_block(
         blocks.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
     return "\n".join(blocks).strip(), sorted(seen_cids), warnings
+
+
+def inject_visual_beat_plan(prompt_text: str, mode: str, beat_plan: str = "") -> str:
+    """Inject optional line-anchored Story Beat Plan right before ## 8. in STORY mode only."""
+    if mode != "STORY" or not (beat_plan or "").strip():
+        return prompt_text
+    cleaned = (
+        beat_plan.strip()
+        .replace("\u200b", "")
+        .replace("\ufeff", "")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+    )
+    block = (
+        "### Story Beat Plan (Line-Anchored — SRT Timestamps Override Any Timing)\n"
+        "- Follow beat visuals/transitions below, aligned strictly to real SRT timestamps (never hardcode estimated seconds).\n"
+        f"{cleaned}\n\n"
+    )
+    if "## 8." in prompt_text:
+        return prompt_text.replace("## 8.", f"{block}## 8.", 1)
+    return f"{prompt_text}\n\n{block.strip()}"
