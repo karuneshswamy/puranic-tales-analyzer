@@ -158,51 +158,150 @@ with st.expander("📝 Copyable Scriptwriter Prompt (3 Names / Mantras)", expand
     st.code(_load_scriptwriter_prompt(), language="markdown")
 
 
-with st.expander("🎙️ Audio-to-SRT Generator (Optional — Local)", expanded=False):
-    srt_audio = st.file_uploader("Upload Voiceover Audio (.mp3, .wav, .m4a)", type=["mp3", "wav", "m4a"], key="p4_srt_audio")
-    sc1, sc2 = st.columns(2)
-    with sc1:
-        srt_mode_label = st.radio(
-            "SRT Mode",
-            options=["Ultra-Fast (ffmpeg silence)", "Word-Exact (Whisper tiny)"],
-            index=0,
-            horizontal=True,
-        )
-    with sc2:
-        srt_whisper_size = st.selectbox("Whisper Model", options=["tiny", "base"], index=0)
+with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=False):
+    from analyzer.audio_trimmer import (
+        TRIM_PRESETS,
+        build_trim_plan,
+        detect_silences,
+        format_srt,
+        parse_srt,
+        probe_duration,
+        render_trimmed_mp3,
+    )
+    from analyzer.auto_srt import align_words_to_script, group_words_into_srt_cues, transcribe_words
 
-    if st.button("🎬 Generate Synced SRT"):
+    srt_audio = st.file_uploader("Upload Voiceover Audio (.mp3, .wav, .m4a)", type=["mp3", "wav", "m4a"], key="p4_srt_audio")
+    srt_flow = st.radio(
+        "SRT Mode",
+        ["Auto-generate NEW SRT from trimmed MP3 (Recommended — MP3 only)", "Remap existing SRT"],
+        index=0,
+        horizontal=True,
+    )
+    tc1, tc2, tc3 = st.columns(3)
+    with tc1:
+        trim_preset_name = st.selectbox("Trimmer Preset", list(TRIM_PRESETS.keys()), index=0)
+    with tc2:
+        srt_whisper_size = st.selectbox("Whisper Model", ["tiny", "base", "small", "medium"], index=2)
+    with tc3:
+        srt_lang = st.selectbox("Language", ["hi", "auto", "en"], index=0)
+
+    preset_cfg = TRIM_PRESETS[trim_preset_name]
+    sc_a, sc_b = st.columns(2)
+    with sc_a:
+        noise_db = st.slider("Silence Threshold (dB)", -50.0, -25.0, float(preset_cfg["noise_db"]), 1.0)
+    with sc_b:
+        keep_pad = st.slider("Keep Pause Pad (s)", 0.02, 0.40, float(preset_cfg["keep_pad"]), 0.02)
+
+    align_script = st.text_area(
+        "Script for Roman Hinglish Alignment",
+        value=story_script,
+        height=110,
+        help="Optional but recommended: uses exact Sec 7 spellings and keeps output in Roman Hinglish.",
+    )
+    st.caption("Optional but recommended: uses exact Sec 7 spellings and keeps output in Roman Hinglish.")
+
+    if st.button("🔍 Analyze Pauses"):
         if srt_audio is None:
             st.warning("Please upload an audio file above.")
-        elif not (story_script or "").strip():
-            st.warning("Please paste your story script above first so the SRT uses your exact script text.")
         else:
-            mode_val = "fast" if "Ultra-Fast" in srt_mode_label else "whisper"
-            with st.spinner("Generating synced SRT locally..."):
+            with tempfile.TemporaryDirectory() as tmp_d:
+                a_path = os.path.join(tmp_d, srt_audio.name)
+                with open(a_path, "wb") as f:
+                    f.write(srt_audio.getbuffer())
+                o_dur = probe_duration(a_path)
+                sils = detect_silences(a_path, noise_db=noise_db, min_silence=float(preset_cfg["min_silence"]))
+                st.session_state["p4_trim_plan"] = build_trim_plan(sils, o_dur, keep_pad=keep_pad)
+                st.session_state["p4_orig_dur"] = o_dur
+
+    if st.session_state.get("p4_trim_plan"):
+        edited_plan = st.data_editor(
+            st.session_state["p4_trim_plan"],
+            column_config={"trim": st.column_config.CheckboxColumn("Cut?", default=True)},
+            use_container_width=True,
+            hide_index=True,
+            key="p4_trim_editor",
+        )
+    else:
+        edited_plan = []
+
+    bc1, bc2 = st.columns(2)
+    with bc1:
+        trim_and_gen = st.button("✂️ Trim MP3 & Generate New SRT", type="primary", use_container_width=True)
+    with bc2:
+        skip_trim_gen = st.button("⚡ Skip Trimming — Generate SRT Directly", use_container_width=True)
+
+    if trim_and_gen or skip_trim_gen:
+        if srt_audio is None:
+            st.warning("Please upload an audio file above.")
+        else:
+            with st.spinner("Processing audio & generating synced SRT..."):
                 with tempfile.TemporaryDirectory() as tmp_d:
                     a_path = os.path.join(tmp_d, srt_audio.name)
                     with open(a_path, "wb") as f:
                         f.write(srt_audio.getbuffer())
-                    srt_txt, _ = generate_synced_srt(
-                        a_path,
-                        script_text=story_script,
-                        model_size=srt_whisper_size,
-                        mode=mode_val,
-                    )
-                    from analyzer.srt_generator import get_last_timing_status
-                    st.session_state["p4_synced_srt"] = srt_txt
-                    st.session_state["p4_srt_status"] = get_last_timing_status()
+                    o_dur = probe_duration(a_path)
+                    out_mp3_path = os.path.join(tmp_d, "trimmed.mp3")
+                    if trim_and_gen:
+                        plan_to_use = edited_plan or build_trim_plan(
+                            detect_silences(a_path, noise_db=noise_db, min_silence=float(preset_cfg["min_silence"])),
+                            o_dur,
+                            keep_pad=keep_pad,
+                        )
+                        render_trimmed_mp3(a_path, out_mp3_path, plan_to_use, o_dur)
+                    else:
+                        with open(a_path, "rb") as src_f, open(out_mp3_path, "wb") as dst_f:
+                            dst_f.write(src_f.read())
+                    t_dur = probe_duration(out_mp3_path)
+                    with open(out_mp3_path, "rb") as mf:
+                        st.session_state["p4_trimmed_mp3_bytes"] = mf.read()
+                    st.session_state["p4_orig_dur"] = o_dur
+                    st.session_state["p4_trimmed_dur"] = t_dur
+
+                    if "Auto-generate" in srt_flow:
+                        try:
+                            words, _ = transcribe_words(
+                                out_mp3_path,
+                                model_size=srt_whisper_size,
+                                language=srt_lang,
+                                initial_prompt=align_script.strip()[:200],
+                            )
+                            if align_script.strip():
+                                aligned, stats = align_words_to_script(words, align_script, t_dur)
+                                cues = group_words_into_srt_cues(aligned, max_words=4, pause_break=0.35, audio_dur=t_dur)
+                                st.session_state["p4_match_pct"] = stats["matched_ratio"] * 100.0
+                            else:
+                                cues = group_words_into_srt_cues(words, max_words=4, pause_break=0.35, audio_dur=t_dur)
+                                st.session_state["p4_match_pct"] = 0.0
+                            st.session_state["p4_synced_srt"] = format_srt(cues)
+                            st.session_state["p4_srt_end"] = cues[-1]["end"] if cues else 0.0
+                        except RuntimeError as exc:
+                            st.warning(str(exc))
+
+    if st.session_state.get("p4_trimmed_mp3_bytes"):
+        o_d = float(st.session_state.get("p4_orig_dur", 0.0))
+        t_d = float(st.session_state.get("p4_trimmed_dur", 0.0))
+        s_e = float(st.session_state.get("p4_srt_end", 0.0))
+        m_pct = float(st.session_state.get("p4_match_pct", 0.0))
+        mc1, mc2, mc3, mc4 = st.columns(4)
+        mc1.metric("Original Dur", f"{o_d:.2f}s")
+        mc2.metric("Trimmed MP3", f"{t_d:.2f}s", f"-{max(0.0, o_d - t_d):.2f}s")
+        mc3.metric("Final SRT End", f"{s_e:.2f}s", f"Δ {t_d - s_e:.2f}s")
+        mc4.metric("Script Match", f"{m_pct:.0f}%")
+        st.audio(st.session_state["p4_trimmed_mp3_bytes"], format="audio/mp3")
 
     if st.session_state.get("p4_synced_srt"):
-        if st.session_state.get("p4_srt_status"):
-            st.caption(st.session_state["p4_srt_status"])
-        st.download_button(
-            label="📥 Download synced.srt",
-            data=st.session_state["p4_synced_srt"],
-            file_name="synced.srt",
-            mime="text/plain",
-        )
-        st.code(st.session_state["p4_synced_srt"], language="text")
+        edited_srt = st.text_area("Review / Edit Generated SRT", value=st.session_state["p4_synced_srt"], height=220)
+        st.session_state["p4_synced_srt"] = edited_srt
+        dc1, dc2, dc3 = st.columns(3)
+        with dc1:
+            if st.session_state.get("p4_trimmed_mp3_bytes"):
+                st.download_button("📥 Download trimmed.mp3", data=st.session_state["p4_trimmed_mp3_bytes"], file_name="trimmed.mp3", mime="audio/mpeg")
+        with dc2:
+            st.download_button("📥 Download trimmed.srt", data=edited_srt, file_name="trimmed.srt", mime="text/plain")
+        with dc3:
+            if st.button("✅ Apply Trimmed Duration & SRT to Prompt Builder"):
+                st.success("Applied trimmed duration & SRT to Prompt Builder.")
+
     append_srt = st.checkbox("Append SRT to prompt", value=False)
 
 def _strip_ai_preamble(text: str) -> str:
