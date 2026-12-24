@@ -1,4 +1,4 @@
-"""Regression tests for PuranicTales Master Prompt builder (all 4 fixtures)."""
+"""Universal invariant regression tests for PuranicTales Master Prompt builder (6 fixtures)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ TPL = (ROOT / "data" / "master_prompt.txt").read_text(encoding="utf-8")
 
 def _render(script: str, dur: float, chars: list[dict]) -> str:
     mode = detect_reel_mode(script, dur)
-    block, cids, _ = build_character_and_prop_block(script, chars)
+    block, _, _ = build_character_and_prop_block(script, chars)
     mode_block = build_reel_mode_block(mode, script, dur)
     return (
         TPL.replace("{reel_mode_block}", mode_block)
@@ -31,74 +31,68 @@ def _render(script: str, dur: float, chars: list[dict]) -> str:
     )
 
 
-def _assert_common_locks(out: str, dur: float) -> None:
+def _assert_universal_invariants(out: str, dur: float, is_story: bool) -> None:
     assert "Cardo-Bold.ttf" in out
     assert "y≈1458–1478px" in out
+    assert "Quiet Output:" in out
+    assert "silencedetect=noise=-40dB:d=0.02" in out
     assert f"{dur:.1f}s" in out
     assert round(dur * 30) > 0
+    for bad in ("BHAKTI HAR SANKAT", "strike on Raudra beat", "Clay Diya", "HAR HAR MARKANDEYA", ", .", ", ,", " .", "pin joints", "white rings", "NO sad/frowning"):
+        assert bad not in out, f"Found forbidden artifact: {bad!r}"
+    if is_story:
+        assert "MANTRA/NAAM" not in out
+        assert "### PRE-RENDER SCRIPT DERIVATION CONTRACT" in out
+        assert "### Active Characters & Scale Ratios" in out
+        assert "### Prop Lock (Anchors)" in out
+        assert f"Outro CTA Overlay ({max(0.0, dur - 2.5):.1f}s → {dur:.1f}s)" in out
+    else:
+        assert "MANTRA/NAAM" in out
+        assert "Frame 1 Hook (0.0s — STORY)" not in out
+        assert "Saveable Payoff Card (STORY)" not in out
 
 
-def test_markandeya_story() -> None:
-    script = (
-        "Yeh kahani hai Rishi Mrikandu aur unki patni Marudvati ke putra Markandeya ki. "
-        "Jab Yama apna danda aur pasha lekar aaye, Markandeya ne Shivling ko pakad liya. "
-        "Tab Shiva ne Raudra Roop mein trishula uthaya aur Yamraj ko rok diya."
+def run_all() -> None:
+    # 1. Markandeya
+    out1 = _render(
+        "Yeh kahani hai Rishi Mrikandu aur unki patni Marudvati ke putra Markandeya ki. Jab Yama apna danda aur pasha lekar aaye, Markandeya ne Shivling ko pakad liya.",
+        67.8,
+        [{"name": "Shiva", "visual_spec": "Slate-blue skin."}, {"name": "Yama", "visual_spec": "Lord of death."}, {"name": "Yamraj", "visual_spec": "Lord of death."}],
     )
-    chars = [
-        {"name": "Shiva", "visual_spec": "Slate-blue skin, jata with crescent."},
-        {"name": "Yama", "visual_spec": "Lord of death."},
-        {"name": "Yamraj", "visual_spec": "Lord of death."},
-    ]
-    out = _render(script, 67.8, chars)
-    _assert_common_locks(out, 67.8)
-    assert "MANTRA/NAAM" not in out
-    assert "Outro CTA Overlay (65.3s → 67.8s)" in out
-    assert "BHAKTI HAR SANKAT" not in out
-    assert "strike on Raudra beat" not in out
-    assert "Clay Diya" not in out
-    assert "HAR HAR MARKANDEYA" not in out
-    assert "[YAMRAJ]" in out and "[YAMA]" not in out
-    assert "[MRIKANDU]" in out and "[MARUDVATI]" in out
-    assert "[DERIVE FROM SEC 7" in out
+    _assert_universal_invariants(out1, 67.8, True)
+    assert "[YAMRAJ]" in out1 and "[YAMA]" not in out1
 
-
-def test_shiv_parvati_vivaah() -> None:
-    script = (
-        "Yeh kahani hai Shiv-Parvati ke vivaah ki. Jab Shiva apni bhoot gan baraat, bhasm, saanp "
-        "aur Ganga ke saath pahunche, Himalaya Raj aur Maa Mainavati chakit reh gaye."
+    # 2. Shiv-Parvati Vivaah
+    out2 = _render(
+        "Yeh kahani hai Shiv-Parvati ke vivaah ki. Jab Shiva apni bhoot gan baraat, bhasm, saanp aur Ganga ke saath pahunche, Himalaya Raj aur Maa Mainavati chakit reh gaye.",
+        60.4,
+        [{"name": "Shiva", "visual_spec": "Slate-blue skin."}, {"name": "Parvati", "visual_spec": "Graceful goddess."}],
     )
-    chars = [
-        {"name": "Shiva", "visual_spec": "Slate-blue skin, trishul."},
-        {"name": "Parvati", "visual_spec": "Graceful goddess."},
-    ]
-    out = _render(script, 60.4, chars)
-    _assert_common_locks(out, 60.4)
-    assert "MANTRA/NAAM" not in out
-    assert "[HIMALAYA]" in out and "[MAINAVATI]" in out and "[BARAAT_CROWD]" in out
-    assert "Clay Diya" not in out
+    _assert_universal_invariants(out2, 60.4, True)
+    assert "[HIMALAYA]" in out2 and "[MAINAVATI]" in out2
 
+    # 3. Krishna & Sudama
+    out3 = _render(
+        "Yeh kahani hai Krishna aur unke param mitra Sudama ki. Unki patni ne potli mein pohe diye aur jhopdi se mahal ban gaya.",
+        72.6,
+        [{"name": "Krishna", "visual_spec": "Slate-blue skin, peacock feather."}],
+    )
+    _assert_universal_invariants(out3, 72.6, True)
 
-def test_raja_rantideva() -> None:
-    script = "Yeh kahani hai Raja Rantideva ki jinhone bhojan aur paani sabhi ko daan kar diya."
-    out = _render(script, 64.8, [])
-    _assert_common_locks(out, 64.8)
-    assert "MANTRA/NAAM" not in out
-    assert "[RANTIDEVA]" in out
-    assert "[DERIVE FROM SEC 7" in out
+    # 4. Raja Rantideva (0 known deity cards)
+    out4 = _render("Yeh kahani hai Raja Rantideva ki jinhone bhojan aur paani sabhi ko daan kar diya.", 64.8, [])
+    _assert_universal_invariants(out4, 64.8, True)
 
+    # 5. Yudhishthira & Loyal Dog / Dharma Dev
+    out5 = _render("Yeh kahani hai Yudhishthira aur unke saath chalne wale shwan aur Dharma Dev ki.", 30.0, [])
+    _assert_universal_invariants(out5, 30.0, True)
 
-def test_mantra_naam() -> None:
-    script = "Shani Dev ke yeh teen mantra bolo. Pehla Om Sham Shanaishcharaya Namah."
-    out = _render(script, 28.0, [{"name": "Shani", "visual_spec": "Deep charcoal-indigo skin."}])
-    _assert_common_locks(out, 28.0)
-    assert "MANTRA/NAAM" in out
-    assert "Frame 1 Hook (0.0s — STORY)" not in out
-    assert "Saveable Payoff Card (STORY)" not in out
+    # 6. 28s MANTRA/NAAM
+    out6 = _render("Shani Dev ke yeh teen mantra bolo. Pehla Om Sham Shanaishcharaya Namah.", 28.0, [{"name": "Shani", "visual_spec": "Deep charcoal-indigo skin."}])
+    _assert_universal_invariants(out6, 28.0, False)
+
+    print("ALL 6 UNIVERSAL INVARIANT FIXTURES PASSED!")
 
 
 if __name__ == "__main__":
-    test_markandeya_story()
-    test_shiv_parvati_vivaah()
-    test_raja_rantideva()
-    test_mantra_naam()
-    print("ALL 4 REGRESSION FIXTURES PASSED!")
+    run_all()

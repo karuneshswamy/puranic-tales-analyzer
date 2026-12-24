@@ -13,6 +13,7 @@ CANONICAL_ALIASES: dict[str, str] = {
     "BAJRANGBALI": "HANUMAN", "MARUTI": "HANUMAN", "PAVANPUTRA": "HANUMAN",
     "PARTHA": "ARJUNA", "DHANANJAYA": "ARJUNA",
     "GAURI": "PARVATI", "UMA": "PARVATI",
+    "DHARMARAJ": "DHARMA", "DHARMA DEV": "DHARMA",
 }
 
 HEIGHT_RATIOS: dict[str, str] = {
@@ -142,12 +143,24 @@ def build_reel_mode_block(
     )
 
 
+def _clean_card_text(text: str) -> str:
+    """Strip pin-joint/emotion-freeze boilerplate and fix punctuation artifacts."""
+    t = re.sub(r"\(?\b(?:hidden/|subtle\s+matte\s+)?(?:color-matched\s+)?pin\s+joints[^)]*\)?", "", text, flags=re.I)
+    t = re.sub(r"\(?\bno\s+(?:visible\s+)?white\s+rings[^)]*\)?", "", t, flags=re.I)
+    t = re.sub(r"\(?\bNO\s+sad/frowning\s+mouth[^)]*\)?", "", t, flags=re.I)
+    t = re.sub(r"\s*,\s*\.", ".", t)
+    t = re.sub(r"\s*,\s*,+", ",", t)
+    t = re.sub(r"\s+\.", ".", t)
+    t = re.sub(r"\s{2,}", " ", t)
+    return t.strip(" ,")
+
+
 def build_character_and_prop_block(
     combined_text: str,
     known_chars: list[dict[str, Any]],
     extra_refs: str = "",
 ) -> tuple[str, list[str], list[str]]:
-    """Canonicalize aliases, emit appearance-only cards, secondary/crowd stubs, and Prop Anchors."""
+    """Emit optional visual seed cards + unconditional Derivation Contract & Prop Lock."""
     seen_cids: set[str] = set()
     card_lines: list[str] = []
     warnings: list[str] = []
@@ -160,8 +173,7 @@ def build_character_and_prop_block(
         seen_cids.add(canon)
         ratio = HEIGHT_RATIOS.get(canon, "1.00x")
         alias_note = f", alias: {raw_id}" if raw_id != canon else ""
-        spec = re.sub(r"\(?\b(?:hidden/)?color-matched pin joints[^)]*\)?", "", c.get("visual_spec", ""), flags=re.I).strip()
-        spec = re.sub(r"\s{2,}", " ", spec)
+        spec = _clean_card_text(c.get("visual_spec", ""))
         card_lines.append(f"- `[{canon}]` (`{ratio}`{alias_note}) — {spec}")
 
     for pat in SECONDARY_PATTERNS:
@@ -181,15 +193,15 @@ def build_character_and_prop_block(
     for c_pat, c_id, c_ratio in CROWD_PATTERNS:
         if re.search(c_pat, combined_text, re.I) and c_id not in seen_cids:
             seen_cids.add(c_id)
-            crowd_lines.append(f"- `[{c_id}]` (`{c_ratio}`)")
+            crowd_lines.append(f"`[{c_id}]` (`{c_ratio}`)")
     if len(crowd_lines) > 1 and any("[BARAAT_CROWD]" in ln for ln in crowd_lines):
         crowd_lines = [ln for ln in crowd_lines if "[BARAAT_CROWD]" not in ln]
     if crowd_lines:
-        card_lines.append("- **Crowds (dark layered silhouettes):** " + ", ".join(ln[2:] for ln in crowd_lines))
+        card_lines.append("- **Crowds (dark layered silhouettes):** " + ", ".join(crowd_lines))
 
-    if not card_lines:
-        warnings.append("No known Sec 6 character refs detected—derive all characters from Sec 7 before render.")
-        card_lines.append("- `[DERIVE FROM SEC 7: ALL NAMED CHARACTERS]` (`0.85x–1.10x`) — Build appearance-only rig cards from Sec 7.")
+    card_lines.append(
+        "- [DERIVE FROM SEC 7: add rig cards + height ratios for any named character, unnamed role (patni/maa/pita/etc.), animal, or crowd NOT seeded above.]"
+    )
 
     prop_scan_text = f"{combined_text}\n" + "\n".join(card_lines)
     prop_lines: list[str] = []
@@ -199,15 +211,21 @@ def build_character_and_prop_block(
         if re.search(pat, prop_scan_text, re.I):
             prop_lines.append(f"- **{pname}:** Anchor `{anchor}` → `[DERIVE FROM SEC 7: beat action / handoff / dissolve]`.")
 
+    if not prop_lines:
+        prop_lines.append(
+            "- [DERIVE FROM SEC 7: list every held, transferred, or key set-piece prop with owner + anchor palm/pivot + beat action/handoff/dissolve, plus major set shifts.]"
+        )
+
     blocks = [
         "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
-        "- Populate every `[DERIVE...]` slot from Sec 7 BEFORE writing SVG/HTML; print 1-line locked manifest in QC.",
+        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (sacred emblem + 3–6w UPPERCASE Hinglish takeaway placed on the post-climax/resolution beat, before DUR-2.5s), and (f) deity/theme-accurate Outro CTA Line 1 & Line 2 (<=6w).",
+        "- Print a compact 1-line locked manifest before rendering.",
         "\n### Active Characters & Scale Ratios",
         "- *Baseline Rule:* Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.",
         *card_lines,
+        "\n### Prop Lock (Anchors)",
+        *prop_lines,
     ]
-    if prop_lines:
-        blocks.extend(["\n### Prop Lock (Anchors)", *prop_lines])
     if extra_refs.strip():
         blocks.append(f"\nExtra Scene Beats / References:\n{extra_refs.strip()}")
 
