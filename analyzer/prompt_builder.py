@@ -145,7 +145,7 @@ def build_reel_mode_block(
 
 def _clean_card_text(text: str) -> str:
     """Strip pin-joint/emotion-freeze boilerplate and fix punctuation artifacts."""
-    t = re.sub(r"\(?\b(?:hidden/|subtle\s+matte\s+)?(?:color-matched\s+)?pin\s+joints[^)]*\)?", "", text, flags=re.I)
+    t = re.sub(r"\(?\b(?:hidden/|subtle\s+matte\s+)?(?:color-matched\s+)?pin\s+joints[^.,;)]*\)?", "", text, flags=re.I)
     t = re.sub(r"\(?\bno\s+(?:visible\s+)?white\s+rings[^)]*\)?", "", t, flags=re.I)
     t = re.sub(r"\(?\bNO\s+sad/frowning\s+mouth[^)]*\)?", "", t, flags=re.I)
     t = re.sub(r"\s*,\s*\.", ".", t)
