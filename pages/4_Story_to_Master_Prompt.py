@@ -24,10 +24,12 @@ from analyzer.prompt_builder import (
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
 
-st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered")
+st.set_page_config(page_title="Puranic tales", page_icon="✨", layout="centered", initial_sidebar_state="collapsed")
 
 from utils.ui_theme import apply_puranic_theme
+from utils.mobile_ui import inject_mobile_css
 apply_puranic_theme()
+inject_mobile_css()
 
 st.markdown(
     """
@@ -189,11 +191,12 @@ with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=F
         srt_lang = st.selectbox("Language", ["hi", "auto", "en"], index=0)
 
     preset_cfg = TRIM_PRESETS[trim_preset_name]
-    sc_a, sc_b = st.columns(2)
-    with sc_a:
-        noise_db = st.slider("Silence Threshold (dB)", -50.0, -25.0, float(preset_cfg["noise_db"]), 1.0)
-    with sc_b:
-        keep_pad = st.slider("Keep Pause Pad (s)", 0.02, 0.40, float(preset_cfg["keep_pad"]), 0.02)
+    with st.expander("⚙️ Advanced Trim Settings", expanded=False):
+        sc_a, sc_b = st.columns(2)
+        with sc_a:
+            noise_db = st.slider("Silence Threshold (dB)", -50.0, -25.0, float(preset_cfg["noise_db"]), 1.0)
+        with sc_b:
+            keep_pad = st.slider("Keep Pause Pad (s)", 0.02, 0.40, float(preset_cfg["keep_pad"]), 0.02)
 
     align_script = st.text_area(
         "Script for Roman Hinglish Alignment",
@@ -217,13 +220,13 @@ with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=F
                 st.session_state["p4_orig_dur"] = o_dur
 
     if st.session_state.get("p4_trim_plan"):
-        edited_plan = st.data_editor(
-            st.session_state["p4_trim_plan"],
-            column_config={"trim": st.column_config.CheckboxColumn("Cut?", default=True)},
-            use_container_width=True,
-            hide_index=True,
-            key="p4_trim_editor",
-        )
+        plan_rows = st.session_state["p4_trim_plan"]
+        edited_plan = []
+        with st.expander(f"Review Pauses to Cut ({len(plan_rows)} detected)", expanded=False):
+            for r in plan_rows:
+                lbl = f"Cut? #{r['id']} • {r['start']:.2f}s–{r['end']:.2f}s (gap {r['silence_dur']:.2f}s → remove {r['cut_dur']:.2f}s)"
+                checked = st.checkbox(lbl, value=bool(r.get("trim", True)), key=f"p4_cut_{r['id']}")
+                edited_plan.append({**r, "trim": checked})
     else:
         edited_plan = []
 

@@ -435,7 +435,9 @@ def main() -> None:
     )
     inject_dark_studio_css()
     from utils.ui_theme import apply_puranic_theme
+    from utils.mobile_ui import inject_mobile_css
     apply_puranic_theme()
+    inject_mobile_css()
     rules = load_rules()
 
     st.markdown(
