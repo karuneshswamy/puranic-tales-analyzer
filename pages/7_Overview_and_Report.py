@@ -22,10 +22,23 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.expander("🔑 Instagram Graph API Connection (Optional)", expanded=False):
-    ig_user_id = st.text_input("IG_USER_ID", value=os.getenv("IG_USER_ID", ""), type="default")
-    ig_token = st.text_input("IG_ACCESS_TOKEN", value=os.getenv("IG_ACCESS_TOKEN", ""), type="password")
-    st.caption("Reads from .env automatically if configured; otherwise enter your 7-day metrics below.")
+def _get_secret(key: str) -> str:
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key]).strip()
+    except Exception:
+        pass
+    return os.getenv(key, "").strip()
+
+
+ig_user_id = _get_secret("IG_USER_ID")
+ig_token = _get_secret("IG_ACCESS_TOKEN")
+if ig_user_id and ig_token:
+    st.caption("🟢 Instagram Graph API connected via Streamlit Secrets.")
+else:
+    with st.expander("🔑 Instagram Graph API Connection (Optional)", expanded=False):
+        ig_user_id = st.text_input("IG_USER_ID", value=ig_user_id, type="default")
+        ig_token = st.text_input("IG_ACCESS_TOKEN", value=ig_token, type="password")
 
 with st.expander("📥 Enter / Override 7-Day Metrics", expanded=False):
     mc1, mc2 = st.columns(2)

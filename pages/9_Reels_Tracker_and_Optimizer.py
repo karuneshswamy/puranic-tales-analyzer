@@ -51,14 +51,23 @@ def _score_caption(txt: str) -> tuple[int, list[str]]:
     return score, notes
 
 
+def _get_secret(key: str) -> str:
+    try:
+        if key in st.secrets:
+            return str(st.secrets[key]).strip()
+    except Exception:
+        pass
+    return os.getenv(key, "").strip()
+
+
 # Top Header Bar
 h1, h2, h3 = st.columns([3, 1.2, 1.2])
 with h1:
     st.markdown("### 🎬 Reels Tracker `INSTAGRAM REELS`")
     st.caption("Official Meta Instagram Graph API • Organic Growth • Inspect & Optimize")
 with h2:
-    ig_id = os.getenv("IG_USER_ID", "") or st.session_state.get("rt_ig_id", "")
-    ig_tok = os.getenv("IG_ACCESS_TOKEN", "") or st.session_state.get("rt_ig_tok", "")
+    ig_id = _get_secret("IG_USER_ID") or st.session_state.get("rt_ig_id", "")
+    ig_tok = _get_secret("IG_ACCESS_TOKEN") or st.session_state.get("rt_ig_tok", "")
     sync_clicked = st.button("🔄 Incremental Sync", use_container_width=True)
 with h3:
     if ig_id and ig_tok:
@@ -66,17 +75,18 @@ with h3:
     else:
         st.warning("Not Connected")
 
-with st.expander("🔑 Meta Graph API Credentials (Optional Override)", expanded=False):
-    ig_id_in = st.text_input("IG_USER_ID", value=ig_id, key="rt_ig_id")
-    ig_tok_in = st.text_input("IG_ACCESS_TOKEN", value=ig_tok, type="password", key="rt_ig_tok")
+if not (ig_id and ig_tok):
+    with st.expander("🔑 Meta Graph API Credentials", expanded=True):
+        ig_id = st.text_input("IG_USER_ID", value=ig_id, key="rt_ig_id")
+        ig_tok = st.text_input("IG_ACCESS_TOKEN", value=ig_tok, type="password", key="rt_ig_tok")
 
 if sync_clicked:
-    if not ig_id_in or not ig_tok_in:
-        st.warning("Enter IG_USER_ID and IG_ACCESS_TOKEN first.")
+    if not ig_id or not ig_tok:
+        st.warning("Add IG_USER_ID and IG_ACCESS_TOKEN in Streamlit Secrets.")
     else:
         url = (
-            f"https://graph.facebook.com/v21.0/{ig_id_in}/media"
-            f"?fields=id,caption,media_type,permalink,timestamp,like_count,comments_count&limit=25&access_token={ig_tok_in}"
+            f"https://graph.facebook.com/v21.0/{ig_id}/media"
+            f"?fields=id,caption,media_type,permalink,timestamp,like_count,comments_count&limit=25&access_token={ig_tok}"
         )
         try:
             with urllib.request.urlopen(url, timeout=20) as resp:
