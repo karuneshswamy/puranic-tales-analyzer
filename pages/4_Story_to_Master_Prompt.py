@@ -124,7 +124,7 @@ story_script = st.text_area(
 )
 
 wc_live = len([w for w in story_script.split() if w.strip()])
-est_dur_default = round(wc_live / 2.3, 1) if wc_live > 0 else 45.0
+est_dur_default = max(5.0, min(180.0, round(wc_live / 2.3, 1))) if wc_live > 0 else 45.0
 
 with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Character Refs)", expanded=False):
     c1, c2 = st.columns([1.4, 0.8])
