@@ -157,19 +157,33 @@ if sel:
     viewed_in = st.number_input("Import Studio Viewed %", min_value=0.0, max_value=100.0, value=68.0, step=0.5)
     st.progress(min(1.0, viewed_in / 100.0), text=f"Viewed {viewed_in:.1f}%  |  Swiped {100.0 - viewed_in:.1f}%")
 
+    bypass_cache = st.checkbox("Bypass SQLite Cache", value=False)
     if st.button("✨ Generate AI SEO Optimization", type="primary", use_container_width=True):
+        from analyzer.reel_optimizer import optimize_short_metadata
         first_line = (sel_cap.splitlines()[0] if sel_cap else "Kya aap jaante hain is Pauranik katha ka asal sach?")[:95]
-        opt_cap = (
-            f"{first_line}\n\n"
-            "Ise save karein aur kisi apne ko DM mein share karein.\n"
-            "Roz aisi hi Puranic Tales ke liye @puranic._tales ko follow karein.\n\n"
-            "#PuranicTales #IndianMythology #SanatanDharma #MythologyReels"
+        gem_key = _get_secret("GEMINI_API_KEY")
+        pkg = optimize_short_metadata(
+            topic=first_line,
+            current_title=first_line,
+            current_description=sel_cap,
+            pillar=sel.get("_pillar", "Puranic Wisdom"),
+            reels=reels,
+            api_key=gem_key,
+            bypass_cache=bypass_cache,
         )
-        opt_sc, _ = _score_caption(opt_cap)
-        st.session_state["rt_opt_pkg"] = {"title": first_line, "caption": opt_cap, "score": opt_sc}
+        st.session_state["rt_opt_pkg"] = pkg
 
     if st.session_state.get("rt_opt_pkg"):
         pkg = st.session_state["rt_opt_pkg"]
-        st.success(f"**AI Optimized Package (Puranic Tales)** — SEO Score: **{pkg['score']}/100**")
-        st.text_input("Recommended Title", value=pkg["title"])
-        st.code(pkg["caption"], language="text")
+        cache_note = "Served from SQLite Cache (0 tokens used)" if pkg.get("cached") else f"Generated via {pkg.get('source', 'local')}"
+        st.success(f"**AI Optimized Package (Puranic Tales)** — SEO Score: **{pkg.get('seoScore', 0)}/100** • {cache_note}")
+        st.text_input("Recommended Title", value=pkg.get("recommendedTitle", ""))
+        st.code(pkg.get("description", ""), language="text")
+        with st.expander("🎯 Title Variants, Cover Concepts & Pacing Notes", expanded=False):
+            for tv in pkg.get("titleVariants", []):
+                st.markdown(f"- **{tv.get('title', '')}** (Curiosity: `{tv.get('curiosityScore', 0)}/100`)")
+            st.markdown("**1:1 Cover Concepts:**")
+            for cc in pkg.get("coverConcepts", []):
+                st.markdown(f"- {cc}")
+            pn = pkg.get("pacingNotes", {})
+            st.markdown(f"**Pacing:** Hook: {pn.get('hook', '')} | Story: {pn.get('story', '')} | Ending: {pn.get('ending', '')}")
