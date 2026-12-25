@@ -91,8 +91,18 @@ if sync_clicked:
         try:
             with urllib.request.urlopen(url, timeout=20) as resp:
                 data = json.loads(resp.read().decode("utf-8")).get("data", [])
-            st.session_state["rt_live_reels"] = [m for m in data if m.get("media_type") in ("VIDEO", "REELS", None)]
-            st.success(f"Synced {len(st.session_state['rt_live_reels'])} Reels from Instagram Graph API.")
+            reels_list = [m for m in data if m.get("media_type") in ("VIDEO", "REELS", None)]
+            for m in reels_list[:15]:
+                try:
+                    ins_url = f"https://graph.facebook.com/v21.0/{m['id']}/insights?metric=plays,reach,saved,shares,ig_reels_avg_watch_time&access_token={ig_tok}"
+                    with urllib.request.urlopen(ins_url, timeout=10) as ir:
+                        ins_data = json.loads(ir.read().decode("utf-8")).get("data", [])
+                    for metric in ins_data:
+                        m[f"_{metric['name']}"] = metric.get("values", [{}])[0].get("value", 0)
+                except Exception:
+                    pass
+            st.session_state["rt_live_reels"] = reels_list
+            st.success(f"Synced {len(reels_list)} Reels + live insights from Instagram Graph API.")
         except Exception as exc:
             st.error(f"Graph API sync failed: {exc}")
 
@@ -130,7 +140,10 @@ if filtered:
         with c_hook:
             st.markdown(f"**{hook}**  \n`{r['_pillar']}`")
         with c_likes:
-            st.markdown(f"❤️ {r.get('like_count', 0)} • 💬 {r.get('comments_count', 0)}")
+            plays = r.get("_plays", 0)
+            saves = r.get("_saved", 0)
+            shares = r.get("_shares", 0)
+            st.markdown(f"▶️ {plays:,} • ❤️ {r.get('like_count', 0)} • 🔖 {saves} • ↗️ {shares}")
         with c_seo:
             st.markdown(f"**{r['_seo']}/100**")
         with c_act:
