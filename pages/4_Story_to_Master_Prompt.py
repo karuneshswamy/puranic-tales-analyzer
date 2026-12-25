@@ -186,7 +186,7 @@ with st.expander("🎙️ Audio & SRT Trimmer + Auto-SRT (MP3 Only)", expanded=F
     with tc1:
         trim_preset_name = st.selectbox("Trimmer Preset", list(TRIM_PRESETS.keys()), index=0)
     with tc2:
-        srt_whisper_size = st.selectbox("Whisper Model", ["tiny", "base", "small", "medium"], index=2)
+        srt_whisper_size = st.selectbox("Whisper Model", ["tiny", "base", "small", "medium"], index=0)
     with tc3:
         srt_lang = st.selectbox("Language", ["hi", "auto", "en"], index=0)
 
