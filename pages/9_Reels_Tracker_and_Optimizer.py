@@ -24,12 +24,35 @@ st.markdown(
 )
 
 with st.expander("🔗 Meta Graph API Sync (Optional)", expanded=False):
-    st.text_input("IG_USER_ID", value=os.getenv("IG_USER_ID", ""), key="rt_ig_id")
-    st.text_input("IG_ACCESS_TOKEN", value=os.getenv("IG_ACCESS_TOKEN", ""), type="password", key="rt_ig_tok")
+    ig_id = st.text_input("IG_USER_ID", value=os.getenv("IG_USER_ID", ""), key="rt_ig_id")
+    ig_tok = st.text_input("IG_ACCESS_TOKEN", value=os.getenv("IG_ACCESS_TOKEN", ""), type="password", key="rt_ig_tok")
+    if st.button("🔄 Sync Live Reels"):
+        if not ig_id or not ig_tok:
+            st.warning("Enter IG_USER_ID and IG_ACCESS_TOKEN first.")
+        else:
+            import json
+            import urllib.request
+            url = f"https://graph.facebook.com/v21.0/{ig_id}/media?fields=id,caption,media_type,permalink,timestamp,like_count,comments_count&limit=15&access_token={ig_tok}"
+            try:
+                with urllib.request.urlopen(url, timeout=20) as resp:
+                    data = json.loads(resp.read().decode("utf-8")).get("data", [])
+                st.session_state["rt_live_reels"] = [m for m in data if m.get("media_type") in ("VIDEO", "REELS", None)]
+                st.success(f"Synced {len(st.session_state['rt_live_reels'])} Reels!")
+            except Exception as exc:
+                st.error(f"Graph API sync failed: {exc}")
+
+if st.session_state.get("rt_live_reels"):
+    st.subheader("📱 Synced Instagram Reels")
+    for m in st.session_state["rt_live_reels"][:10]:
+        cap_prev = (m.get("caption") or "").splitlines()[0][:60] if m.get("caption") else "(no caption)"
+        st.markdown(f"**{cap_prev}** — ❤️ {m.get('like_count', 0)} • 💬 {m.get('comments_count', 0)}")
+        if st.button("Load Caption into Optimizer", key=f"load_{m['id']}"):
+            st.session_state["rt_loaded_cap"] = m.get("caption", "")
 
 st.subheader("✍️ Caption Inspector & Optimizer")
 raw_cap = st.text_area(
     "Paste Reel Caption to Inspect / Optimize",
+    value=st.session_state.get("rt_loaded_cap", ""),
     height=150,
     placeholder="Amrit se pehle zeher kyun nikla? ...\n#PuranicTales #Mahadev",
 )
