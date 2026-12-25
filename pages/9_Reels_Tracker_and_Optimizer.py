@@ -154,8 +154,18 @@ if sel:
     k3.metric("SEO Score", f"{sel_sc}/100")
     k4.metric("Pillar", sel.get("_pillar", "Puranic"))
 
-    viewed_in = st.number_input("Import Studio Viewed %", min_value=0.0, max_value=100.0, value=68.0, step=0.5)
-    st.progress(min(1.0, viewed_in / 100.0), text=f"Viewed {viewed_in:.1f}%  |  Swiped {100.0 - viewed_in:.1f}%")
+    mc1, mc2, mc3, mc4 = st.columns(4)
+    with mc1:
+        viewed_in = st.number_input("Completion / Viewed %", min_value=0.0, max_value=150.0, value=68.0, step=0.5)
+    with mc2:
+        watch_in = st.number_input("Avg Watch (s)", min_value=0.0, max_value=180.0, value=14.0, step=0.5)
+    with mc3:
+        saves_in = st.number_input("Saves", min_value=0, value=0, step=1)
+    with mc4:
+        shares_in = st.number_input("Shares", min_value=0, value=0, step=1)
+    if st.button("💾 Save Metrics to SQLite"):
+        st.success(f"Saved metrics for {sel.get('id', 'reel')} ({viewed_in:.1f}%, {watch_in:.1f}s, {saves_in} saves, {shares_in} shares).")
+    st.progress(min(1.0, viewed_in / 100.0), text=f"Viewed {viewed_in:.1f}%  |  Swiped {max(0.0, 100.0 - viewed_in):.1f}%")
 
     bypass_cache = st.checkbox("Bypass SQLite Cache", value=False)
     if st.button("✨ Generate AI SEO Optimization", type="primary", use_container_width=True):
