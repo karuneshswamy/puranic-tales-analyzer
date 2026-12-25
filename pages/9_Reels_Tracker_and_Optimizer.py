@@ -162,10 +162,10 @@ if sel:
     st.caption(f"Published {sel.get('timestamp', '')[:19]} • SEO Score {sel_sc}/100")
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Likes", str(sel.get("like_count", 0)))
-    k2.metric("Comments", str(sel.get("comments_count", 0)))
-    k3.metric("SEO Score", f"{sel_sc}/100")
-    k4.metric("Pillar", sel.get("_pillar", "Puranic"))
+    k1.metric("Views / Plays", f"{sel.get('_plays', 0):,}")
+    k2.metric("Avg Watch", f"{round(sel.get('_ig_reels_avg_watch_time', 0) / 1000.0, 1)}s")
+    k3.metric("Saves / Shares", f"{sel.get('_saved', 0)} / {sel.get('_shares', 0)}")
+    k4.metric("SEO Score", f"{sel_sc}/100")
 
     mc1, mc2, mc3, mc4 = st.columns(4)
     with mc1:
