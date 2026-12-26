@@ -6,8 +6,8 @@
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
-- **Safe Box (`1080×1920`):** Keep hero faces, props, and captions inside `x:60–900px, y:220–1480px` (clear of top chrome, right icons `x>920px`, bottom UI `y>1500px`). Zero top title banners, headers, or dots.
-- **Watermark:** `@puranic._tales` right-aligned at `x≈895px, y≈1458–1478px`, clean sans-serif, `55–65%` opacity, soft shadow, clear below caption band (`y=1350–1440px`).
+- **Safe Box (`1080×1920`):** Keep hero faces, props, and text inside `x:60–900px, y:220–1480px` (clear of top chrome, right icons `x>920px`, bottom 22% UI `y>1500px`). **Clear Center Stage:** keep `y=420–1260px` completely free of text so the deity, expressions, and 2D animation stay the focal point.
+- **Watermark:** `@puranic._tales` right-aligned at `x≈895px, y≈1458–1478px`, clean sans-serif, `55–65%` opacity, soft shadow, clear below caption band (`y=1280–1420px`).
 
 ## 3. STYLE, LIGHTING ARC & RIGGING
 - **Aesthetic:** Flat 2D layered vector / paper-cutout editorial shadow-art. Matte fills, subtle grain, zero thick black outlines (`1.5–2.5px` directional pale-gold/ivory rim stroke only).
@@ -20,8 +20,8 @@
 - Lock face, crown, tilak, palette, ornaments, screen direction, and eyelines per character across all angles.
 
 ## 5. CAPTIONS & SRT LOCK
-- **Typography:** UPPERCASE Roman Hinglish ONLY (zero Devanagari/Urdu). `Cardo-Bold.ttf` / `Cardo-Regular.ttf`, pure ivory `#F5EFE0`, soft drop shadow, feathered dark scrim (`25–35%` opacity) at `y=1350–1440px`. Zero boxes, outlines, bounce, or karaoke fill.
-- **Hook Hierarchy (`0.0–2.5s`):** `46–52px`, `max-width:780–820px`, `2–3` words/screen, single-line ONLY centered inside safe box, pale-gold highlight on 1 emotional trigger word; revert to `34–42px` ivory afterward.
+- **Title / Hook (`0.0–1.5s`):** 2–3 word single-line hook, horizontally centered (`x=540px`) in the upper-safe band (`y=260–420px`). Bold geometric sans-serif (`48–56px`), crisp dark outline/shadow, white text with 1 pale-gold trigger word (`#F5D061`), never covering the main character or action.
+- **Running Captions (`y=1280–1420px`, Lower Safe Zone):** Lock ALL 2–4 word Roman Hinglish captions (zero Devanagari/Urdu) strictly horizontally centered (`text-align: center`, `x=540px`) in `y=1280–1420px`—clear of the center stage (`y=420–1260px`) and safely above Instagram's bottom 22% UI. Bold UPPERCASE styling, thick dark stroke or subtle dark rounded pill backdrop, quick pop-in scale (`95% → 105% → 100%`), active/emphasis word in glowing gold (`#F5D061`) or warm saffron. Max 2 short lines; never drift into the middle of the frame. (Retain `Cardo-Bold.ttf` / `Cardo-Regular.ttf` bundled for display/fallback.)
 - **Auto-Split & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps (`2–4` words/screen, single-line only). Strip `\u200b` and `\ufeff`; normalize smart quotes and em-dashes before rendering.
 - **SRT & Micro-Gap Lock:** Sync Sec 1/5/6 to exact MP3/SRT end (`{audio_duration}`). Drive timing strictly from SRT/waveform timestamps (forbid uniform stretching). Hold captions across pauses `<=0.4s`; clear strictly on pauses `>0.4s`.
 

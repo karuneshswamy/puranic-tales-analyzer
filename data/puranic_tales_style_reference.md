@@ -29,7 +29,7 @@ Pair the chosen base ramp with the spec's 2-stage lighting arc (cooler/higher-co
 5. Grounded background/midground set piece (rippled water, trees, architecture, distant silhouettes)
 6. Focal character(s) and anchored props (identities defined purely by the story spec)
 7. Foreground atmospheric particles (dust specks, rain, or embers)
-8. Edge vignette, feathered dark caption scrim, captions
+8. Edge vignette, upper-safe hook (`y=260–420px`), centered lower-safe captions (`y=1280–1420px`)
 
 ## 4. Character Design Craft (Style Blueprint Only — No Reference Identities)
 Use these construction techniques to make **any** character from the story spec look refined, attractive, and editorial:
@@ -45,7 +45,7 @@ Use these construction techniques to make **any** character from the story spec 
   - *Wings / feather fans:* construct from many narrow radiating blade shapes fanning smoothly from a single pivot point.
 
 ## 5. Visual Framing & Shot Types
-- Keep full-body focal subjects inside the spec's safe band (`~46–54%` of frame height, clear below `y=220px` and above `y=1260px`) so tall crowns, halos, and overhead rings never clip; waist-up or face close-ups can fill `55–70%`.
+- Keep full-body focal subjects inside the center stage (`y=420–1260px` kept completely free of text, `~46–54%` of frame height) so tall crowns, halos, and overhead rings never clip or collide with the hook (`y=260–420px`) or captions (`y=1280–1420px`); waist-up or face close-ups can fill `55–70%`.
 - **Wide hero frame:** Centered focal subject over a glowing rotating halo (openings, key beats, endings).
 - **Tight close-up:** Slow push-in on emotional or pivotal lines.
 - **Scale contrast shot:** Tiny dark foreground silhouette facing a towering backlit subject.

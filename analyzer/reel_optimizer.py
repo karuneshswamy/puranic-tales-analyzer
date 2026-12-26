@@ -97,7 +97,7 @@ def build_local_metadata_optimization(
             {"title": f"Asal Sach — {hook[:60]}", "curiosityScore": 85},
         ],
         "coverConcepts": [
-            "1:1 safe-zone: Rim-lit deity silhouette center-frame + 3-word gold Cardo-Bold hook at y=1350",
+            "1:1 safe-zone: Rim-lit deity silhouette center-frame + 3-word #F5D061 hook in upper-safe band (y=260–420px)",
             "1:1 safe-zone: Close-up expressive eyes + glowing sacred-geometry halo behind crown",
         ],
         "pacingNotes": {

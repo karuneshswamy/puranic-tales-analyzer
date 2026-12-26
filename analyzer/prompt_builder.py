@@ -132,7 +132,7 @@ def build_reel_mode_block(
         overlap_note = (
             f"\n  * **Overlap Guard:** Final SRT cue ends at {final_srt_end:.2f}s "
             f"(inside CTA window {cta_start:.2f}s→{duration_sec:.2f}s); "
-            f"place Outro CTA at y=920–1160px clear of captions (y=1350–1440px), "
+            f"place Outro CTA at y=920–1160px clear of captions (y=1280–1420px), "
             f"and end Saveable Payoff Card <= {cta_start:.2f}s."
         )
 
