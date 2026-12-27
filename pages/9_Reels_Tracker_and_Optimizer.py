@@ -8,9 +8,9 @@ import re
 import urllib.request
 import streamlit as st
 from utils.mobile_ui import inject_mobile_css
-from utils.ui_theme import apply_puranic_theme, render_kpi_card
+from utils.ui_theme import apply_puranic_theme, render_kpi_card, section_heading
 
-st.set_page_config(page_title="Puranic tales — Reels Tracker", page_icon="🎬", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Puranic tales — Reels Tracker", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
 apply_puranic_theme()
 inject_mobile_css()
 
@@ -63,7 +63,7 @@ def _get_secret(key: str) -> str:
 # Top Header Bar
 h1, h2, h3 = st.columns([3, 1.2, 1.2])
 with h1:
-    st.markdown('### 🎬 Reels Tracker <span class="pt-badge-pill">INSTAGRAM REELS</span>', unsafe_allow_html=True)
+    st.markdown('<div class="pt-section-head" style="margin:0.1rem 0;"><span style="font-size:1.25rem;font-weight:700;">Reels Tracker</span> <span class="pt-badge-pill">INSTAGRAM REELS</span></div>', unsafe_allow_html=True)
     st.caption("Official Meta Instagram Graph API • Organic Growth • Inspect & Optimize")
 with h2:
     ig_id = _get_secret("IG_USER_ID") or st.session_state.get("rt_ig_id", "")
@@ -156,7 +156,7 @@ else:
 # Inspect & Optimize Drawer
 sel = st.session_state.get("rt_selected_reel")
 if sel:
-    st.subheader("🔎 Inspect & Optimize")
+    section_heading("sliders", "Inspect & Optimize")
     sel_cap = sel.get("caption") or ""
     sel_sc, sel_hints = _score_caption(sel_cap)
     st.caption(f"Published {sel.get('timestamp', '')[:19]} • SEO Score {sel_sc}/100")

@@ -7,9 +7,9 @@ import subprocess
 import tempfile
 import streamlit as st
 from utils.mobile_ui import inject_mobile_css
-from utils.ui_theme import apply_puranic_theme, render_editorial_hero, render_kpi_card
+from utils.ui_theme import apply_puranic_theme, render_editorial_hero, render_kpi_card, section_heading
 
-st.set_page_config(page_title="Puranic tales — Viral Studio", page_icon="🚀", layout="centered", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Puranic tales — Viral Studio", page_icon="✦", layout="centered", initial_sidebar_state="collapsed")
 apply_puranic_theme()
 inject_mobile_css()
 
@@ -21,7 +21,7 @@ render_editorial_hero(
 tab1, tab2, tab3 = st.tabs(["🔥 Boom Predictor", "🔍 Trending Analyzer", "🛡️ MP4 Guard & Queue"])
 
 with tab1:
-    st.subheader("0–100% Viral Chance Scorer")
+    section_heading("sparkles", "0–100% Viral Chance Scorer")
     c1, c2 = st.columns(2)
     with c1:
         t_views = st.number_input("Trial Views (1–6h)", min_value=0, value=2400, step=100)
@@ -51,7 +51,7 @@ with tab1:
             st.caption(f"Hook A: {wa} words | Hook B: {wb} words (Target: 6–10 punchy words)")
 
 with tab2:
-    st.subheader("Trending Analyzer & Remake")
+    section_heading("film", "Trending Analyzer & Remake")
     trend_url = st.text_input("Public Reel / Short URL (yt-dlp)", placeholder="https://www.instagram.com/reel/...")
     if st.button("🔎 Analyze Trending Reel"):
         if not trend_url.strip():
@@ -60,7 +60,7 @@ with tab2:
             st.info("Use the Viral Reel Extractor page for full local yt-dlp + faster-whisper extraction, or paste the transcript in Story → Master Prompt.")
 
 with tab3:
-    st.subheader("Pre-Upload MP4 Guard & 18:30–20:00 IST Queue")
+    section_heading("shield", "Pre-Upload MP4 Guard & 18:30–20:00 IST Queue")
     mp4_up = st.file_uploader("Upload Final MP4 for Guard Scan", type=["mp4"], key="vs_mp4_guard")
     if mp4_up is not None and st.button("🛡️ Run MP4 Guard"):
         with tempfile.TemporaryDirectory() as td:

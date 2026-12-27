@@ -1,332 +1,85 @@
-"""Shared dark-editorial obsidian & pale-gold SaaS theme for PuranicTales."""
+"""Shared dark-editorial SaaS design system helpers for PuranicTales."""
 
 from __future__ import annotations
 
+import json
+import pathlib
 import streamlit as st
+import streamlit.components.v1 as components
 
-_MANDALA_SVG = (
-    '<svg class="pt-hero-mandala" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-    '<circle cx="120" cy="120" r="108" stroke="rgba(245,208,97,0.16)" stroke-width="0.9"/>'
-    '<circle cx="120" cy="120" r="82" stroke="rgba(245,208,97,0.20)" stroke-width="0.9" stroke-dasharray="3 5"/>'
-    '<circle cx="120" cy="120" r="56" stroke="rgba(245,208,97,0.24)" stroke-width="1"/>'
-    '<path d="M120 18 L131 96 L208 120 L131 144 L120 222 L109 144 L32 120 L109 96 Z" stroke="rgba(245,208,97,0.16)" stroke-width="0.8"/>'
-    '<path d="M120 42 C142 80 142 160 120 198 C98 160 98 80 120 42 Z" stroke="rgba(245,208,97,0.15)" stroke-width="0.8"/>'
-    '<path d="M42 120 C80 98 160 98 198 120 C160 142 80 142 42 120 Z" stroke="rgba(245,208,97,0.15)" stroke-width="0.8"/>'
-    '<circle cx="120" cy="120" r="6" fill="rgba(245,208,97,0.35)"/>'
-    '</svg>'
-)
+_THEME_CSS_PATH = pathlib.Path(__file__).resolve().parent.parent / "assets" / "theme.css"
+
+_LUCIDE_ICONS = {
+    "chart": '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    "sparkles": '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+    "file": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    "film": '<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>',
+    "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    "lightbulb": '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+    "sliders": '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+}
 
 
-def apply_puranic_theme() -> None:
-    """Inject obsidian-and-gold glassmorphism CSS with GPU-only animations."""
-    st.markdown(
+@st.cache_data(show_spinner=False)
+def _load_theme_css() -> str:
+    try:
+        return _THEME_CSS_PATH.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def render_sidebar_brand() -> None:
+    """Render branded PURANIC TALES wordmark & Studio v2 badge in the sidebar."""
+    st.sidebar.markdown(
         """
-        <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
-
-        :root {
-            --pt-bg: #0B0D12;
-            --pt-glass: rgba(255, 255, 255, 0.03);
-            --pt-glass-hover: rgba(255, 255, 255, 0.055);
-            --pt-border: rgba(245, 208, 97, 0.12);
-            --pt-border-strong: rgba(245, 208, 97, 0.38);
-            --pt-gold: #F5D061;
-            --pt-gold-dim: rgba(245, 208, 97, 0.14);
-            --pt-ivory: #F3F4F6;
-            --pt-muted: #9CA3AF;
-            --pt-green: #34D399;
-            --pt-amber: #FBBF24;
-            --pt-red: #F87171;
-        }
-
-        html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-            background-color: var(--pt-bg) !important;
-            background-image:
-                radial-gradient(640px 320px at 50% -60px, rgba(245, 208, 97, 0.08), transparent 70%),
-                radial-gradient(480px 300px at 100% 100%, rgba(245, 208, 97, 0.04), transparent 70%);
-            color: var(--pt-ivory);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
-            overflow-x: clip;
-        }
-
-        [data-testid="stSidebar"] {
-            background: rgba(11, 13, 18, 0.88) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-right: 1px solid var(--pt-border) !important;
-        }
-
-        .block-container {
-            padding-top: 1.5rem !important;
-            padding-bottom: 2.5rem !important;
-        }
-
-        #MainMenu, footer { visibility: hidden; }
-
-        /* GPU-only micro-animations (transform + opacity only) */
-        @keyframes ptFadeUp {
-            from { opacity: 0; transform: translate3d(0, 10px, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
-        }
-        @keyframes ptPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.86); }
-        }
-        @keyframes ptSpinSlow {
-            from { transform: translate(-50%, -50%) rotate(0deg); }
-            to { transform: translate(-50%, -50%) rotate(360deg); }
-        }
-
-        .pt-hero, .pt-kpi-card, .pt-glass-card, .pt-report-card,
-        [data-testid="stExpander"], [data-testid="stForm"], .stCodeBlock {
-            animation: ptFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        /* Editorial Top Hero Banner */
-        .pt-hero {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(180deg, rgba(245, 208, 97, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--pt-border);
-            border-radius: 16px;
-            padding: 1.65rem 1.5rem;
-            text-align: center;
-            margin-bottom: 1.25rem;
-        }
-        .pt-hero-mandala {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 280px;
-            height: 280px;
-            pointer-events: none;
-            opacity: 0.6;
-            animation: ptSpinSlow 90s linear infinite;
-            will-change: transform;
-        }
-        .pt-hero-inner {
-            position: relative;
-            z-index: 1;
-        }
-        .pt-hero h1 {
-            font-family: 'Cinzel', Georgia, serif !important;
-            color: var(--pt-ivory);
-            font-size: 1.95rem;
-            font-weight: 700;
-            letter-spacing: 0.11em;
-            margin: 0;
-        }
-        .pt-hero-divider {
-            width: 68px;
-            height: 1.5px;
-            background: linear-gradient(90deg, transparent, var(--pt-gold), transparent);
-            margin: 0.55rem auto;
-        }
-        .pt-hero p {
-            color: var(--pt-muted);
-            font-size: 0.87rem;
-            letter-spacing: 0.04em;
-            margin: 0;
-        }
-
-        /* Live Status Pill + Pulsing Dot */
-        .pt-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.28rem 0.72rem;
-            border-radius: 999px;
-            background: rgba(52, 211, 153, 0.10);
-            border: 1px solid rgba(52, 211, 153, 0.26);
-            color: var(--pt-green);
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-        }
-        .pt-live-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--pt-green);
-            display: inline-block;
-            animation: ptPulse 2s ease-in-out infinite;
-        }
-        .pt-badge-pill {
-            display: inline-block;
-            padding: 0.18rem 0.55rem;
-            border-radius: 999px;
-            background: var(--pt-gold-dim);
-            border: 1px solid var(--pt-border);
-            color: var(--pt-gold);
-            font-size: 0.70rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        /* Animated Frosted-Glass KPI Card */
-        .pt-kpi-card {
-            background: var(--pt-glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--pt-border);
-            border-radius: 14px;
-            padding: 1.05rem 1.1rem;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, opacity 0.22s ease;
-            margin-bottom: 0.65rem;
-        }
-        .pt-kpi-card:hover {
-            transform: translate3d(0, -3px, 0);
-            border-color: var(--pt-border-strong);
-        }
-        .pt-kpi-label {
-            color: var(--pt-muted);
-            font-size: 0.74rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-bottom: 0.35rem;
-        }
-        .pt-kpi-value {
-            color: var(--pt-ivory);
-            font-size: 1.55rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.2;
-        }
-        .pt-kpi-delta {
-            display: inline-block;
-            margin-top: 0.42rem;
-            padding: 0.14rem 0.50rem;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-        }
-        .pt-delta-good {
-            background: rgba(52, 211, 153, 0.12);
-            color: var(--pt-green);
-        }
-        .pt-delta-warn {
-            background: rgba(251, 191, 36, 0.12);
-            color: var(--pt-amber);
-        }
-        .pt-delta-bad {
-            background: rgba(248, 113, 113, 0.12);
-            color: var(--pt-red);
-        }
-
-        /* Glass Content & Report Cards */
-        .pt-glass-card, .pt-report-card {
-            background: var(--pt-glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--pt-border);
-            border-radius: 14px;
-            padding: 1.05rem 1.2rem;
-            margin-bottom: 0.85rem;
-        }
-        .pt-report-card h3 {
-            font-family: 'Cinzel', Georgia, serif !important;
-            color: var(--pt-gold);
-            font-size: 1.05rem;
-            margin: 0 0 0.65rem 0;
-            letter-spacing: 0.04em;
-        }
-        .pt-report-card ul {
-            margin: 0;
-            padding-left: 1.15rem;
-            color: var(--pt-ivory);
-            font-size: 0.92rem;
-            line-height: 1.65;
-        }
-        .pt-rec-item {
-            background: var(--pt-glass);
-            border: 1px solid var(--pt-border);
-            border-left: 3px solid var(--pt-gold);
-            border-radius: 10px;
-            padding: 0.72rem 0.95rem;
-            margin-bottom: 0.55rem;
-            color: var(--pt-ivory);
-            font-size: 0.90rem;
-            line-height: 1.5;
-        }
-
-        /* Native Streamlit Widgets Polish */
-        [data-testid="stExpander"] {
-            background: var(--pt-glass) !important;
-            border: 1px solid var(--pt-border) !important;
-            border-radius: 12px !important;
-        }
-        .stButton > button, [data-testid="stDownloadButton"] > button,
-        [data-testid="stExpander"] summary, [data-testid="stPageLink-NavLink"] {
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, opacity 0.22s ease !important;
-        }
-        .stButton > button:hover, [data-testid="stDownloadButton"] > button:hover {
-            transform: translate3d(0, -2px, 0);
-            border-color: var(--pt-border-strong) !important;
-        }
-        .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #F5D061 0%, #D4AF37 100%) !important;
-            color: #0B0D12 !important;
-            border: none !important;
-            font-weight: 600 !important;
-        }
-        .stButton > button[kind="primary"]:hover {
-            opacity: 0.92;
-        }
-
-        /* Tabs Polish */
-        [data-baseweb="tab-list"] {
-            gap: 0.35rem;
-            border-bottom: 1px solid var(--pt-border) !important;
-        }
-        [data-baseweb="tab"][aria-selected="true"] {
-            color: var(--pt-gold) !important;
-            border-bottom-color: var(--pt-gold) !important;
-        }
-
-        textarea:focus, input:focus {
-            border-color: var(--pt-gold) !important;
-            box-shadow: 0 0 0 1px rgba(245, 208, 97, 0.42) !important;
-        }
-
-        @media (max-width: 480px) {
-            .pt-hero { padding: 1.25rem 1rem; }
-            .pt-hero h1 { font-size: 1.48rem; letter-spacing: 0.08em; }
-            .pt-hero-mandala { width: 200px; height: 200px; }
-            .pt-kpi-value { font-size: 1.32rem; }
-        }
-        </style>
+        <div class="pt-sidebar-brand">
+          <div class="pt-sidebar-wordmark">PURANIC TALES</div>
+          <span class="pt-studio-pill">Studio v2</span>
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_editorial_hero(title: str, subtitle: str, live_status: str = "") -> None:
-    """Render a frosted obsidian-and-gold hero banner with inline mandala SVG."""
+def apply_puranic_theme() -> None:
+    """Load assets/theme.css and render sidebar branding once per page run."""
+    css = _load_theme_css()
+    if css:
+        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+    render_sidebar_brand()
+
+
+def section_heading(icon: str, title: str) -> None:
+    """Render a clean section heading with a Lucide-style inline monochrome SVG icon."""
+    path = _LUCIDE_ICONS.get(icon, _LUCIDE_ICONS["sparkles"])
+    svg = (
+        f'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true">{path}</svg>'
+    )
+    st.markdown(
+        f'<div class="pt-section-head">{svg}<span>{title}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_editorial_hero(title: str, subtitle: str, live_status: str = "", eyebrow: str = "@puranic._tales") -> None:
+    """Render an executive hero strip with subtle editorial gradient and optional live pulse pill."""
     status_html = (
-        f'<div style="margin-top:0.7rem;"><span class="pt-status-pill">'
+        f'<div class="pt-hero-strip-right"><span class="pt-status-pill">'
         f'<span class="pt-live-dot"></span>{live_status}</span></div>'
         if live_status
         else ""
     )
     st.markdown(
         f"""
-        <div class="pt-hero">
-          {_MANDALA_SVG}
-          <div class="pt-hero-inner">
-            <h1>{title}</h1>
-            <div class="pt-hero-divider"></div>
-            <p>{subtitle}</p>
-            {status_html}
+        <div class="pt-hero-strip">
+          <div class="pt-hero-strip-left">
+            <div class="pt-hero-eyebrow">{eyebrow}</div>
+            <div class="pt-hero-title">{title}</div>
+            <div class="pt-hero-sub">{subtitle}</div>
           </div>
+          {status_html}
         </div>
         """,
         unsafe_allow_html=True,
@@ -334,8 +87,8 @@ def render_editorial_hero(title: str, subtitle: str, live_status: str = "") -> N
 
 
 def render_kpi_card(label: str, value: str, delta: str = "", tone: str = "good") -> None:
-    """Render an animated frosted-glass KPI card with tabular numerals."""
-    cls = {"good": "pt-delta-good", "warn": "pt-delta-warn", "bad": "pt-delta-bad"}.get(tone, "pt-delta-good")
+    """Render an elevated bento KPI card with tabular numerals and status pill badge."""
+    cls = "pt-delta-good" if tone == "good" else "pt-delta-warn"
     delta_html = f'<span class="pt-kpi-delta {cls}">{delta}</span>' if delta else ""
     st.markdown(
         f"""
@@ -346,4 +99,36 @@ def render_kpi_card(label: str, value: str, delta: str = "", tone: str = "good")
         </div>
         """,
         unsafe_allow_html=True,
+    )
+
+
+def render_copy_button(text: str, label: str = "Copy Report") -> None:
+    """Render a lightweight client-side Copy button matching the dark-editorial theme."""
+    payload = json.dumps(text)
+    components.html(
+        f"""
+        <div style="margin:0;padding:0;background:transparent;">
+          <button id="ptCopyBtn"
+            style="font-family:Inter,-apple-system,sans-serif;font-size:13px;font-weight:600;
+                   padding:7px 14px;border-radius:8px;cursor:pointer;
+                   background:#10141D;color:#F5D061;
+                   border:1px solid rgba(245,208,97,0.32);transition:opacity 0.18s ease;">
+            {label}
+          </button>
+        </div>
+        <script>
+          const btn = document.getElementById('ptCopyBtn');
+          btn.addEventListener('click', async () => {{
+            try {{
+              await navigator.clipboard.writeText({payload});
+              btn.textContent = 'Copied';
+              setTimeout(() => btn.textContent = {json.dumps(label)}, 1600);
+            }} catch (e) {{
+              btn.textContent = 'Copy failed';
+              setTimeout(() => btn.textContent = {json.dumps(label)}, 1600);
+            }}
+          }});
+        </script>
+        """,
+        height=44,
     )
