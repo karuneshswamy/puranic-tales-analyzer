@@ -3,24 +3,16 @@
 from __future__ import annotations
 
 import os
+import altair as alt
+import pandas as pd
 import streamlit as st
 from utils.mobile_ui import inject_mobile_css
-from utils.ui_theme import apply_puranic_theme
+from utils.ui_theme import apply_puranic_theme, render_editorial_hero, render_kpi_card
 
 st.set_page_config(page_title="Puranic tales — Overview & Report", page_icon="📊", layout="centered", initial_sidebar_state="collapsed")
 apply_puranic_theme()
 inject_mobile_css()
 
-st.markdown(
-    """
-    <div class="pt-hero">
-      <h1>Overview &amp; Report</h1>
-      <div class="pt-hero-divider"></div>
-      <p>7-Day KPIs • 28-Day Trajectory • Weekly Performance Report</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
 
 def _get_secret(key: str) -> str:
     try:
@@ -31,11 +23,25 @@ def _get_secret(key: str) -> str:
     return os.getenv(key, "").strip()
 
 
+@st.cache_data(show_spinner=False)
+def _build_trajectory_df(views_7d: int) -> pd.DataFrame:
+    days = list(range(1, 29))
+    base = max(1000, views_7d // 7)
+    daily_views = [int(base * (0.75 + 0.02 * d + (0.12 if d % 4 == 0 else 0))) for d in days]
+    return pd.DataFrame({"Day": days, "Daily Views": daily_views})
+
+
 ig_user_id = _get_secret("IG_USER_ID")
 ig_token = _get_secret("IG_ACCESS_TOKEN")
-if ig_user_id and ig_token:
-    st.caption("🟢 Instagram Graph API connected via Streamlit Secrets.")
-else:
+live_label = "Instagram Graph API Connected" if (ig_user_id and ig_token) else ""
+
+render_editorial_hero(
+    "Overview &amp; Report",
+    "7-Day KPIs • 28-Day Trajectory • Weekly Performance Report",
+    live_status=live_label,
+)
+
+if not (ig_user_id and ig_token):
     with st.expander("🔑 Instagram Graph API Connection (Optional)", expanded=False):
         ig_user_id = st.text_input("IG_USER_ID", value=ig_user_id, type="default")
         ig_token = st.text_input("IG_ACCESS_TOKEN", value=ig_token, type="password")
@@ -50,27 +56,52 @@ with st.expander("📥 Enter / Override 7-Day Metrics", expanded=False):
         retention_pct = st.slider("Avg Audience Retention (%)", 0.0, 150.0, 84.2, 0.5)
 
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("7-Day Views", f"{views_7d:,}")
-k2.metric("Follower Growth", f"+{follower_growth:,}")
-k3.metric("Viewed %", f"{viewed_pct:.1f}%")
-k4.metric("Retention", f"{retention_pct:.1f}%")
+with k1:
+    render_kpi_card("7-Day Views", f"{views_7d:,}", "Weekly total", "good")
+with k2:
+    render_kpi_card("Follower Growth", f"+{follower_growth:,}", "Net new", "good")
+with k3:
+    viewed_tone = "good" if viewed_pct >= 70.0 else "warn"
+    render_kpi_card("Viewed %", f"{viewed_pct:.1f}%", "Target ≥70%", viewed_tone)
+with k4:
+    ret_tone = "good" if retention_pct >= 85.0 else "warn"
+    render_kpi_card("Retention", f"{retention_pct:.1f}%", "Target ≥85%", ret_tone)
 
 st.subheader("📈 28-Day Channel Growth Trajectory")
-import pandas as pd
-days = list(range(1, 29))
-base = max(1000, views_7d // 7)
-df = pd.DataFrame({"Day": days, "Daily Views": [int(base * (0.75 + 0.02 * d + (0.12 if d % 4 == 0 else 0))) for d in days]}).set_index("Day")
-st.line_chart(df, use_container_width=True)
+df = _build_trajectory_df(views_7d)
+chart = (
+    alt.Chart(df)
+    .mark_area(
+        line={"color": "#F5D061", "strokeWidth": 2.2},
+        color=alt.Gradient(
+            gradient="linear",
+            stops=[
+                alt.GradientStop(color="rgba(245, 208, 97, 0.30)", offset=0),
+                alt.GradientStop(color="rgba(245, 208, 97, 0.00)", offset=1),
+            ],
+            x1=1, x2=1, y1=0, y2=1,
+        ),
+    )
+    .encode(
+        x=alt.X("Day:Q", title="Day", scale=alt.Scale(domain=[1, 28], nice=False), axis=alt.Axis(grid=False, labelColor="#9CA3AF", titleColor="#9CA3AF", tickMinStep=4)),
+        y=alt.Y("Daily Views:Q", title="Daily Views", scale=alt.Scale(domainMin=0, nice=True), axis=alt.Axis(gridColor="rgba(255,255,255,0.06)", labelColor="#9CA3AF", titleColor="#9CA3AF")),
+        tooltip=[alt.Tooltip("Day:Q", title="Day"), alt.Tooltip("Daily Views:Q", title="Views", format=",")],
+    )
+    .properties(height=270)
+    .configure_view(strokeWidth=0, fill="transparent")
+    .configure(background="transparent")
+)
+st.altair_chart(chart, use_container_width=True)
 
 st.subheader("💡 Growth Recommendations")
 recs = []
 if viewed_pct < 70.0:
-    recs.append("• **Hook (0–3s):** Viewed rate is below 70% — open Frame 1 directly on high-contrast deity/conflict with a 2–3 word hook.")
+    recs.append("<strong>Hook (0–3s):</strong> Viewed rate is below 70% — open Frame 1 directly on high-contrast deity/conflict with a 2–3 word hook in the upper-safe band (y=260–420px).")
 if retention_pct < 85.0:
-    recs.append("• **Pacing:** Add a visual shift at 1.2–1.5s and every 1.5–2.5s in the first 10s.")
-recs.append("• **Save & Share Trigger:** Place a 1.8–2.2s Saveable Payoff Card at ~72–90% runtime and tie the Outro CTA to a specific person.")
+    recs.append("<strong>Pacing:</strong> Add a visual shift at 1.2–1.5s and every 1.5–2.5s in the first 10s.")
+recs.append("<strong>Save &amp; Share Trigger:</strong> Place a 1.8–2.2s Saveable Payoff Card at ~72–90% runtime and tie the Outro CTA to a specific person.")
 for r in recs:
-    st.markdown(r)
+    st.markdown(f'<div class="pt-rec-item">{r}</div>', unsafe_allow_html=True)
 
 st.subheader("📝 Weekly Performance Report")
 report_md = (
@@ -81,4 +112,20 @@ report_md = (
     f"- **Audience Retention:** {retention_pct:.1f}%\n"
     f"- **Top Action:** Keep Frame-1 hook tight (<3s) and publish between 18:30–20:00 IST."
 )
-st.code(report_md, language="markdown")
+st.markdown(
+    f"""
+    <div class="pt-report-card">
+      <h3>@puranic._tales — Weekly Report</h3>
+      <ul>
+        <li><strong>7-Day Views:</strong> {views_7d:,}</li>
+        <li><strong>Follower Growth:</strong> +{follower_growth:,}</li>
+        <li><strong>Viewed vs Swiped Away:</strong> {viewed_pct:.1f}%</li>
+        <li><strong>Audience Retention:</strong> {retention_pct:.1f}%</li>
+        <li><strong>Top Action:</strong> Keep Frame-1 hook tight (&lt;3s) and publish between 18:30–20:00 IST.</li>
+      </ul>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+with st.expander("📋 Copy Raw Markdown", expanded=False):
+    st.code(report_md, language="markdown")

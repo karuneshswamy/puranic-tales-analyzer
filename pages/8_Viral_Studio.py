@@ -7,21 +7,15 @@ import subprocess
 import tempfile
 import streamlit as st
 from utils.mobile_ui import inject_mobile_css
-from utils.ui_theme import apply_puranic_theme
+from utils.ui_theme import apply_puranic_theme, render_editorial_hero, render_kpi_card
 
 st.set_page_config(page_title="Puranic tales — Viral Studio", page_icon="🚀", layout="centered", initial_sidebar_state="collapsed")
 apply_puranic_theme()
 inject_mobile_css()
 
-st.markdown(
-    """
-    <div class="pt-hero">
-      <h1>Viral Studio</h1>
-      <div class="pt-hero-divider"></div>
-      <p>Boom Predictor • Trending Analyzer • Safe Launch Queue &amp; MP4 Guard</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_editorial_hero(
+    "Viral Studio",
+    "Boom Predictor • Trending Analyzer • Safe Launch Queue &amp; MP4 Guard",
 )
 
 tab1, tab2, tab3 = st.tabs(["🔥 Boom Predictor", "🔍 Trending Analyzer", "🛡️ MP4 Guard & Queue"])
@@ -40,10 +34,14 @@ with tab1:
     boom_score = min(100, int(round(0.40 * t_viewed + 0.35 * min(100.0, t_ret) + 0.25 * min(100.0, share_rate * 15.0))))
     badge = "🟢 PROMOTE" if boom_score >= 72 else ("🟡 HOLD IN TRIAL" if boom_score >= 50 else "🔴 RE-HOOK")
 
+    tone = "good" if boom_score >= 72 else ("warn" if boom_score >= 50 else "bad")
     m1, m2, m3 = st.columns(3)
-    m1.metric("Viral Chance", f"{boom_score}%")
-    m2.metric("Decision", badge)
-    m3.metric("24h / 7d Forecast", f"{t_views * 6:,} / {t_views * 28:,}")
+    with m1:
+        render_kpi_card("Viral Chance", f"{boom_score}%", "0–100 model", tone)
+    with m2:
+        render_kpi_card("Decision", badge, "Trial status", tone)
+    with m3:
+        render_kpi_card("24h / 7d Forecast", f"{t_views * 6:,} / {t_views * 28:,}", "Projected reach", "good")
 
     with st.expander("🧪 A/B Hook Lab", expanded=False):
         hook_a = st.text_input("Hook A (0–3s)", placeholder="Amrit se pehle zeher kyun nikla?")

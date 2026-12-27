@@ -8,7 +8,7 @@ import re
 import urllib.request
 import streamlit as st
 from utils.mobile_ui import inject_mobile_css
-from utils.ui_theme import apply_puranic_theme
+from utils.ui_theme import apply_puranic_theme, render_kpi_card
 
 st.set_page_config(page_title="Puranic tales — Reels Tracker", page_icon="🎬", layout="wide", initial_sidebar_state="collapsed")
 apply_puranic_theme()
@@ -63,7 +63,7 @@ def _get_secret(key: str) -> str:
 # Top Header Bar
 h1, h2, h3 = st.columns([3, 1.2, 1.2])
 with h1:
-    st.markdown("### 🎬 Reels Tracker `INSTAGRAM REELS`")
+    st.markdown('### 🎬 Reels Tracker <span class="pt-badge-pill">INSTAGRAM REELS</span>', unsafe_allow_html=True)
     st.caption("Official Meta Instagram Graph API • Organic Growth • Inspect & Optimize")
 with h2:
     ig_id = _get_secret("IG_USER_ID") or st.session_state.get("rt_ig_id", "")
@@ -71,7 +71,7 @@ with h2:
     sync_clicked = st.button("🔄 Incremental Sync", use_container_width=True)
 with h3:
     if ig_id and ig_tok:
-        st.success("Instagram Connected")
+        st.markdown('<div style="padding-top:0.35rem;"><span class="pt-status-pill"><span class="pt-live-dot"></span>Connected</span></div>', unsafe_allow_html=True)
     else:
         st.warning("Not Connected")
 
@@ -162,10 +162,15 @@ if sel:
     st.caption(f"Published {sel.get('timestamp', '')[:19]} • SEO Score {sel_sc}/100")
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Views / Plays", f"{sel.get('_plays', 0):,}")
-    k2.metric("Avg Watch", f"{round(sel.get('_ig_reels_avg_watch_time', 0) / 1000.0, 1)}s")
-    k3.metric("Saves / Shares", f"{sel.get('_saved', 0)} / {sel.get('_shares', 0)}")
-    k4.metric("SEO Score", f"{sel_sc}/100")
+    with k1:
+        render_kpi_card("Views / Plays", f"{sel.get('_plays', 0):,}", "", "good")
+    with k2:
+        render_kpi_card("Avg Watch", f"{round(sel.get('_ig_reels_avg_watch_time', 0) / 1000.0, 1)}s", "", "good")
+    with k3:
+        render_kpi_card("Saves / Shares", f"{sel.get('_saved', 0)} / {sel.get('_shares', 0)}", "", "good")
+    with k4:
+        seo_tone = "good" if sel_sc >= 75 else ("warn" if sel_sc >= 50 else "bad")
+        render_kpi_card("SEO Score", f"{sel_sc}/100", "Caption quality", seo_tone)
 
     mc1, mc2, mc3, mc4 = st.columns(4)
     with mc1:
