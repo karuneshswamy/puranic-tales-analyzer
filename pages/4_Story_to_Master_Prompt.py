@@ -47,11 +47,107 @@ st.markdown(
 
 _p4_view = st.radio(
     "Workspace Mode",
-    ["Story → Master Prompt", "3 Mantras (25–35s Viral Mode)"],
+    ["Story → Master Prompt", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)"],
     horizontal=True,
     label_visibility="collapsed",
     key="p4_workspace_view",
 )
+
+if _p4_view == "New Story (No Repeats)":
+    from analyzer.story_picker import (
+        format_story_to_hinglish_draft,
+        generate_fresh_story_gemini,
+        list_epics,
+        load_done_titles,
+        load_story_bank,
+        mark_story_done,
+        pick_fresh_story,
+        unmark_story_done,
+    )
+    from utils.ui_theme import render_copy_button
+
+    done_list = load_done_titles()
+    total_bank = len(load_story_bank())
+    remaining = max(0, total_bank - len(done_list))
+    c_ep, c_stat = st.columns([1.4, 1.0])
+    with c_ep:
+        ns_epic = st.selectbox("Filter by Epic", list_epics(), index=0, key="ns_epic")
+    with c_stat:
+        st.metric("Unused Bank Stories", f"{remaining} / {total_bank}")
+
+    gem_key = ""
+    try:
+        gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        pass
+    use_ai = st.checkbox(
+        "Use Gemini AI for brand-new stories (falls back to unused Story Bank)",
+        value=bool(gem_key),
+        key="ns_use_ai",
+    )
+
+    if st.button("Generate New Unused Story", type="primary", use_container_width=True, key="ns_gen_btn"):
+        seen_now = set(st.session_state.get("ns_seen_session", []))
+        picked = None
+        if use_ai and gem_key:
+            picked = generate_fresh_story_gemini(ns_epic, done_list + list(seen_now), gem_key)
+        if picked is None:
+            picked = pick_fresh_story(ns_epic, exclude_titles=seen_now)
+        if picked is None:
+            # Reset only in-session skip list (never resets permanently Done stories)
+            picked = pick_fresh_story(ns_epic, exclude_titles=set())
+            st.session_state["ns_seen_session"] = []
+        if picked:
+            seen_list = list(st.session_state.get("ns_seen_session", []))
+            seen_list.append(str(picked.get("title", "")))
+            st.session_state["ns_seen_session"] = seen_list
+            st.session_state["ns_current_story"] = picked
+        else:
+            st.warning("All stories in this epic are marked Done! Pick another epic or unmark one below.")
+
+    cur = st.session_state.get("ns_current_story")
+    if cur:
+        cur_title = str(cur.get("title", "Untitled Story"))
+        cur_script = str(cur.get("hinglish_script") or format_story_to_hinglish_draft(cur))
+        cur_src = str(cur.get("source_reference", ""))
+        cur_epic = str(cur.get("epic", "Puranas"))
+        is_done = cur_title.lower() in {x.lower() for x in done_list}
+        st.markdown(
+            f'<div class="pt-report-card"><h4>{cur_title}</h4>'
+            f'<p style="color:#8B949E;font-size:0.82rem;margin:0 0 0.65rem 0;">{cur_epic}'
+            + (f' • {cur_src}' if cur_src else '')
+            + '</p>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.92rem;line-height:1.6;">{cur_script}</div></div>',
+            unsafe_allow_html=True,
+        )
+        b1, b2, b3 = st.columns(3)
+        with b1:
+            render_copy_button(cur_script, label="Copy Script")
+        with b2:
+            if not is_done:
+                if st.button("Mark as Done (Never Repeat)", type="primary", use_container_width=True, key="ns_mark_done"):
+                    mark_story_done(cur_title)
+                    st.success(f"Marked '{cur_title}' as Done — it won't repeat!")
+                    st.rerun()
+            else:
+                st.success("Already Marked Done")
+        with b3:
+            if st.button("Send to Story → Prompt", use_container_width=True, key="ns_send_btn"):
+                st.session_state["p4_story_script"] = cur_script
+                st.session_state["p4_workspace_view"] = "Story → Master Prompt"
+                st.rerun()
+
+    with st.expander(f"Done Stories History ({len(done_list)}) — Never Repeated", expanded=False):
+        if not done_list:
+            st.caption("No stories marked Done yet.")
+        else:
+            for idx, dtitle in enumerate(done_list):
+                dc1, dc2 = st.columns([4, 1])
+                dc1.markdown(f"- {dtitle}")
+                if dc2.button("Undo", key=f"ns_undo_{idx}"):
+                    unmark_story_done(dtitle)
+                    st.rerun()
+    st.stop()
 
 if _p4_view == "3 Mantras (25–35s Viral Mode)":
     from analyzer.three_mantras import PRESET_TOPICS, generate_three_mantra_package
