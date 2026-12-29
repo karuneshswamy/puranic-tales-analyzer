@@ -115,10 +115,8 @@ def build_reel_mode_block(
         return (
             "- **Target Runtime & Payoff (MANTRA/NAAM):** Target 26–34s total (1 punchy benefit line per name/mantra). "
             "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room); allow `0.4–0.6s` breath pauses.\n"
-            "- **Frame 1 Hook (0.0s — MANTRA/NAAM):** Open directly on the calm, heroic, rim-lit deity with a subtly rotating halo/particles. "
-            "Ban bedroom/window setups, stressed figures, shadow monsters, and slow mist reveals.\n"
-            "- **Emotional Hook & Share CTA:** Frame around universal feelings (overthinking, exhaustion, inner peace, waiting for results). "
-            "Tie the outro share CTA to someone specific the viewer cares about."
+            "- **Frame 0 Opener (0.0s — MANTRA/NAAM):** Chest-up rim-lit deity face with almond white sclera eye contact (ban blank, bedroom, window, and slow mist openers). Upper-safe 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0); shift deity down `+50px` if crown/topknot enters `y<380px`.\n"
+            "- **Save Card & Stacked Outro CTA:** Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card (higher `z-index` than particles/motes). Stack `COMMENT: [CHANT]` cleanly ABOVE it and `SHARE & FOLLOW` pill below (no triple `@puranic._tales` handle on screen)."
         )
 
     manifest = extract_story_manifest(script_text, mode)
@@ -132,7 +130,7 @@ def build_reel_mode_block(
         overlap_note = (
             f"\n  * **Overlap Guard:** Final SRT cue ends at {final_srt_end:.2f}s "
             f"(inside CTA window {cta_start:.2f}s→{duration_sec:.2f}s); "
-            f"place Outro CTA at y=920–1160px clear of captions (y=1280–1420px), "
+            f"place Outro CTA at y=920–1160px clear of captions (y=1300–1380px), "
             f"and end Saveable Payoff Card <= {cta_start:.2f}s."
         )
 
@@ -233,7 +231,7 @@ def build_character_and_prop_block(
 
     blocks = [
         "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
-        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (sacred emblem + 3–6w UPPERCASE Hinglish takeaway placed on the post-climax/resolution beat, before DUR-2.5s), and (f) deity/theme-accurate Outro CTA Line 1 & Line 2 (<=6w).",
+        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (dim deity to `opacity: 0.22` over `0.20s` first, higher `z-index` than particles, sacred emblem + 3–6w UPPERCASE Hinglish takeaway before DUR-2.5s), and (f) stacked Outro CTA (`COMMENT: [CHANT]` above, `SHARE & FOLLOW` below — avoid triple `@puranic._tales`).",
         "- Print a compact 1-line locked manifest before rendering.",
         "\n### Active Characters & Scale Ratios",
         "- *Baseline Rule:* Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.",

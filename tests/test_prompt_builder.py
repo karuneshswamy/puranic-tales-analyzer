@@ -34,9 +34,14 @@ def _render(script: str, dur: float, chars: list[dict]) -> str:
 
 def _assert_universal_invariants(out: str, dur: float, is_story: bool) -> None:
     assert "Cardo-Bold.ttf" in out
-    assert "y≈1458–1478px" in out
+    assert "y=1465px" in out
+    assert "x=540px" in out
+    assert "<=0.7s" in out
     assert "Quiet Output:" in out
     assert "silencedetect=noise=-40dB:d=0.02" in out
+    assert "torso_root -> head_neck" in out
+    assert "Feathered Palm Aura" in out
+    assert "TTS Handle Rule" in out
     assert f"{dur:.1f}s" in out
     assert round(dur * 30) > 0
     for bad in ("BHAKTI HAR SANKAT", "strike on Raudra beat", "Clay Diya", "HAR HAR MARKANDEYA", ", .", ", ,", " .", "pin joints", "white rings", "NO sad/frowning"):

@@ -12,12 +12,12 @@ Generate a high-retention Reel package using this EXACT locked blueprint:
 2. **0.0–4.0s Fast Payoff Hook:** State the universal daily pain point AND drop all 3 sacred names/mantras (or the core hook answer) inside the very first **3.5–4.5 seconds**—never delay the payoff until 8–9s.
 3. **Frame-1 Deity Visual:** The opening shot (`0.0s`) MUST show the calm, glowing, heroic Deity silhouette with crisp rim lighting and a rotating ornamental halo—NO scary shadow monsters, NO bedroom nightmare scenes, NO slow mist reveals.
 4. **One-Line Punchy Meanings:** Give each name/mantra ONE crisp, relatable benefit line (max 1–2 short sentences). No slow lecturing or long stories.
-5. **Universal Emotion + Personal Share CTA:** End with an immediate simple action (e.g., *"Abhi gehri saans lekar ek baar bolo"*) + a specific personal share trigger (e.g., *"Jise aaj man ki shanti chahiye, use yeh video bhejo…"*) + *"aur roz aise hi ek pavitra naam/mantra ke liye follow karo."* + short closing chant (*Radhe Radhe / Har Har Mahadev / Jai Shri Ram*, etc.).
+5. **Universal Emotion + Personal Share CTA (TTS Handle Rule):** End with an immediate simple action (e.g., *"Abhi gehri saans lekar ek baar bolo"*) + a specific personal share trigger (e.g., *"Jise aaj man ki shanti chahiye, use yeh video bhejo…"*) + *"aur roz aise hi ek pavitra naam/mantra ke liye puranic tales ko follow karo."* (ALWAYS spell `@puranic._tales` as `"puranic tales"` with no `@`, `_`, or `.` inside voiceover/ElevenLabs scripts) + short closing chant (*Radhe Radhe / Har Har Mahadev / Jai Shri Ram*, etc.).
 6. **Avoid Repeating:** Do NOT reuse already-covered sets (e.g., Krishna: Achyuta/Ananta/Govinda, Madhav/Keshav/Murlidhar, Vasudev/Damodar/Hrishikesh). Pick fresh authentic names/mantras.
 
 ### REQUIRED OUTPUT:
 1. **Topic Line** (Emotional hook + Deity)
 2. **Hindi Narration (For ElevenLabs):** Include natural pacing tags (`[confident]`, `[brisk]`, `[firm]`, `[reverent]`) and clean em-dashes (`—`). Target ~75–95 words total for a 26–34s read at `1.10x` speed.
 3. **Hinglish Script:** Standardized Roman Hinglish matching the Hindi narration word-for-word (ready for UPPERCASE captions).
-4. **Visual Beat Map Table:** `Time | Beat Type | Shot/Scale | Visual & Motion` — include micro-shifts every `2.0–2.5s` in the first `10s`, and `2.5–4.0s` after `10s`. Include Stability Lock notes (no vertical bobbing, low elbows, clean color-matched joints, Frame-1 Deity).
+4. **Visual Beat Map Table:** `Time | Beat Type | Shot/Scale | Visual & Motion` — include micro-shifts every `2.0–2.5s` in the first `10s`, and `2.5–4.0s` after `10s`. Include articulated deity movement notes (no static standing poses, no vertical bobbing, low elbows, seamless lineless joints, Frame-0 chest-up rim-lit deity).
 5. **Instagram Caption + 3–5 Hashtags + Pinned Comment** (short devotional engagement question/chant).
