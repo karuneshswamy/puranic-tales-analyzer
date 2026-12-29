@@ -173,10 +173,14 @@ if _p4_view == "New Story (No Repeats)":
     st.stop()
 
 if _p4_view == "3 Mantras (25–35s Viral Mode)":
-    from analyzer.three_mantras import PRESET_TOPICS, generate_three_mantra_package
+    from analyzer.three_mantras import DEITY_OPTIONS, PRESET_TOPICS, generate_three_mantra_package
     from utils.ui_theme import render_copy_button
 
-    tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
+    c_god, c_prob = st.columns([1.0, 1.4])
+    with c_god:
+        tm_deity = st.selectbox("Focus God (One per Reel)", DEITY_OPTIONS, index=0, key="tm_deity")
+    with c_prob:
+        tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
     tm_custom = ""
     if tm_topic == "Custom Topic...":
         tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
@@ -184,13 +188,21 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
 
     if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
         seen_tm = set(st.session_state.get("tm_seen_combos", []))
-        new_pkg = generate_three_mantra_package(tm_topic, tm_custom, tm_dur, seen_combos=seen_tm)
+        used_gods = list(st.session_state.get("tm_used_deities", []))
+        new_pkg = generate_three_mantra_package(
+            tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods
+        )
         seen_tm.add(new_pkg["combo_key"])
+        if new_pkg["deity"] in used_gods:
+            used_gods = []
+        used_gods.append(new_pkg["deity"])
         st.session_state["tm_seen_combos"] = list(seen_tm)
+        st.session_state["tm_used_deities"] = used_gods
         st.session_state["tm_package"] = new_pkg
 
     pkg = st.session_state.get("tm_package")
     if pkg:
+        st.caption(f"Focus Deity: **{pkg.get('deity', '')}** • {pkg.get('title', '')}")
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="tm_send_all"):
             st.session_state["p4_story_script"] = pkg["hinglish_script"]
             st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])
