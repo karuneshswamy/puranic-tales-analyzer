@@ -45,6 +45,51 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+_p4_view = st.radio(
+    "Workspace Mode",
+    ["Story → Master Prompt", "3 Mantras (25–35s Viral Mode)"],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="p4_workspace_view",
+)
+
+if _p4_view == "3 Mantras (25–35s Viral Mode)":
+    from analyzer.three_mantras import PRESET_TOPICS, generate_three_mantra_package
+    from utils.ui_theme import render_copy_button
+
+    tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
+    tm_custom = ""
+    if tm_topic == "Custom Topic...":
+        tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
+    tm_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=35, value=30, step=1, key="tm_dur")
+
+    if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
+        st.session_state["tm_package"] = generate_three_mantra_package(tm_topic, tm_custom, tm_dur)
+
+    pkg = st.session_state.get("tm_package")
+    if pkg:
+        st.markdown(
+            f'<div class="pt-report-card"><h4>1. Clean Script in Hinglish ({pkg["duration_sec"]}s)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{pkg["hinglish_script"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(pkg["hinglish_script"], label="Copy Hinglish Script")
+
+        st.markdown(
+            '<div class="pt-report-card"><h4>2. TTS Script + ElevenLabs v3 (Hindi)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{pkg["tts_script_hindi"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(pkg["tts_script_hindi"], label="Copy Hindi TTS Script")
+
+        st.markdown(
+            f'<div class="pt-report-card"><h4>3. Compact Beat Plan (0.0–{pkg["duration_sec"]}.0s, 1080×1920)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.86rem;line-height:1.55;">{pkg["beat_plan"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(pkg["beat_plan"], label="Copy Beat Plan")
+    st.stop()
+
 try:
     import streamlit_antd_components as sac
     _has_script = bool(st.session_state.get("p4_story_script", "").strip())
