@@ -219,10 +219,21 @@ def group_words_into_srt_cues(
 
 
 def enforce_srt_invariants(cues: list[dict[str, Any]], audio_dur: float | None = None) -> list[dict[str, Any]]:
-    """Enforce zero overlaps, min_cue_dur >= 0.25s where room exists, and clamp to [0, audio_dur]."""
+    """Enforce zero overlaps, sanitizer, orphan merge, min_cue_dur >= 0.25s, and clamp to [0, audio_dur]."""
     cleaned: list[dict[str, Any]] = []
     for c in cues:
-        txt = (c.get("text") or "").replace("\u200b", "").replace("\ufeff", "").strip()
+        txt = (
+            (c.get("text") or "")
+            .replace("\u200b", "")
+            .replace("\ufeff", "")
+            .replace("\u2014", " ")
+            .replace("\u2013", " ")
+            .replace("\u2018", "'")
+            .replace("\u2019", "'")
+            .replace("\u201c", '"')
+            .replace("\u201d", '"')
+        )
+        txt = re.sub(r"\s+", " ", txt).strip()
         if not txt:
             continue
         s = max(0.0, float(c.get("start", 0.0)))
@@ -233,6 +244,35 @@ def enforce_srt_invariants(cues: list[dict[str, Any]], audio_dur: float | None =
         cleaned.append({"start": round(s, 3), "end": round(e, 3), "text": txt})
 
     cleaned.sort(key=lambda x: (x["start"], x["end"]))
+
+    # Merge 1-word orphan cues into adjacent cues (keeps OM attached to mantra name too)
+    merged: list[dict[str, Any]] = []
+    i = 0
+    while i < len(cleaned):
+        cur = cleaned[i]
+        toks = cur["text"].split()
+        if len(toks) == 1 and len(cleaned) > 1:
+            word_u = toks[0].upper().rstrip(".,!?:;")
+            attach_next = word_u in ("OM", "AUR", "PAR", "PEHLA", "DOOSRA", "TEESRA", "PHIR", "BAS", "ABHI", "SUBAH")
+            if attach_next and i + 1 < len(cleaned):
+                cleaned[i + 1]["start"] = cur["start"]
+                cleaned[i + 1]["text"] = f"{cur['text']} {cleaned[i + 1]['text']}"
+                i += 1
+                continue
+            elif merged:
+                merged[-1]["end"] = cur["end"]
+                merged[-1]["text"] = f"{merged[-1]['text']} {cur['text']}"
+                i += 1
+                continue
+            elif i + 1 < len(cleaned):
+                cleaned[i + 1]["start"] = cur["start"]
+                cleaned[i + 1]["text"] = f"{cur['text']} {cleaned[i + 1]['text']}"
+                i += 1
+                continue
+        merged.append(cur)
+        i += 1
+    cleaned = merged
+
     for i in range(1, len(cleaned)):
         if cleaned[i]["start"] < cleaned[i - 1]["end"]:
             cleaned[i]["start"] = cleaned[i - 1]["end"]
@@ -256,26 +296,37 @@ def align_script_to_speech_segments(
     speech_segs: list[tuple[float, float]],
     audio_dur: float,
 ) -> list[dict[str, Any]]:
-    """Distribute script words across active speech segments by character weight."""
+    """Distribute script words across active speech segments by character weight with zero lost time."""
     tokens = re.findall(r"\S+", (script_text or "").strip())
     if not tokens:
         return []
     if not speech_segs:
         speech_segs = [(0.0, audio_dur)]
-    total_speech = sum(max(0.05, e - s) for s, e in speech_segs)
+    # Map cumulative active-speech time linearly -> real timeline so zero time is dropped at segment edges
+    seg_starts: list[float] = []
+    seg_cum: list[float] = [0.0]
+    for s, e in speech_segs:
+        dur = max(0.05, float(e) - float(s))
+        seg_starts.append(float(s))
+        seg_cum.append(seg_cum[-1] + dur)
+    total_speech = seg_cum[-1]
+
+    def _to_real_time(u_time: float) -> float:
+        u_clamped = max(0.0, min(total_speech, u_time))
+        for idx in range(len(seg_starts)):
+            if u_clamped <= seg_cum[idx + 1] or idx == len(seg_starts) - 1:
+                return seg_starts[idx] + (u_clamped - seg_cum[idx])
+        return audio_dur
+
     total_chars = sum(max(1, len(t)) for t in tokens)
     words: list[dict[str, Any]] = []
-    seg_i = 0
-    cursor = speech_segs[0][0]
+    u_cursor = 0.0
     for tok in tokens:
-        dur = (max(1, len(tok)) / total_chars) * total_speech
-        while seg_i < len(speech_segs) - 1 and (speech_segs[seg_i][1] - cursor) < 0.04:
-            seg_i += 1
-            cursor = speech_segs[seg_i][0]
-        w_s = cursor
-        w_e = min(speech_segs[seg_i][1], cursor + dur)
+        w_dur = (max(1, len(tok)) / total_chars) * total_speech
+        w_s = _to_real_time(u_cursor)
+        w_e = _to_real_time(u_cursor + w_dur)
         words.append({"text": tok, "start": round(w_s, 3), "end": round(max(w_s + 0.04, w_e), 3)})
-        cursor = words[-1]["end"]
+        u_cursor += w_dur
     return group_words_into_srt_cues(words, max_words=4, pause_break=0.35, audio_dur=audio_dur)
 
 
@@ -289,10 +340,12 @@ def validate_bundle_qc(
     hard_fails: list[str] = []
 
     if prompt_text:
-        dur_str = f"{duration_sec:.1f}s"
-        checks["duration_sync"] = "PASS" if prompt_text.count(dur_str) >= 2 else "FAIL"
+        dur_1 = f"{duration_sec:.1f}s"
+        dur_2 = f"{duration_sec:.2f}s"
+        hits = max(prompt_text.count(dur_1), prompt_text.count(dur_2))
+        checks["duration_sync"] = "PASS" if hits >= 2 else "FAIL"
         if checks["duration_sync"] == "FAIL":
-            hard_fails.append(f"duration_sync ({dur_str} missing in Sec 1/5/6)")
+            hard_fails.append(f"duration_sync ({dur_1}/{dur_2} missing in Sec 1/5/6)")
     else:
         checks["duration_sync"] = "PASS"
 
