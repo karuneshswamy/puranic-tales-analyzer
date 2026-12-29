@@ -96,6 +96,38 @@ def extract_short_title(script_text: str, reel_title: str = "") -> str:
     return "[DERIVE FROM SEC 7: concise 3–6 word story title]"
 
 
+def extract_spoken_cta(script_text: str) -> str:
+    """Auto-extract exact spoken comment CTA chant from Section 7 (e.g. 'comment mein likho: Har Har Mahadev')."""
+    if not script_text:
+        return ""
+    m = re.search(
+        r"comment\s+(?:mein\s+likho|mein\s+likhein|me\s+likho|karo|karein)?\s*[:\-–]\s*([^\n.!?]+)",
+        script_text,
+        re.IGNORECASE,
+    )
+    if not m:
+        return ""
+    chant = re.sub(r"\s+", " ", m.group(1)).strip(" .!?,\"'")
+    return chant.upper() if chant else ""
+
+
+def resolve_single_duration(
+    mp3_dur: float | None = None,
+    srt_cues: list[dict[str, Any]] | None = None,
+    fallback_dur: float = 30.0,
+) -> tuple[float, int, str]:
+    """Single source of truth for duration: MP3 ffprobe -> SRT end -> fallback estimate."""
+    if mp3_dur is not None and mp3_dur > 0:
+        d = float(mp3_dur)
+        return d, int(round(d * 30)), "mp3_ffprobe"
+    if srt_cues:
+        d = max((float(c.get("end", 0.0)) for c in srt_cues), default=0.0)
+        if d > 0:
+            return d, int(round(d * 30)), "srt_end"
+    d = max(5.0, float(fallback_dur))
+    return d, int(round(d * 30)), "estimate"
+
+
 def build_reel_mode_block(
     mode: str,
     script_text: str,
@@ -106,23 +138,26 @@ def build_reel_mode_block(
     cta_l2_override: str = "",
     final_srt_end: float | None = None,
 ) -> str:
-    """Emit exclusive STORY or MANTRA/NAAM bullets for Section 1."""
+    """Emit exclusive, isolated STORY or MANTRA/NAAM bullets for Section 1."""
     last_two = " ".join((script_text or "").strip().splitlines()[-2:]).lower()
     has_spoken_cta = any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao"))
-    dur_s = f"{duration_sec:.1f}s"
-    start_cta = f"{max(0.0, duration_sec - 2.5):.1f}s"
+    spoken_chant = extract_spoken_cta(script_text)
+    dur_s = f"{duration_sec:.2f}s"
+    frames = int(round(duration_sec * 30))
+    start_cta = f"{max(0.0, duration_sec - 2.5):.2f}s"
+    comment_pill = f"COMMENT: {spoken_chant}" if spoken_chant else (cta_l1_override.strip() or "COMMENT BELOW")
 
     if mode == "MANTRA/NAAM":
         return (
-            "- **Target Runtime & Payoff (MANTRA/NAAM):** Target 26–34s total (1 punchy benefit line per name/mantra). "
-            "Deliver hook + all names/mantras within 3.5–4.5s (max 6s if voiceover needs breathing room); allow `0.4–0.6s` breath pauses.\n"
+            f"- **Duration & Frames (MANTRA/NAAM):** `{dur_s}` (`{frames}` frames @ 30 FPS). Target 26–34s tight utility pacing (1 punchy benefit line per name/mantra); allow `0.4–0.6s` breath pauses.\n"
             "- **Frame 0 Opener (0.0s — MANTRA/NAAM):** Chest-up rim-lit deity face with almond white sclera eye contact (ban blank, bedroom, window, and slow mist openers). Upper-safe 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0); shift deity down `+50px` if crown/topknot enters `y<380px`.\n"
-            "- **Save Card & Stacked Outro CTA:** Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card (higher `z-index` than particles/motes). Stack `COMMENT: [CHANT]` cleanly ABOVE it and `SHARE & FOLLOW` pill below (no triple `@puranic._tales` handle on screen)."
+            "- **Numbered Mantra Pills & Actions:** Emit `1. [NAME]`, `2. [NAME]`, `3. [NAME]` top pills (`y=310–370px`, centered `x=540px`) paired with *Abhaya mudra* blessing actions and feathered `#F5D061` palm aura (`blur 18px`, `opacity 0.25–0.55`).\n"
+            f"- **Save Card & Stacked Outro CTA:** Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card (higher `z-index` than particles/motes). Stack `{comment_pill}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
         )
 
     manifest = extract_story_manifest(script_text, mode)
     takeaway = payoff_override.strip() or "[DERIVE: sacred emblem + 3–6w UPPERCASE Hinglish takeaway]"
-    cta_l1 = cta_l1_override.strip() or manifest["cta_line_1"]
+    cta_l1 = cta_l1_override.strip() or (comment_pill if spoken_chant else manifest["cta_line_1"])
     cta_l2 = cta_l2_override.strip() or manifest["cta_line_2"]
 
     cta_start = max(0.0, duration_sec - 2.5)
@@ -136,19 +171,20 @@ def build_reel_mode_block(
         )
 
     outro_line = (
-        "- **Outro CTA:** Spoken CTA present in Sec 7—sync cleanly to final SRT beat."
+        f"- **Outro CTA:** Spoken CTA synced cleanly to final SRT beat (`{comment_pill}` above payoff / `SHARE & FOLLOW` below)."
         if has_spoken_cta
         else (
-            f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Visual-only 2-line overlay inside safe box (no added audio/padding):\n"
+            f"- **Outro CTA Overlay ({start_cta} → {dur_s}):** Visual-only 2-line overlay centered at `x=540px` (no added audio/padding):\n"
             f"  * Line 1: `{cta_l1}`\n"
             f"  * Line 2: `{cta_l2}`{overlap_note}"
         )
     )
     return (
-        "- **Frame 1 Hook (0.0s — STORY):** Direct high-contrast conflict OR calm heroic deity (no fade-in, no mist reveal); trigger first visual shift at `1.2–1.5s`.\n"
-        "- **Narrative Pacing:** Dynamic arc aligned to script beats (`0–28%` setup → `28–55%` build/conflict → `55–76%` climax → `76–100%` payoff/blessing).\n"
-        "- **Saveable Payoff Card (STORY):** Anchored on post-climax takeaway/blessing beat (`~72–90%`, aligned to exact SRT line—never mid-conflict): "
-        f"hold 1.8–2.2s, slow halo rotation + dust drift (never static) + `{takeaway}`.\n"
+        f"- **Duration & Frames (STORY):** `{dur_s}` (`{frames}` frames @ 30 FPS).\n"
+        "- **Frame 0 Hook (0.0s — STORY):** Direct high-contrast conflict OR calm heroic deity (no fade-in, no mist reveal); trigger first visual shift at `1.2–1.5s`.\n"
+        "- **Narrative Arc & Dynamic Stage Pills:** `Hook / Setup (0–28%) → Build / Conflict (28–55%) → Climax (55–76%) → Payoff (76–100%)`. Derive concise stage pills strictly from the story beats (no numbered mantra boilerplate).\n"
+        "- **Saveable Payoff Card (STORY):** Anchored on post-climax takeaway/resolution beat (`~72–90%`, aligned to exact SRT line): "
+        f"dim background to `opacity: 0.22` over `0.20s` first, hold 1.8–2.2s, slow halo rotation + dust drift + `{takeaway}`.\n"
         + outro_line
     )
 
@@ -176,7 +212,11 @@ def build_character_and_prop_block(
     warnings: list[str] = []
 
     for c in known_chars:
-        raw_id = c["name"].upper()
+        raw_id = c["name"].upper().strip()
+        aliases = [a.strip() for a in c.get("aliases", []) if a and a.strip()]
+        match_terms = [raw_id] + aliases
+        if not any(re.search(rf"\b{re.escape(t)}\b", combined_text, re.IGNORECASE) for t in match_terms):
+            continue
         canon = CANONICAL_ALIASES.get(raw_id, raw_id)
         if canon in seen_cids:
             continue
@@ -196,9 +236,12 @@ def build_character_and_prop_block(
                 seen_cids.add(canon_sec)
                 is_fem = any(k in m.group(0).upper() for k in ("PATNI", "MATA", "MAA", "AMMA", "PUTRI", "BEHEN", "RANI", "DAASI"))
                 ratio = HEIGHT_RATIOS.get(canon_sec, "0.88x" if is_fem else "1.02x")
-                card_lines.append(
-                    f"- `[{canon_sec}]` (`{ratio}`, auto-stub) — [DERIVE FROM SEC 7: outfit, age/build, facial-hair/drape]."
+                default_desc = (
+                    "Graceful mortal woman rig, slender oval-tapered face, almond eyes, matte saree & soft pallu drape, zero facial hair."
+                    if is_fem
+                    else "Dignified mortal man/sage rig, 7.0-head proportions, matte dhoti/shawl drape, clean-shaven unless bearded sage."
                 )
+                card_lines.append(f"- `[{canon_sec}]` (`{ratio}`, auto-rig) — {default_desc}")
                 warnings.append(f"Auto-stubbed secondary character `[{canon_sec}]`—verify rig details before render.")
 
     crowd_lines: list[str] = []

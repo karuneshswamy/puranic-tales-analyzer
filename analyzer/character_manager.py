@@ -89,20 +89,19 @@ def _infer_editorial_spec(name: str, context_text: str) -> str:
 
 
 def detect_known_characters(story_text: str) -> list[dict[str, Any]]:
-    """Layer 1: Match ONLY against known data/characters.json names and aliases."""
+    """Layer 1: Match ONLY via strict case-insensitive word-boundary regex against data/characters.json."""
     if not story_text:
         return []
     existing = load_characters_live()
-    low = story_text.lower()
     matched: list[dict[str, Any]] = []
     seen: set[str] = set()
     for c in existing:
-        name = c.get("name", "")
-        if not name or name in seen:
+        name = (c.get("name") or "").strip()
+        if not name or name.lower() in seen:
             continue
-        terms = [name.lower()] + [a.lower() for a in c.get("aliases", []) if a]
-        if any(re.search(rf"\b{re.escape(t)}\b", low) for t in terms):
-            seen.add(name)
+        terms = [name] + [a.strip() for a in c.get("aliases", []) if a and a.strip()]
+        if any(re.search(rf"\b{re.escape(t)}\b", story_text, re.IGNORECASE) for t in terms):
+            seen.add(name.lower())
             matched.append(c)
     return matched
 

@@ -13,7 +13,9 @@ from analyzer.prompt_builder import (  # noqa: E402
     build_reel_mode_block,
     detect_reel_mode,
     extract_short_title,
+    extract_spoken_cta,
     inject_visual_beat_plan,
+    resolve_single_duration,
 )
 
 TPL = (ROOT / "data" / "master_prompt.txt").read_text(encoding="utf-8")
@@ -51,7 +53,7 @@ def _assert_universal_invariants(out: str, dur: float, is_story: bool) -> None:
         assert "### PRE-RENDER SCRIPT DERIVATION CONTRACT" in out
         assert "### Active Characters & Scale Ratios" in out
         assert "### Prop Lock (Anchors)" in out
-        assert f"Outro CTA Overlay ({max(0.0, dur - 2.5):.1f}s → {dur:.1f}s)" in out
+        assert f"Outro CTA Overlay ({max(0.0, dur - 2.5):.2f}s → {dur:.2f}s)" in out
     else:
         assert "MANTRA/NAAM" in out
         assert "Frame 1 Hook (0.0s — STORY)" not in out
@@ -127,7 +129,37 @@ def run_all() -> None:
     )
     assert "Trishula" in trishul_blk
 
-    print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN + GUARD TESTS PASSED!")
+    # 9. Refactor checks: word-boundary false-match guard, CTA extraction, single duration, SRT fast-flash & gap policy
+    from analyzer.auto_srt import enforce_srt_invariants, validate_bundle_qc  # noqa: E402
+
+    wb_blk, wb_cids, _ = build_character_and_prop_block(
+        "Yeh kahani hai Rameshwar ke mandir ki.",
+        [{"name": "Rama", "visual_spec": "Azure-slate skin."}],
+    )
+    assert "RAMA" not in wb_cids and "[RAMA]" not in wb_blk
+
+    assert extract_spoken_cta("Comment mein likho: Har Har Mahadev.") == "HAR HAR MAHADEV"
+    d_val, d_fr, d_src = resolve_single_duration(mp3_dur=37.46, srt_cues=[{"start": 0.0, "end": 37.46}], fallback_dur=52.2)
+    assert abs(d_val - 37.46) < 1e-3 and d_fr == round(37.46 * 30) and d_src == "mp3_ffprobe"
+
+    sample_cues = enforce_srt_invariants(
+        [
+            {"start": 0.0, "end": 0.45, "text": "Teen shakti—mantra bolo"},
+            {"start": 0.85, "end": 1.60, "text": "Pehla"},
+            {"start": 1.60, "end": 2.40, "text": "Om Namah Shivaya."},
+        ],
+        audio_dur=2.40,
+    )
+    assert all(len(c["text"].split()) > 1 for c in sample_cues)
+    assert "—" not in " ".join(c["text"] for c in sample_cues)
+    qc_res = validate_bundle_qc(2.40, sample_cues)
+    assert qc_res["checks"]["fast_flash_guard"] == "WARN"
+    assert any(g["policy"] == "HOLD" for g in qc_res["gap_policy"])
+
+    story_no_mantra = build_reel_mode_block("STORY", "Ek raja ne satya ka saath diya.", 42.0)
+    assert "Mantra #1" not in story_no_mantra and "Abhaya mudra" not in story_no_mantra
+
+    print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN + GUARD + REFACTOR TESTS PASSED!")
 
 
 if __name__ == "__main__":

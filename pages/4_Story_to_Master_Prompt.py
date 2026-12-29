@@ -20,6 +20,7 @@ from analyzer.prompt_builder import (
     detect_reel_mode,
     extract_short_title,
     inject_visual_beat_plan,
+    resolve_single_duration,
 )
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
@@ -391,6 +392,13 @@ def build_instagram_publish_kit(
     }
 
 
+mode_override = st.radio(
+    "Reel Mode",
+    ["Auto-detect", "STORY", "MANTRA/NAAM"],
+    horizontal=True,
+    index=0,
+)
+
 if st.button("🚀 Generate Master Prompt", type="primary"):
     cleaned_script = _strip_ai_preamble(story_script)
     if not cleaned_script:
@@ -408,11 +416,38 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         for w_msg in char_warnings:
             st.warning(f"⚠️ {w_msg}")
 
+        bundle = st.session_state.get("active_bundle") or {}
+        mp3_dur = bundle.get("duration_sec") if isinstance(bundle, dict) else None
+        srt_text_active = st.session_state.get("p4_synced_srt") or bundle.get("srt_text") or ""
+        srt_cues_active = parse_srt(srt_text_active) if srt_text_active.strip() else []
+        final_srt_end = max((float(c["end"]) for c in srt_cues_active), default=None) if srt_cues_active else None
+
+        active_dur, active_frames, dur_source = resolve_single_duration(
+            mp3_dur=mp3_dur,
+            srt_cues=srt_cues_active,
+            fallback_dur=est_duration,
+        )
+        if mp3_dur and final_srt_end is not None and abs(float(mp3_dur) - final_srt_end) > 0.15:
+            st.error(
+                f"⛔ Audio/SRT Gate Mismatch: MP3={float(mp3_dur):.2f}s vs SRT End={final_srt_end:.2f}s "
+                f"(Δ={abs(float(mp3_dur) - final_srt_end):.2f}s > 0.15s). Renderer must halt (exit 1)."
+            )
+
         clean_title = extract_short_title(cleaned_script, reel_title)
-        dur_str = f"{est_duration:.1f}s"
-        reel_mode = detect_reel_mode(cleaned_script, est_duration)
+        dur_str = f"{active_dur:.2f}s"
+        reel_mode = (
+            detect_reel_mode(cleaned_script, active_dur)
+            if mode_override == "Auto-detect"
+            else mode_override
+        )
         primary_deity = next((cid for cid in active_cids if cid in ("SHIVA", "KRISHNA", "RAMA", "HANUMAN", "VISHNU", "SHANI")), "SHIVA")
-        mode_block = build_reel_mode_block(reel_mode, cleaned_script, est_duration, primary_deity)
+        mode_block = build_reel_mode_block(
+            reel_mode,
+            cleaned_script,
+            active_dur,
+            primary_deity,
+            final_srt_end=final_srt_end,
+        )
         char_badge = ", ".join(f"[{cid}]" for cid in active_cids) if active_cids else "None"
 
         prompt_text = (
@@ -444,7 +479,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         with m1:
             st.metric("Word Count", f"{wc_live} words")
         with m2:
-            st.metric("Estimated Narration Duration", f"{est_duration:.1f}s")
+            st.metric("Synced Duration", f"{active_dur:.2f}s ({active_frames}f)")
         with m3:
             char_names = ", ".join(active_cids) if active_cids else "None"
             st.metric("Detected Characters", char_names)

@@ -387,4 +387,26 @@ def validate_bundle_qc(
     if dev_cnt > 0:
         hard_fails.append(f"devanagari_count ({dev_cnt})")
 
-    return {"checks": checks, "hard_fails": hard_fails, "passed": len(hard_fails) == 0, "half_rate_ratio": round(ratio, 2)}
+    # Fast-Flash Guard: flag any cue with >= 3 words and duration < 0.55s
+    fast_flash = [
+        {"text": c["text"], "dur": round(float(c["end"]) - float(c["start"]), 3)}
+        for c in srt_cues
+        if len(c["text"].split()) >= 3 and (float(c["end"]) - float(c["start"])) < 0.55
+    ]
+    checks["fast_flash_guard"] = "PASS" if not fast_flash else "WARN"
+
+    # Micro-Gap Policy: <= 0.7s -> HOLD, > 0.7s -> CLEAR
+    gap_policy = []
+    for i in range(1, len(srt_cues)):
+        gap = round(float(srt_cues[i]["start"]) - float(srt_cues[i - 1]["end"]), 3)
+        if gap > 0.01:
+            gap_policy.append({"after_idx": i - 1, "gap_sec": gap, "policy": "HOLD" if gap <= 0.7 else "CLEAR"})
+
+    return {
+        "checks": checks,
+        "hard_fails": hard_fails,
+        "passed": len(hard_fails) == 0,
+        "half_rate_ratio": round(ratio, 2),
+        "fast_flash_cues": fast_flash,
+        "gap_policy": gap_policy,
+    }
