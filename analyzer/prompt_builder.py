@@ -329,6 +329,68 @@ def build_character_and_prop_block(
     return "\n".join(blocks).strip(), sorted(seen_cids), warnings
 
 
+def sync_beat_plan_to_audio(
+    beat_plan: str,
+    duration_sec: float,
+    srt_cues: list[dict[str, Any]] | None = None,
+) -> str:
+    """Dynamically retime a Beat Plan to match exact audio duration & real SRT cue timestamps."""
+    bp = (beat_plan or "").strip()
+    if not bp or duration_sec <= 0:
+        return bp
+
+    dur = float(duration_sec)
+    # 1. Detect original total duration from header (e.g. "0.0–30.0s")
+    m_hdr = re.search(r"0\.0+\s*[–\-]\s*(\d+(?:\.\d+)?)\s*s", bp)
+    orig_dur = float(m_hdr.group(1)) if m_hdr else dur
+    scale = (dur / orig_dur) if orig_dur > 0 else 1.0
+
+    # 2. If SRT cues exist, anchor key mantra/save beats to real spoken cue starts
+    t_b2 = t_b3 = t_b4 = t_save = None
+    if srt_cues:
+        for c in srt_cues:
+            txt = (c.get("text") or "").lower()
+            st_t = float(c.get("start", 0.0))
+            if t_b2 is None and re.search(r"\bpehla\b", txt):
+                t_b2 = st_t
+            elif t_b2 is not None and t_b3 is None and re.search(r"\bdoosra\b", txt):
+                t_b3 = st_t
+            elif t_b3 is not None and t_b4 is None and re.search(r"\bteesra\b", txt):
+                t_b4 = st_t
+            elif t_b4 is not None and t_save is None and re.search(r"\b(save|comment|follow)\b", txt):
+                t_save = st_t
+
+    def _rescale_range(match: re.Match[str]) -> str:
+        s_val = float(match.group(1))
+        e_val = float(match.group(2))
+        ns = min(dur, s_val * scale)
+        ne = min(dur, e_val * scale)
+        if abs(e_val - orig_dur) < 0.05:
+            ne = dur
+        return f"`{ns:.2f}–{ne:.2f}s`"
+
+    lines: list[str] = []
+    for ln in bp.splitlines():
+        low = ln.lower()
+        if t_b2 is not None and ("(01/03" in low or "01/03" in low) and t_b3 is not None:
+            ln = re.sub(r"`\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?s`", f"`{t_b2:.2f}–{t_b3:.2f}s`", ln, count=1)
+        elif t_b3 is not None and ("(02/03" in low or "02/03" in low) and t_b4 is not None:
+            ln = re.sub(r"`\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?s`", f"`{t_b3:.2f}–{t_b4:.2f}s`", ln, count=1)
+        elif t_b4 is not None and ("(03/03" in low or "03/03" in low):
+            end_4 = t_save if t_save is not None else max(t_b4 + 1.0, dur - 2.8)
+            ln = re.sub(r"`\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?s`", f"`{t_b4:.2f}–{end_4:.2f}s`", ln, count=1)
+        elif t_save is not None and ("saveable payoff" in low or "outro cta" in low):
+            ln = re.sub(r"`\d+(?:\.\d+)?\s*[–\-]\s*\d+(?:\.\d+)?s`", f"`{t_save:.2f}–{dur:.2f}s`", ln, count=1)
+        else:
+            ln = re.sub(r"`(\d+(?:\.\d+)?)\s*[–\-]\s*(\d+(?:\.\d+)?)s`", _rescale_range, ln)
+        lines.append(ln)
+
+    out = "\n".join(lines)
+    if m_hdr:
+        out = re.sub(r"0\.0+\s*[–\-]\s*\d+(?:\.\d+)?\s*s", f"0.00–{dur:.2f}s", out, count=1)
+    return out
+
+
 def inject_visual_beat_plan(prompt_text: str, mode: str, beat_plan: str = "", allow_mantra: bool = False) -> str:
     """Inject optional line-anchored Beat Plan right before ## 8. (STORY by default, or MANTRA when allow_mantra=True)."""
     if (mode != "STORY" and not allow_mantra) or not (beat_plan or "").strip():

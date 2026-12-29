@@ -23,6 +23,7 @@ from analyzer.prompt_builder import (
     extract_short_title,
     inject_visual_beat_plan,
     resolve_single_duration,
+    sync_beat_plan_to_audio,
 )
 from analyzer.srt_generator import generate_synced_srt
 from analyzer.viral_batch_extractor import _load_master_prompt
@@ -675,10 +676,11 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_script}", cleaned_script)
             .strip()
         )
+        synced_beat_plan = sync_beat_plan_to_audio(beat_plan_input, active_dur, srt_cues_active) if beat_plan_input.strip() else ""
         try:
-            prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, beat_plan_input, allow_mantra=True)
+            prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, synced_beat_plan, allow_mantra=True)
         except TypeError:
-            prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, beat_plan_input)
+            prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, synced_beat_plan)
         if append_srt and st.session_state.get("p4_synced_srt"):
             prompt_text += (
                 "\n\n### ATTACHED WORD-TIMESTAMPED SRT (STRICT SYNC)\n"
