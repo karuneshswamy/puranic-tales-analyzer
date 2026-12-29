@@ -327,7 +327,7 @@ def _respect(god: str) -> tuple[str, str]:
 
 
 EMOTION_STORY_OPTIONS: list[str] = [
-    "Auto-Rotate (All Emotions)",
+    "Auto (Match Problem + Gemini)",
     "Raat Ko Akele Rona",
     "Chuppi & Thakan",
     "Ghar Ki Zimmedari",
@@ -335,6 +335,15 @@ EMOTION_STORY_OPTIONS: list[str] = [
     "Career & Deri Se Safalta",
     "Kisi Apne Ki Chinta",
 ]
+
+_PROBLEM_TO_EMOTION: dict[str, list[str]] = {
+    "Overthinking & Restless Mind": ["Chuppi & Thakan", "Raat Ko Akele Rona"],
+    "Anger & Frustration": ["Ghar Ki Zimmedari", "Chuppi & Thakan"],
+    "Fear & Anxiety": ["Raat Ko Akele Rona", "Kisi Apne Ki Chinta"],
+    "Focus & Success": ["Career & Deri Se Safalta"],
+    "Deep Sleep (Neend)": ["Raat Ko Akele Rona"],
+    "Negative Energy Protection": ["Kisi Apne Ki Chinta"],
+}
 
 _EMOTION_STORIES: dict[str, tuple[str, str, str, str]] = {
     "Raat Ko Akele Rona": (
@@ -376,10 +385,12 @@ _EMOTION_STORIES: dict[str, tuple[str, str, str, str]] = {
 }
 
 
-def _choose_emotion(selected: str) -> tuple[str, str, str, str, str]:
+def _choose_emotion(selected: str, topic: str = "") -> tuple[str, str, str, str, str]:
     keys = list(_EMOTION_STORIES.keys())
-    if selected and selected != "Auto-Rotate (All Emotions)" and selected in _EMOTION_STORIES:
+    if selected and selected in _EMOTION_STORIES:
         k = selected
+    elif topic in _PROBLEM_TO_EMOTION:
+        k = _RNG.choice(_PROBLEM_TO_EMOTION[topic])
     else:
         k = _RNG.choice(keys)
     e_en, e_hi, s_en, s_hi = _EMOTION_STORIES[k]
@@ -393,7 +404,7 @@ def generate_three_mantra_package(
     seen_combos: set[str] | None = None,
     deity: str = "Auto-Rotate (All Gods)",
     used_deities: list[str] | None = None,
-    emotion: str = "Auto-Rotate (All Emotions)",
+    emotion: str = "Auto (Match Problem + Gemini)",
 ) -> dict[str, str]:
     """Generate 3 distinct mantras/names focused on ONE God per Reel (no repeat combos)."""
     dur = max(25, min(35, int(duration_sec)))
@@ -431,7 +442,7 @@ def generate_three_mantra_package(
     (m3_en, m3_hi, b3_en, b3_hi) = items[2]
 
     god_en, god_hi = _respect(god)
-    emo_key, emo_en, emo_hi, share_en, share_hi = _choose_emotion(emotion)
+    emo_key, emo_en, emo_hi, share_en, share_hi = _choose_emotion(emotion, topic)
 
     hinglish_script = (
         f"{hook_en} {emo_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
@@ -492,7 +503,7 @@ def generate_three_mantra_gemini(
     deity: str = "Auto-Rotate (All Gods)",
     used_deities: list[str] | None = None,
     seen_combos: set[str] | None = None,
-    emotion: str = "Auto-Rotate (All Emotions)",
+    emotion: str = "Auto (Match Problem + Gemini)",
     model_name: str = "gemini-2.5-flash",
 ) -> dict[str, str] | None:
     """Optional live Gemini 3-Mantra generator focused on ONE God per Reel."""
@@ -512,15 +523,21 @@ def generate_three_mantra_gemini(
     avoid = ", ".join(list(seen_combos or set())[-25:]) or "None yet"
 
     god_en, god_hi = _respect(god)
-    emo_key, emo_en, _, share_en, _ = _choose_emotion(emotion)
+    emo_key, emo_en, _, share_en, _ = _choose_emotion(emotion, topic)
     try:
         from google import genai
 
         client = genai.Client(api_key=key)
+        emo_instruction = (
+            f"Automatically understand the real daily-life struggle behind '{label}' and write a deeply relatable, "
+            "heart-touching 1-line emotional opener + matching personal DM-share trigger ('Us ek apne ko bhejo jo...')."
+            if emotion.startswith("Auto")
+            else f"Emotional Micro-Story Theme: {emo_key} (e.g., '{emo_en}' and personal share trigger like '{share_en}')."
+        )
         prompt = (
             f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
             f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
-            f"Emotional Micro-Story Theme: {emo_key} (e.g., '{emo_en}' and personal share trigger like '{share_en}').\n"
+            f"{emo_instruction}\n"
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Rules:\n"
