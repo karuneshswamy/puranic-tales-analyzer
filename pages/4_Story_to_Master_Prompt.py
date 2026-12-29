@@ -675,7 +675,7 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_script}", cleaned_script)
             .strip()
         )
-        prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, beat_plan_input)
+        prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, beat_plan_input, allow_mantra=True)
         if append_srt and st.session_state.get("p4_synced_srt"):
             prompt_text += (
                 "\n\n### ATTACHED WORD-TIMESTAMPED SRT (STRICT SYNC)\n"

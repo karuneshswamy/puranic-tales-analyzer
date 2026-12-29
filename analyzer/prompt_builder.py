@@ -14,6 +14,7 @@ CANONICAL_ALIASES: dict[str, str] = {
     "PARTHA": "ARJUNA", "DHANANJAYA": "ARJUNA",
     "GAURI": "PARVATI", "UMA": "PARVATI",
     "DHARMARAJ": "DHARMA", "DHARMA DEV": "DHARMA",
+    "SURYA DEV": "SURYA",
 }
 
 HEIGHT_RATIOS: dict[str, str] = {
@@ -328,9 +329,9 @@ def build_character_and_prop_block(
     return "\n".join(blocks).strip(), sorted(seen_cids), warnings
 
 
-def inject_visual_beat_plan(prompt_text: str, mode: str, beat_plan: str = "") -> str:
-    """Inject optional line-anchored Story Beat Plan right before ## 8. in STORY mode only."""
-    if mode != "STORY" or not (beat_plan or "").strip():
+def inject_visual_beat_plan(prompt_text: str, mode: str, beat_plan: str = "", allow_mantra: bool = False) -> str:
+    """Inject optional line-anchored Beat Plan right before ## 8. (STORY by default, or MANTRA when allow_mantra=True)."""
+    if (mode != "STORY" and not allow_mantra) or not (beat_plan or "").strip():
         return prompt_text
     cleaned = (
         beat_plan.strip()

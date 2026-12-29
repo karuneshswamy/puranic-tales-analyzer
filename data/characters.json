@@ -525,7 +525,6 @@
     "aliases": [
       "durga",
       "maa durga",
-      "shakti",
       "chandika"
     ],
     "series": "Puranas",
@@ -853,7 +852,6 @@
     "name": "Kripacharya",
     "aliases": [
       "kripacharya",
-      "kripa",
       "acharya kripa"
     ],
     "series": "Mahabharata",
@@ -1120,5 +1118,55 @@
     ],
     "epic": "Ramayana",
     "description": "Gentle elderly forest devotee, serene wrinkled oval face, tied grey-white hair, warm muted ochre-ivory saree drape, humble folded/offering hands, carrying a small woven bamboo basket of ber fruits."
+  },
+  {
+    "name": "Kartikeya",
+    "aliases": [
+      "kartikeya",
+      "skanda",
+      "muruga",
+      "subrahmanya",
+      "saravanabhava"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Youthful warrior deity, clean-shaven oval face, warm golden-amber matte skin, almond white sclera eyes, tall antique-gold mukut, flowing dark locks, crimson-gold dhoti and sash, holding antique-gold Vel spear beside shoulder.",
+    "hand_notes": "Accurate 5-finger geometry, natural wrist/elbow pivot.",
+    "image_ref": ""
+  },
+  {
+    "name": "Dhanvantari",
+    "aliases": [
+      "dhanvantari",
+      "dhanwantari"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Serene healing deity, clean-shaven symmetrical face, luminous warm copper-blue matte skin, almond white sclera eyes, antique-gold crown, yellow-gold silk pitambara dhoti, cradling glowing amrita kalasha pot cleanly at chest level.",
+    "hand_notes": "Accurate 5-finger geometry, natural wrist/elbow pivot.",
+    "image_ref": ""
+  },
+  {
+    "name": "Kuber",
+    "aliases": [
+      "kuber",
+      "kubera",
+      "vaishravana"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Regal treasurer deity, warm bronze-gold matte skin, rounded dignified royal build, almond white sclera eyes, ornate antique-gold crown, crimson-and-gold silk dhoti, holding small antique-gold coin vessel cleanly.",
+    "hand_notes": "Accurate 5-finger geometry, natural wrist/elbow pivot.",
+    "image_ref": ""
+  },
+  {
+    "name": "Radha",
+    "aliases": [
+      "radha",
+      "radhika",
+      "shri radhe",
+      "radhe"
+    ],
+    "series": "Puranas",
+    "visual_spec": "Graceful divine goddess, warm ivory-gold matte skin, delicate red bindi, almond white sclera eyes, flowing dark wavy hair, subtle gold floral crown, muted rose-crimson and antique-gold silk saree drape.",
+    "hand_notes": "Accurate 5-finger geometry, natural wrist/elbow pivot.",
+    "image_ref": ""
   }
 ]
