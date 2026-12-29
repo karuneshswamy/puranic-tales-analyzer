@@ -472,16 +472,16 @@ def generate_three_mantra_package(
 
     beat_plan = (
         f"# 3 Mantras — {god} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS)\n"
-        f"- Focus Deity: **`[{god.upper()}]` ONLY** (consistent face, crown, halo & palette across the entire Reel).\n"
+        f"- Focus Deity: **`[{god.upper()}]` ONLY** (consistent face, crown, halo & palette — **change camera angle, pose & scene EVERY beat**, never static!).\n"
         f"- Layout Locks: Top-safe hook `x=540px, y=260–420px` (1 `#F5D061` trigger word: `{hook_trigger}`) | "
-        f"Clear center stage `y=420–1260px` | Lower-safe captions `x=540px, y=1280–1420px` | Watermark `x=895px, y=1465px`.\n"
-        f"- `0.0–1.5s` (Hook): Chest-up rim-lit `{god}` face (almond white sclera, direct gaze) + upper-safe hook `{hook_words}` (`100%` opacity on Frame 0).\n"
-        f"- `1.5–4.0s` (Tease): Subtle push-in (`1.00x → 1.08x`), pale-gold halo flare + caption `{tease_en.upper()}`.\n"
-        f"- `4.0–{t_b2:.1f}s` (Transition): Quick gold slit wipe (`<=0.55` peak opacity) into full-body `{god}`.\n"
-        f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03): Top pill `1. {m1_en.upper()}` (`x=540px, y=310–370px`), *Abhaya mudra* feathered `#F5D061` aura + concentric base ripples.\n"
-        f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03): Top pill `2. {m2_en.upper()}`, smooth `3/4` turn (`translateX ±14px`, `1.08x`), wavy sine ribbons sweeping behind hand.\n"
-        f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03): Top pill `3. {m3_en.upper()}`, sunrise god-rays pull-back (`1.02x`) + cascading golden petals/embers.\n"
-        f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim `{god}` to `opacity: 0.22` over `0.20s` FIRST, then reveal 3-row stacked card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) at higher `z-index` than particles + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
+        f"Clear center stage `y=420–1260px` | Lower-safe boxless captions `x=540px, y=1280–1420px` | Watermark `x=895px, y=1465px`.\n"
+        f"- `0.0–1.5s` (Hook — Close-Up Scene): Large backlit chest-up `{god}` close-up (`1.22x`), Cosmic Navy starfield + astrolabe halo, direct soulful gaze, subtle nod (`±2°`).\n"
+        f"- `1.5–4.0s` (Tease — Waist-Up Angle): Pull back to waist-up `3/4` angle (`1.06x`), rolling horizon clouds + glowing dust blooming; caption `{tease_en.upper()}`.\n"
+        f"- `4.0–{t_b2:.1f}s` (Scene Change #1): Subtle gold wipe (`<=0.25` peak) into **Moonlit Sacred Temple/Water Silhouette** with drifting low mist.\n"
+        f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03 — Full-Body + Blessing Pose): Wide hero on lotus pedestal + **expanding golden water ripples**; right hand rotates into *Abhaya mudra* (feathered `#F5D061` aura), left arm draws signature prop cleanly.\n"
+        f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03 — `3/4` Profile + Cloud Realm Scene): **Switch scene** to elevated twilight cloud deck + distant mountain silhouettes; `{god}` turns **`3/4` side profile** (`head ±14°`, angled shoulders, `1.12x` push-in), opposite arm performs signature gesture/prop action with flowing wavy ribbons behind.\n"
+        f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03 — Sunrise Horizon + Open Blessing Pose): **Switch scene** to warm **golden-amber sunrise horizon** (soft rays `<=0.16` + **cascading golden petals/embers**); pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s) with radiant serene smile.\n"
+        f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim glowing scene to **`opacity: 0.28–0.35`** over `0.20s` FIRST (warm halo still visible), reveal translucent 3-row card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
     )
 
     return {
