@@ -92,6 +92,52 @@ STORY_STYLES: list[dict[str, str]] = [
         "hook_rule": "Ultra-short 4–6 word punchy lines where the final line loops seamlessly back into Frame 0.",
         "tone": "fast, rhythmic",
     },
+    {
+        "id": "gods_pov_5",
+        "name": "God's POV (5 Viral Archetypes — Gemini)",
+        "hook_rule": (
+            "Write strictly in loving, intimate FIRST-PERSON God's POV ('Main', 'Maine', 'Tum') rotating through "
+            "5 viral archetypes: (1) The Silent Witness ('Main dekh raha hoon...'), "
+            "(2) Why I Delayed It ('Maine tumhe kyun roka...'), "
+            "(3) The Unseen Shield ('Jab tumhe laga tum akele ho...'), "
+            "(4) Puranic Memory in First Person ('Uss din maine bhi...'), "
+            "(5) Direct Mantra/Naam Whisper ('Jab mann bhari ho, bas yeh kehna...')."
+        ),
+        "tone": "intimate, deeply reassuring, divine authority",
+    },
+]
+
+GODS_POV_ARCHETYPES: list[dict[str, str]] = [
+    {
+        "id": "silent_witness",
+        "name": "The Silent Witness",
+        "cue": "Main dekh raha hoon...",
+        "rule": "Speak directly to the viewer's hidden private struggle (crying alone, silent responsibility, staying quiet) and affirm that the deity saw every moment.",
+    },
+    {
+        "id": "why_i_delayed",
+        "name": "Why I Delayed It",
+        "cue": "Maine tumhe kyun roka...",
+        "rule": "Reframe a closed door, delay, or lost relationship as divine protection leading toward something far greater.",
+    },
+    {
+        "id": "unseen_shield",
+        "name": "The Unseen Shield",
+        "cue": "Jab tumhe laga tum akele ho...",
+        "rule": "Reveal that the deity stood silently behind the viewer during their darkest, loneliest, or most frightening moment.",
+    },
+    {
+        "id": "puranic_memory",
+        "name": "Puranic Memory in First Person",
+        "cue": "Uss din maine bhi...",
+        "rule": "Recall ONE authentic Puranic moment in first person and mirror its exact lesson onto the viewer's life today.",
+    },
+    {
+        "id": "mantra_whisper",
+        "name": "Direct Mantra / Naam Whisper",
+        "cue": "Jab mann bhari ho, bas yeh kehna...",
+        "rule": "Comfort the viewer's exact daily emotion (barkat, overthinking, focus, sleep) and whisper 3 short names/mantras of the deity to hold onto.",
+    },
 ]
 
 STYLE_NAMES: list[str] = ["Auto-Rotate (No Repeat)"] + [s["name"] for s in STORY_STYLES]

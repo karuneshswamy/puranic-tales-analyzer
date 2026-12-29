@@ -193,12 +193,222 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
             "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Ganpati Bappa Morya."
         ),
     },
+    {
+        "title": "God's POV — Shiva: Raat Ko Akele Rona",
+        "epic": "Shiva",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Silent Witness)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Tumne sabke saamne smile kiya, par maine dekha hai — raat ko akele toot kar bhi tum subah phir khade ho gaye.\n\n"
+            "Duniya ko lagta hai tum pathar ke ho, kyunki tum kisi ko apna dard nahi dikhate. Par main sab dekhta hoon.\n\n"
+            "Jab tumne chup-chaap aansu ponchhe aur phir bhi sabki zimmedari uthayi, tab main wahin tumhare paas baitha tha.\n\n"
+            "Aaj bas ek gehri saans lo aur apna bojh mujh par chhod do. Main Mahadev hoon — tumhari khamoshi ki har dua maine suni hai.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Har Har Mahadev."
+        ),
+    },
+    {
+        "title": "God's POV — Krishna: Tumhari Chuppi",
+        "epic": "Krishna",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Silent Witness)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Sabko lagta hai tum chup ho kyunki tum haar gaye — par mujhe pata hai, tum bas ab shor nahi chahte.\n\n"
+            "Bahut samjha liya tumne sabko, bahut safaiyan de li. Ab tumhara mann sirf sukoon aur sachchai dhoondh raha hai.\n\n"
+            "Yaad rakhna, meri bansuri ki asli dhun bhi sirf khamoshi mein sunai deti hai. Tum kamzor nahi hue ho, tum samajhdaar hue ho.\n\n"
+            "Apni is shanti ko bacha kar rakhna. Main Shri Krishna hoon, har kadam par tumhare saath hoon.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Radhe Radhe."
+        ),
+    },
+    {
+        "title": "God's POV — Hanuman: Bina Shikayat Ke Bojh",
+        "epic": "Hanuman",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Silent Witness)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Ghar ki zimmedari tumne bina kisi se kahe utha li… bilkul waise hi, jaise maine Sanjeevani ka pahad uthaya tha.\n\n"
+            "Kisi ne nahi poochha ki tumhare kandhe thake hain ya nahi. Phir bhi tumne apna farz poore vishwas se nibhaya.\n\n"
+            "Yaad rakhna, jo bina dikhawe ke apnon ke liye khada rehta hai, uski taqat kabhi kam nahi hoti.\n\n"
+            "Jab bhi thak jao, bas mujhe yaad karna. Main Hanuman hoon — tumhari himmat ka kabhi ant nahi hoga.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Bajrangbali."
+        ),
+    },
+    {
+        "title": "God's POV — Shani Dev: Dheema Waqt",
+        "epic": "Shani Dev",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Why I Delayed It)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Tum mujhse darte ho kyunki main cheezein slow karta hoon… par main sirf unhe hata raha hoon jo tumhare layak nahi hain.\n\n"
+            "Jaldbaazi mein tum un raaston par bhaag jaate jahan sirf pachtawa tha. Maine tumhe saza nahi, suraksha di hai.\n\n"
+            "Jo dheere banta hai, woh kabhi nahi toot-ta. Apni mehnat aur imaandari mat chhodna.\n\n"
+            "Sahi waqt par jo main dunga, woh tumhari soch se kahin zyada mazboot aur sthayi hoga.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Shani Dev."
+        ),
+    },
+    {
+        "title": "God's POV — Vishnu: Jo Darwaza Band Hua",
+        "epic": "Vishnu",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Why I Delayed It)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Woh mauka isliye chhoota kyunki wahan sirf thakaan thi — jo maine tumhare liye rakha hai, woh usse kahin bada hai.\n\n"
+            "Tum aaj band darwaze ko dekh kar ro rahe ho, par mujhe poori kahani dikhti hai.\n\n"
+            "Agar main woh rasta khula rakhta, toh tum apni asli manzil tak kabhi nahi pahunch pate.\n\n"
+            "Mujh par bharosa rakho. Main Vishnu hoon — tumhari zindagi ki dor bilkul sahi haathon mein hai.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Shri Hari."
+        ),
+    },
+    {
+        "title": "God's POV — Krishna: Jo Log Chhod Gaye",
+        "epic": "Krishna",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Why I Delayed It)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Maine un logon ko door kiya jinke aage jaane par tumhe rona padta… abhi samajh nahi aa raha, par kal shukriya kahoge.\n\n"
+            "Tumne apna poora dil diya, phir bhi log badal gaye. Tumhe laga tumne kuch kho diya.\n\n"
+            "Par maine sirf jhoothe saharon ko hataya hai, taaki sachche log aur sahi shanti tumhari zindagi mein aa sakein.\n\n"
+            "Muskurate raho — jo tumhara hai, woh koi nahi chheen sakta.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Radhe Radhe."
+        ),
+    },
+    {
+        "title": "God's POV — Maa Durga: Bheed Mein Akela",
+        "epic": "Durga / Shakti",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Unseen Shield)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Jab har taraf se sirf darr aa raha tha aur koi saath nahi tha, uss raat maine hi tumhare kandhe par haath rakha tha.\n\n"
+            "Tumhe laga tum uss toofan se akele guzar gaye. Par agar main dhaal bankar na khadi hoti, toh kya tum aaj yahan hote?\n\n"
+            "Har mushkil ne tumhe toda nahi, tumhe andar se aur mazboot banaya hai.\n\n"
+            "Kabhi khud ko akela mat samajhna. Main Maa Durga hoon — meri santaan kabhi haar nahi sakti.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Mata Di."
+        ),
+    },
+    {
+        "title": "God's POV — Narasimha: Haan Se Pehle Dhaal",
+        "epic": "Narasimha",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Unseen Shield)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Jab log tumhari shaanti ko kamzori samajh kar had paar karte hain, tab main zyada door nahi hota.\n\n"
+            "Prahlad ke liye bhi maine intezaar kiya tha — aur jab waqt aaya, toh main khambe se prakat ho gaya.\n\n"
+            "Tumhara sabr aur sachchai kabhi bekaar nahi jaati. Anyaay ki umr bahut chhoti hoti hai.\n\n"
+            "Apne dil ko nidar rakho. Main Narasimha hoon — sachche vishwas ki raksha main khud karta hoon.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Narasimha Dev."
+        ),
+    },
+    {
+        "title": "God's POV — Rama: Sahi Waqt Tak Raha",
+        "epic": "Rama",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (The Unseen Shield)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Chauda saal mujhe bhi intezaar karna pada tha — agar aaj tumhara safar lamba hai, toh iska matlab haar nahi hai.\n\n"
+            "Mujhe bhi rajya chhod kar jungle jaana pada tha, par maine apna dhairya aur maryada nahi chhodi.\n\n"
+            "Andhera chahe kitna hi gehra ho, suraj ugne se koi nahi rok sakta.\n\n"
+            "Bas sahi raah par chalte raho. Main Shri Ram hoon — tumhara vanvaas bhi ek din zaroor khatam hoga.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Shri Ram."
+        ),
+    },
+    {
+        "title": "God's POV — Ganesha: Sabse Pehle Pooja",
+        "epic": "Ganesha",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Puranic Memory)",
+        "source_reference": "Shiva Purana",
+        "hinglish_script": (
+            "Log mere chhote kad ko dekh kar hase the… par maine duniya nahi, apne maa-baap ko parikrama di — aur aaj sabse pehle mera naam liya jaata hai.\n\n"
+            "Agar duniya tumhari raftaar ya tareeke ka mazaak udaye, toh chup reh kar apna kaam karna.\n\n"
+            "Asli jeet shor machane se nahi, sahi soch aur sacche dil se milti hai.\n\n"
+            "Main Ganpati hoon — har badi shuruat mein main tumhare saath hoon.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Ganpati Bappa Morya."
+        ),
+    },
+    {
+        "title": "God's POV — Krishna: Jab Maine Haath Nahi Uthaya",
+        "epic": "Krishna",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Puranic Memory)",
+        "source_reference": "Mahabharata",
+        "hinglish_script": (
+            "Kurukshetra mein maine shastra nahi uthaya, sirf saarthi bana… kyunki kabhi-kabhi asli jeet khud ladne se nahi, sahi disha dene se milti hai.\n\n"
+            "Zindagi mein har ladai aawaz utha kar nahi jeeti jaati. Kabhi shaant reh kar sahi faisla lena hi sabse badi taqat hoti hai.\n\n"
+            "Jab tumhara mann ghabraye, toh bas rath ki baagdor mere haath mein de dena.\n\n"
+            "Main tumhe har jung mein sahi raasta dikhaunga.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Radhe Radhe."
+        ),
+    },
+    {
+        "title": "God's POV — Hanuman: Jab Shakti Bhool Gayi Thi",
+        "epic": "Hanuman",
+        "content_type": "Stories",
+        "storytelling_style": "God's POV (Puranic Memory)",
+        "source_reference": "Ramayana, Kishkindha Kanda",
+        "hinglish_script": (
+            "Samundar ke kinaare main bhi bhool gaya tha ki main ud sakta hoon… tum kamzor nahi ho, bas tumhe koi yaad dilane wala nahi mila.\n\n"
+            "Logon ke taane aur darr ne tumhe chhota mehsoos karwaya hai. Par tumhare andar woh taqat pehle se maujood hai.\n\n"
+            "Ek chhalang ki deri hai — bas apni asli pehchan ko yaad karo.\n\n"
+            "Main Hanuman hoon, aaj main tumhe yaad dila raha hoon: tum yeh kar sakte ho.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Bajrangbali."
+        ),
+    },
+    {
+        "title": "God's POV — Maa Lakshmi: Ghar Ki Barkat",
+        "epic": "Lakshmi",
+        "content_type": "Mantras",
+        "storytelling_style": "God's POV (Direct Mantra Whisper)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Mehnat karke thak gaye ho aur barkat nahi tik rahi? Agli baar chinta karne se pehle bas mujhe in 3 naamon se yaad karna.\n\n"
+            "Pehla: Shri — jo ghar mein shubh aur pavitra urja laati hoon.\n\n"
+            "Doosra: Kamala — jo dil mein santosh aur sthirta bhar deti hoon.\n\n"
+            "Teesra: Padmavati — jo sahi mehnat ko lambi samriddhi mein badalti hoon.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Maa Lakshmi."
+        ),
+    },
+    {
+        "title": "God's POV — Shiva: Dimaag Ka Shor",
+        "epic": "Shiva",
+        "content_type": "Mantras",
+        "storytelling_style": "God's POV (Direct Mantra Whisper)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Jab neend na aaye aur dimaag mein sau sawaal chalein, toh ladna chhod do — bas mere yeh 3 naam dheere se bol lena.\n\n"
+            "Pehla: Ashutosh — main ek sacchi pukaar par turant sunta hoon.\n\n"
+            "Doosra: Neelkanth — apna saara bojh aur dard mujhe de do.\n\n"
+            "Teesra: Bholenath — ab gehri saans lo aur bina chinta so jao.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Har Har Mahadev."
+        ),
+    },
+    {
+        "title": "God's POV — Maa Saraswati: Bhatka Hua Focus",
+        "epic": "Saraswati",
+        "content_type": "Mantras",
+        "storytelling_style": "God's POV (Direct Mantra Whisper)",
+        "source_reference": "Original @puranic._tales POV",
+        "hinglish_script": (
+            "Padhne ya kaam karne baithte ho aur dimaag bhaag jaata hai? Kal se shuru karne se pehle bas mujhse yeh 3 baatein keh dena.\n\n"
+            "Pehla: Om Aim Saraswatyai Namah — man ka shor shant karne ke liye.\n\n"
+            "Doosra: Maa, meri buddhi ko spasht aur sthir kar do.\n\n"
+            "Teesra: Main apna kaam poore dhyaan aur vishwas se karunga.\n\n"
+            "Ise save karo aur puranic tales ko follow karo. Comment mein likho: Jai Maa Saraswati."
+        ),
+    },
 ]
 
 
 def load_story_bank(content_type: str = "All") -> list[dict[str, Any]]:
     stories: list[dict[str, Any]] = []
-    if content_type in ("All", "Stories") and STORIES_BANK_PATH.exists():
+    if STORIES_BANK_PATH.exists():
         try:
             data = json.loads(STORIES_BANK_PATH.read_text(encoding="utf-8"))
             if isinstance(data, list):
@@ -207,11 +417,11 @@ def load_story_bank(content_type: str = "All") -> list[dict[str, Any]]:
                         stories.append({**s, "content_type": s.get("content_type", "Stories")})
         except Exception:
             pass
-    if content_type in ("All", "Mantras"):
-        stories.extend(MANTRA_BANK)
-    if content_type in ("All", "Sacred Names"):
-        stories.extend(SACRED_NAMES_BANK)
-    return stories
+    stories.extend(MANTRA_BANK)
+    stories.extend(SACRED_NAMES_BANK)
+    if content_type == "All":
+        return stories
+    return [s for s in stories if str(s.get("content_type", "Stories")) == content_type]
 
 
 def load_done_titles() -> list[str]:
@@ -321,6 +531,15 @@ def generate_fresh_story_gemini(
             if style_dict
             else "Use a fresh, scroll-stopping storytelling style."
         )
+        if style_dict and style_dict.get("id") == "gods_pov_5":
+            from analyzer.story_styles import GODS_POV_ARCHETYPES
+            import random as _r
+            arch = _r.SystemRandom().choice(GODS_POV_ARCHETYPES)
+            style_line += (
+                f"\nPick ONLY ONE deity and write strictly in first-person God's POV using archetype "
+                f"'{arch['name']}' (cue feel: '{arch['cue']}'). Rule: {arch['rule']} "
+                "Address the viewer intimately as 'tum' with deep compassion and quiet divine authority."
+            )
         avoid = ", ".join(done_titles[-50:]) if done_titles else "None yet"
         prompt = (
             f"Generate ONE completely new {kind_desc} for @puranic._tales.\n"
