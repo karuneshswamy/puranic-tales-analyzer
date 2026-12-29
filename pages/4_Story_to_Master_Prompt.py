@@ -699,6 +699,21 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
                 f"```srt\n{st.session_state['p4_synced_srt']}\n```"
             )
 
+        # Auto-append Style Reference so users only need to copy once
+        _style_ref_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data",
+            "puranic_tales_style_reference.md",
+        )
+        if os.path.exists(_style_ref_path):
+            try:
+                with open(_style_ref_path, "r", encoding="utf-8") as _sf:
+                    _style_txt = _sf.read().strip()
+                if _style_txt:
+                    prompt_text += f"\n\n---\n\n{_style_txt}"
+            except Exception:
+                pass
+
         # Ending CTA Check
         last_two = " ".join(story_script.strip().splitlines()[-2:]).lower()
         if not any(w in last_two for w in ("share", "comment", "save", "follow", "likho", "batao")):
