@@ -45,6 +45,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+if "p4_pending_view" in st.session_state:
+    st.session_state["p4_workspace_view"] = st.session_state.pop("p4_pending_view")
+
 _p4_view = st.radio(
     "Workspace Mode",
     ["Story → Master Prompt", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)"],
@@ -138,7 +141,8 @@ if _p4_view == "New Story (No Repeats)":
         with b3:
             if st.button("Send to Story → Prompt", use_container_width=True, key="ns_send_btn"):
                 st.session_state["p4_story_script"] = cur_script
-                st.session_state["p4_workspace_view"] = "Story → Master Prompt"
+                st.session_state["p4_reel_title"] = cur_title
+                st.session_state["p4_pending_view"] = "Story → Master Prompt"
                 st.rerun()
 
     with st.expander(f"Done Stories History ({len(done_list)}) — Never Repeated", expanded=False):
@@ -164,10 +168,21 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     tm_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=35, value=30, step=1, key="tm_dur")
 
     if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
-        st.session_state["tm_package"] = generate_three_mantra_package(tm_topic, tm_custom, tm_dur)
+        seen_tm = set(st.session_state.get("tm_seen_combos", []))
+        new_pkg = generate_three_mantra_package(tm_topic, tm_custom, tm_dur, seen_combos=seen_tm)
+        seen_tm.add(new_pkg["combo_key"])
+        st.session_state["tm_seen_combos"] = list(seen_tm)
+        st.session_state["tm_package"] = new_pkg
 
     pkg = st.session_state.get("tm_package")
     if pkg:
+        if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="tm_send_all"):
+            st.session_state["p4_story_script"] = pkg["hinglish_script"]
+            st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])
+            st.session_state["p4_beat_plan"] = pkg["beat_plan"]
+            st.session_state["p4_pending_view"] = "Story → Master Prompt"
+            st.rerun()
+
         st.markdown(
             f'<div class="pt-report-card"><h4>1. Clean Script in Hinglish ({pkg["duration_sec"]}s)</h4>'
             f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{pkg["hinglish_script"]}</div></div>',
@@ -269,6 +284,7 @@ story_script = st.text_area(
     "Paste Your Story Script (Roman Hinglish)",
     height=240,
     placeholder="Paste your full story or the enhanced script from Hook Analyzer here...",
+    key="p4_story_script",
 )
 
 wc_live = len([w for w in story_script.split() if w.strip()])
@@ -277,7 +293,7 @@ est_dur_default = max(5.0, min(180.0, round(wc_live / 2.3, 1))) if wc_live > 0 e
 with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Character Refs)", expanded=False):
     c1, c2 = st.columns([1.4, 0.8])
     with c1:
-        reel_title = st.text_input("Reel Title / Topic (optional)", placeholder="e.g., Urmila & Nidra Devi")
+        reel_title = st.text_input("Reel Title / Topic (optional)", placeholder="e.g., Urmila & Nidra Devi", key="p4_reel_title")
     with c2:
         est_duration = st.number_input(
             "Estimated Duration (seconds)",
@@ -295,6 +311,7 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         "Optional Visual Beat Plan (line-anchored, no ElevenLabs tags)",
         height=180,
         placeholder="Beat 1 (Hook | line cue): ...",
+        key="p4_beat_plan",
     )
     st.caption("Optional. Anchor beats to script lines instead of fixed seconds — actual SRT timestamps always take precedence.")
 
