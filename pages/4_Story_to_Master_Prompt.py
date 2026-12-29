@@ -177,6 +177,7 @@ if _p4_view == "New Story (No Repeats)":
 if _p4_view == "3 Mantras (25–35s Viral Mode)":
     from analyzer.three_mantras import (
         DEITY_OPTIONS,
+        EMOTION_STORY_OPTIONS,
         PRESET_TOPICS,
         generate_three_mantra_gemini,
         generate_three_mantra_package,
@@ -188,6 +189,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         tm_deity = st.selectbox("Focus God (One per Reel)", DEITY_OPTIONS, index=0, key="tm_deity")
     with c_prob:
         tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
+    tm_emotion = st.selectbox("Emotional Micro-Story (Connect with Audience)", EMOTION_STORY_OPTIONS, index=0, key="tm_emotion")
     tm_custom = ""
     if tm_topic == "Custom Topic...":
         tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
@@ -211,11 +213,11 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         new_pkg = None
         if tm_use_ai and tm_gem_key:
             new_pkg = generate_three_mantra_gemini(
-                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm
+                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion
             )
         if new_pkg is None:
             new_pkg = generate_three_mantra_package(
-                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods
+                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion
             )
         seen_tm.add(new_pkg["combo_key"])
         if new_pkg["deity"] in used_gods:
@@ -228,7 +230,8 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     pkg = st.session_state.get("tm_package")
     if pkg:
         src_badge = "Gemini AI" if pkg.get("source") == "gemini_ai" else "Built-in Bank"
-        st.caption(f"Focus Deity: **{pkg.get('deity', '')}** • {pkg.get('title', '')} • _{src_badge}_")
+        emo_note = f" • Emotion: _{pkg['emotion']}_" if pkg.get("emotion") else ""
+        st.caption(f"Focus Deity: **{pkg.get('deity', '')}**{emo_note} • {pkg.get('title', '')} • _{src_badge}_")
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="tm_send_all"):
             from analyzer.story_picker import mark_story_done
             mark_story_done(pkg.get("combo_key", pkg.get("title", pkg["topic"])))

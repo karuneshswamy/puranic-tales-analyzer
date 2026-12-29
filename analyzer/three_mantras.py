@@ -326,6 +326,66 @@ def _respect(god: str) -> tuple[str, str]:
     return _RESPECT_NAME.get(god, (f"{god} Ji", f"{god} जी"))
 
 
+EMOTION_STORY_OPTIONS: list[str] = [
+    "Auto-Rotate (All Emotions)",
+    "Raat Ko Akele Rona",
+    "Chuppi & Thakan",
+    "Ghar Ki Zimmedari",
+    "Toota Hua Dil / Dhoka",
+    "Career & Deri Se Safalta",
+    "Kisi Apne Ki Chinta",
+]
+
+_EMOTION_STORIES: dict[str, tuple[str, str, str, str]] = {
+    "Raat Ko Akele Rona": (
+        "Din bhar sabke saamne muskurate rahe, aur raat hote hi takiye mein chup-chaap toot gaye?",
+        "दिन भर सबके सामने मुस्कुराते रहे... और रात होते ही तकिये में चुपचाप टूट गए?",
+        "Us ek apne ko bhejo jo chup-chaap sab seh raha hai.",
+        "उस एक अपने को भेजो... जो चुपचाप सब सह रहा है।",
+    ),
+    "Chuppi & Thakan": (
+        "Ab kisi ko kuch samjhane ka mann nahi karta — bas thoda sukoon chahiye?",
+        "अब किसी को कुछ समझाने का मन नहीं करता... बस थोड़ा सुकून चाहिए?",
+        "Us dost ko bhejo jo aaj bas shaant rehna chahta hai.",
+        "उस दोस्त को भेजो... जो आज बस शांत रहना चाहता है।",
+    ),
+    "Ghar Ki Zimmedari": (
+        "Ghar ki saari zimmedari bina shikayat utha li, par tumse kisi ne nahi poochha tum kaise ho?",
+        "घर की सारी ज़िम्मेदारी बिना शिकायत उठा ली... पर तुमसे किसी ने नहीं पूछा तुम कैसे हो?",
+        "Us bhai, behen ya maa-baap ko bhejo jo sabka sahara hain.",
+        "उस भाई, बहन या माँ-बाप को भेजो... जो सबका सहारा हैं।",
+    ),
+    "Toota Hua Dil / Dhoka": (
+        "Jis par sabse zyada bharosa tha, usi ne chup kar ke akela chhod diya?",
+        "जिस पर सबसे ज़्यादा भरोसा था... उसी ने चुप करके अकेला छोड़ दिया?",
+        "Us apne ko bhejo jo aaj kisi purani yaad se nikal raha hai.",
+        "उस अपने को भेजो... जो आज किसी पुरानी याद से निकल रहा है।",
+    ),
+    "Career & Deri Se Safalta": (
+        "Sabko aage badhte dekh lagta hai kya tumhari baari kabhi nahi aayegi?",
+        "सबको आगे बढ़ते देख लगता है... क्या तुम्हारी बारी कभी नहीं आएगी?",
+        "Us dost ko bhejo jo aaj apne waqt ka intezaar kar raha hai.",
+        "उस दोस्त को भेजो... जो आज अपने वक़्त का इंतज़ार कर रहा है।",
+    ),
+    "Kisi Apne Ki Chinta": (
+        "Jab kisi apne ki sehat ya future ki chinta neend cheen le, tab haath uth kar bas bharosa rakhna.",
+        "जब किसी अपने की सेहत या भविष्य की चिंता नींद छीन ले... तब बस भरोसा रखना।",
+        "Apne parivar ke group mein zaroor share karo.",
+        "अपने परिवार के ग्रुप में ज़रूर शेयर करो।",
+    ),
+}
+
+
+def _choose_emotion(selected: str) -> tuple[str, str, str, str, str]:
+    keys = list(_EMOTION_STORIES.keys())
+    if selected and selected != "Auto-Rotate (All Emotions)" and selected in _EMOTION_STORIES:
+        k = selected
+    else:
+        k = _RNG.choice(keys)
+    e_en, e_hi, s_en, s_hi = _EMOTION_STORIES[k]
+    return k, e_en, e_hi, s_en, s_hi
+
+
 def generate_three_mantra_package(
     topic: str,
     custom_topic: str = "",
@@ -333,6 +393,7 @@ def generate_three_mantra_package(
     seen_combos: set[str] | None = None,
     deity: str = "Auto-Rotate (All Gods)",
     used_deities: list[str] | None = None,
+    emotion: str = "Auto-Rotate (All Emotions)",
 ) -> dict[str, str]:
     """Generate 3 distinct mantras/names focused on ONE God per Reel (no repeat combos)."""
     dur = max(25, min(35, int(duration_sec)))
@@ -370,21 +431,23 @@ def generate_three_mantra_package(
     (m3_en, m3_hi, b3_en, b3_hi) = items[2]
 
     god_en, god_hi = _respect(god)
+    emo_key, emo_en, emo_hi, share_en, share_hi = _choose_emotion(emotion)
+
     hinglish_script = (
-        f"{hook_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
+        f"{hook_en} {emo_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
         f"Pehla: {m1_en}. Yeh {b1_en}.\n\n"
         f"Doosra: {m2_en}. Yeh {b2_en}.\n\n"
         f"Teesra: {m3_en}. Yeh {b3_en}.\n\n"
-        f"Ise abhi save karo aur aise hi mantras ke liye puranic tales ko follow karo. Comment mein likho: {chant.title()}."
+        f"Ise abhi save karo. {share_en} Aur aise hi mantras ke liye puranic tales ko follow karo. Comment mein likho: {chant.title()}."
     )
 
     tts_script_hindi = (
-        f"[urgent, intriguing] {hook_hi}... तो {god_hi} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
+        f"[urgent, intriguing] {hook_hi}... [warm, reverent] {emo_hi}... तो {god_hi} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
         f"{tease_hi}...\n\n"
         f"[calm, steady] पहला... {m1_hi}... यह {b1_hi}...\n\n"
         f"[calm, steady] दूसरा... {m2_hi}... यह {b2_hi}...\n\n"
         f"[firm, powerful] तीसरा... {m3_hi}... यह {b3_hi}...\n\n"
-        f"[warm, reverent] इसे अभी सेव करो... और ऐसे ही मंत्रों के लिए पुराणिक टेल्स को फ़ॉलो करो... कमेंट में लिखो, {chant_hi}।"
+        f"[warm, reverent] इसे अभी सेव करो... {share_hi}... और ऐसे ही मंत्रों के लिए पुराणिक टेल्स को फ़ॉलो करो... कमेंट में लिखो, {chant_hi}।"
     )
 
     t_save = round(dur - 2.8, 1)
@@ -410,6 +473,7 @@ def generate_three_mantra_package(
     return {
         "topic": label,
         "deity": god,
+        "emotion": emo_key,
         "combo_key": combo_key,
         "title": f"{god_en} Ke 3 Mantra: {label}",
         "duration_sec": str(dur),
@@ -428,6 +492,7 @@ def generate_three_mantra_gemini(
     deity: str = "Auto-Rotate (All Gods)",
     used_deities: list[str] | None = None,
     seen_combos: set[str] | None = None,
+    emotion: str = "Auto-Rotate (All Emotions)",
     model_name: str = "gemini-2.5-flash",
 ) -> dict[str, str] | None:
     """Optional live Gemini 3-Mantra generator focused on ONE God per Reel."""
@@ -447,6 +512,7 @@ def generate_three_mantra_gemini(
     avoid = ", ".join(list(seen_combos or set())[-25:]) or "None yet"
 
     god_en, god_hi = _respect(god)
+    emo_key, emo_en, _, share_en, _ = _choose_emotion(emotion)
     try:
         from google import genai
 
@@ -454,6 +520,7 @@ def generate_three_mantra_gemini(
         prompt = (
             f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
             f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
+            f"Emotional Micro-Story Theme: {emo_key} (e.g., '{emo_en}' and personal share trigger like '{share_en}').\n"
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Rules:\n"
