@@ -22,13 +22,23 @@ DEITY_OPTIONS: list[str] = [
     "Shiva",
     "Krishna",
     "Hanuman",
+    "Rama",
     "Ganesha",
     "Durga",
+    "Kali",
+    "Parvati",
     "Vishnu",
-    "Saraswati",
-    "Shani",
+    "Narasimha",
     "Lakshmi",
+    "Saraswati",
     "Surya",
+    "Shani",
+    "Kartikeya",
+    "Radha",
+    "Sita",
+    "Dhanvantari",
+    "Kuber",
+    "Gayatri",
 ]
 
 # 5–6 authentic distinct mantras/names per SINGLE God
@@ -135,6 +145,106 @@ _DEITY_MANTRAS: dict[str, dict[str, object]] = {
             ("Om Hram Hreem Hraum Suryaya Namah", "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः", "aalas aur kamzori door kar urja bhar deta hai", "आलस और कमज़ोरी दूर कर ऊर्जा भर देता है"),
             ("Om Adityaya Vidmahe", "ॐ आदित्याय विद्महे", "career aur pehchan mein nayi chamak laata hai", "करियर और पहचान में नई चमक लाता है"),
             ("Om Bhaskaraya Namah", "ॐ भास्कराय नमः", "man ki udasi hata kar roshni bhar deta hai", "मन की उदासी हटाकर रोशनी भर देता है"),
+        ],
+    },
+    "Rama": {
+        "chant": "JAI SHRI RAM",
+        "chant_hi": "जय श्री राम",
+        "mantras": [
+            ("Om Shri Ramaya Namah", "ॐ श्री रामाय नमः", "man ko maryada, shanti aur sthirta deta hai", "मन को मर्यादा, शांति और स्थिरता देता है"),
+            ("Shri Ram Jai Ram Jai Jai Ram", "श्री राम जय राम जय जय राम", "har chinta aur darr ko halka kar bharosa jagata hai", "हर चिंता और डर को हल्का कर भरोसा जगाता है"),
+            ("Om Raghavaya Namah", "ॐ राघवाय नमः", "parivar mein prem aur samanjasya badhata hai", "परिवार में प्रेम और सामंजस्य बढ़ाता है"),
+            ("Om Dasharathaye Vidmahe", "ॐ दाशरथाय विद्महे", "kathin samay mein sahi dharm aur disha dikhata hai", "कठिन समय में सही धर्म और दिशा दिखाता है"),
+        ],
+    },
+    "Kali": {
+        "chant": "JAI MAA KALI",
+        "chant_hi": "जय माँ काली",
+        "mantras": [
+            ("Om Kreem Kalikayei Namah", "ॐ क्रीं कालिकायै नमः", "sabse gehre darr aur nakaratmakta ko jad se kaatta hai", "सबसे गहरे डर और नकारात्मकता को जड़ से काटता है"),
+            ("Om Aim Hreem Kleem Kalikayei", "ॐ ऐं ह्रीं क्लीं कालिकायै", "toote hue aatmvishwas ko nidar shakti mein badalta hai", "टूटे हुए आत्मविश्वास को निडर शक्ति में बदलता है"),
+            ("Om Maha Kalikayei Namah", "ॐ महाकालिकायै नमः", "buri nazar aur toxic mahol se raksha kavach deta hai", "बुरी नज़र और टॉक्सिक माहौल से रक्षा कवच देता है"),
+            ("Om Bhadrakalyai Namah", "ॐ भद्रकाल्यै नमः", "krodh ko shaant kar sahi nyay aur sahas deta hai", "क्रोध को शांत कर सही न्याय और साहस देता है"),
+        ],
+    },
+    "Parvati": {
+        "chant": "JAI MAA PARVATI",
+        "chant_hi": "जय माँ पार्वती",
+        "mantras": [
+            ("Om Hreem Uma Devyai Namah", "ॐ ह्रीं उमा देव्यै नमः", "man aur ghar mein gehri shanti aur prem bhar deta hai", "मन और घर में गहरी शांति और प्रेम भर देता है"),
+            ("Om Gauri Shankara Namah", "ॐ गौरी शंकराय नमः", "rishton mein vishwas aur samajh ko mazboot karta hai", "रिश्तों में विश्वास और समझ को मज़बूत करता है"),
+            ("Om Parvatyai Namah", "ॐ पार्वत्यै नमः", "dhairya aur sankalp-shakti ko atoot banata hai", "धैर्य और संकल्प-शक्ति को अटूट बनाता है"),
+            ("Om Shailaputryai Namah", "ॐ शैलपुत्र्यै नमः", "nayi shuruat mein man ko sthir aur majboot rakhta hai", "नई शुरुआत में मन को स्थिर और मज़बूत रखता है"),
+        ],
+    },
+    "Narasimha": {
+        "chant": "JAI NARASIMHA DEV",
+        "chant_hi": "जय नरसिंह देव",
+        "mantras": [
+            ("Om Namo Narasimhaya", "ॐ नमो नरसिंहाय", "anjaan bhay aur bhaari chinta ko turant door karta hai", "अनजान भय और भारी चिंता को तुरंत दूर करता है"),
+            ("Om Ugram Veeram Maha Vishnum", "ॐ उग्रं वीरं महाविष्णुं", "mushkil se mushkil sankat mein raksha karta hai", "मुश्किल से मुश्किल संकट में रक्षा करता है"),
+            ("Om Lakshmi Narasimhaya Namah", "ॐ लक्ष्मी नरसिंहाय नमः", "darr ke saath sthir samriddhi aur shanti deta hai", "डर के साथ स्थिर समृद्धि और शांति देता है"),
+            ("Om Prahlada Rakshakaya Namah", "ॐ प्रह्लाद रक्षकाय नमः", "sachche vishwas aur dhairya ko kabhi tootne nahi deta", "सच्चे विश्वास और धैर्य को कभी टूटने नहीं देता"),
+        ],
+    },
+    "Kartikeya": {
+        "chant": "OM SARAVANABHAVA",
+        "chant_hi": "ॐ शरवणभव",
+        "mantras": [
+            ("Om Saravanabhava", "ॐ शरवणभव", "focus, tez buddhi aur jeet ki urja jagata hai", "फ़ोकस, तेज़ बुद्धि और जीत की ऊर्जा जगाता है"),
+            ("Om Skandaya Namah", "ॐ स्कन्दाय नमः", "aalas aur confuse mind ko seedhi raah par laata hai", "आलस और कन्फ्यूज़्ड मन को सीधी राह पर लाता है"),
+            ("Om Murugaya Namah", "ॐ मुरुगाय नमः", "competitions aur career mein sahas deta hai", "कम्पटीशन और करियर में साहस देता है"),
+            ("Om Subrahmanyaya Namah", "ॐ सुब्रह्मण्याय नमः", "galat sangati aur nakaratmak vicharon se bachata hai", "गलत संगति और नकारात्मक विचारों से बचाता है"),
+        ],
+    },
+    "Radha": {
+        "chant": "RADHE RADHE",
+        "chant_hi": "राधे राधे",
+        "mantras": [
+            ("Om Hreem Radhikayai Namah", "ॐ ह्रीं राधिकायै नमः", "dil ki kadwahat aur dard ko prem mein badalta hai", "दिल की कड़वाहट और दर्द को प्रेम में बदलता है"),
+            ("Radhe Radhe Govinda", "राधे राधे गोविन्दा", "akela-pan door kar man ko halka karta hai", "अकेलापन दूर कर मन को हल्का करता है"),
+            ("Om Vrishabhanujayai Namah", "ॐ वृषभानुजायै नमः", "rishton mein komalta aur sukoon bhar deta hai", "रिश्तों में कोमलता और सुकून भर देता है"),
+            ("Shri Radhe Krishna Sharanam", "श्री राधे कृष्ण शरणं", "overthinking rok kar dil ko gehri shanti deta hai", "ओवरथिंकिंग रोककर दिल को गहरी शांति देता है"),
+        ],
+    },
+    "Sita": {
+        "chant": "JAI MAA SITA",
+        "chant_hi": "जय माँ सीता",
+        "mantras": [
+            ("Om Janaknandinyai Namah", "ॐ जनकनन्दिन्यै नमः", "kathin paristhiti mein dhairya aur shanti deta hai", "कठिन परिस्थिति में धैर्य और शांति देता है"),
+            ("Om Sitayai Namah", "ॐ सीतायै नमः", "dil ko pavitra aur sthir banata hai", "दिल को पवित्र और स्थिर बनाता है"),
+            ("Om Sita Ramaya Namah", "ॐ सीतारामाय नमः", "ghar mein shanti, prem aur mangal laata hai", "घर में शांति, प्रेम और मंगल लाता है"),
+            ("Om Maithilyai Namah", "ॐ मैथिल्यै नमः", "sabar aur aatma-samman ko majboot karta hai", "सब्र और आत्म-सम्मान को मज़बूत करता है"),
+        ],
+    },
+    "Dhanvantari": {
+        "chant": "OM DHANVANTARAYE NAMAH",
+        "chant_hi": "ॐ धन्वन्तरये नमः",
+        "mantras": [
+            ("Om Namo Bhagavate Dhanvantaraye", "ॐ नमो भगवते धन्वन्तरये", "mann aur sharir ki thakan ko shaant karta hai", "मन और शरीर की थकान को शांत करता है"),
+            ("Om Dhanvantaraye Namah", "ॐ धन्वन्तरये नमः", "bimari ki chinta aur kamzori se rahat deta hai", "बीमारी की चिंता और कमज़ोरी से राहत देता है"),
+            ("Om Amritakalashahastaya Namah", "ॐ अमृतकलशहस्ताय नमः", "positive health habits aur urja ko badhata hai", "पॉज़िटिव हेल्थ हैबिट्स और ऊर्जा को बढ़ाता है"),
+            ("Om Rogaharaya Namah", "ॐ रोगहराय नमः", "subah-shaam man mein suraksha aur arogya jagata hai", "सुबह-शाम मन में सुरक्षा और आरोग्य जगाता है"),
+        ],
+    },
+    "Kuber": {
+        "chant": "OM KUBERAYA NAMAH",
+        "chant_hi": "ॐ कुबेराय नमः",
+        "mantras": [
+            ("Om Yakshaya Kuberaya Namah", "ॐ यक्षाय कुबेराय नमः", "ruke hue kaam aur dhan-pravah mein sudhaar laata hai", "रुके हुए काम और धन-प्रवाह में सुधार लाता है"),
+            ("Om Shreem Hreem Kleem Kuberaya", "ॐ श्रीं ह्रीं क्लीं कुबेराय", "mehnat aur paison mein barkat ka vishwas deta hai", "मेहनत और पैसों में बरकत का विश्वास देता है"),
+            ("Om Dhanadaya Namah", "ॐ धनदाय नमः", "arthik chinta kam kar sahi planning ki soch deta hai", "आर्थिक चिंता कम कर सही प्लानिंग की सोच देता है"),
+            ("Om Vaishravanaya Namah", "ॐ वैश्रवणाय नमः", "vyapar aur career mein sthir vriddhi laata hai", "व्यापार और करियर में स्थिर वृद्धि लाता है"),
+        ],
+    },
+    "Gayatri": {
+        "chant": "JAI MAA GAYATRI",
+        "chant_hi": "जय माँ गायत्री",
+        "mantras": [
+            ("Om Bhur Bhuvah Svah", "ॐ भूर्भुवः स्वः", "subah man ko pavitra aur tez focus se bhar deta hai", "सुबह मन को पवित्र और तेज़ फ़ोकस से भर देता है"),
+            ("Om Tat Savitur Varenyam", "ॐ तत्सवितुर्वरेण्यं", "sahi disha aur sachchi samajh jagata hai", "सही दिशा और सच्ची समझ जगाता है"),
+            ("Om Bhargo Devasya Dhimahi", "ॐ भर्गो देवस्य धीमहि", "man ke andar ki negativity aur aalas jalata hai", "मन के अंदर की नेगेटिविटी और आलस जलाता है"),
+            ("Om Dhiyo Yo Nah Prachodayat", "ॐ धियो यो नः प्रचोदयात्", "buddhi ko shaant, spasht aur sakaratmak banata hai", "बुद्धि को शांत, स्पष्ट और सकारात्मक बनाता है"),
         ],
     },
 }
