@@ -8,6 +8,7 @@ import random
 _RNG = random.SystemRandom()
 
 PRESET_TOPICS: list[str] = [
+    "Auto (Gemini Picks Daily Problem)",
     "Overthinking & Restless Mind",
     "Anger & Frustration",
     "Fear & Anxiety",
@@ -408,6 +409,8 @@ def generate_three_mantra_package(
 ) -> dict[str, str]:
     """Generate 3 distinct mantras/names focused on ONE God per Reel (no repeat combos)."""
     dur = max(25, min(35, int(duration_sec)))
+    if topic.startswith("Auto"):
+        topic = _RNG.choice([t for t in PRESET_TOPICS if not t.startswith("Auto") and t != "Custom Topic..."])
     label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
     if not label:
         label = "Inner Peace & Strength"
@@ -514,7 +517,10 @@ def generate_three_mantra_gemini(
     if not key:
         return None
     dur = max(25, min(35, int(duration_sec)))
-    label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
+    if topic.startswith("Auto"):
+        label = "a fresh, deeply relatable everyday Indian life problem (e.g., overthinking at night, career delay, family pressure, loneliness, self-doubt, money stress, toxic people, inner peace)"
+    else:
+        label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
     if not label:
         label = "Inner Peace & Strength"
     god = _choose_deity(deity, used_deities)
