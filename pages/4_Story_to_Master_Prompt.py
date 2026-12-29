@@ -173,7 +173,12 @@ if _p4_view == "New Story (No Repeats)":
     st.stop()
 
 if _p4_view == "3 Mantras (25–35s Viral Mode)":
-    from analyzer.three_mantras import DEITY_OPTIONS, PRESET_TOPICS, generate_three_mantra_package
+    from analyzer.three_mantras import (
+        DEITY_OPTIONS,
+        PRESET_TOPICS,
+        generate_three_mantra_gemini,
+        generate_three_mantra_package,
+    )
     from utils.ui_theme import render_copy_button
 
     c_god, c_prob = st.columns([1.0, 1.4])
@@ -186,12 +191,29 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
     tm_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=35, value=30, step=1, key="tm_dur")
 
+    tm_gem_key = ""
+    try:
+        tm_gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        pass
+    tm_use_ai = st.checkbox(
+        "Unlimited AI Mode via Gemini (falls back to built-in 10-God Bank)",
+        value=bool(tm_gem_key),
+        key="tm_use_ai",
+    )
+
     if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
         seen_tm = set(st.session_state.get("tm_seen_combos", []))
         used_gods = list(st.session_state.get("tm_used_deities", []))
-        new_pkg = generate_three_mantra_package(
-            tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods
-        )
+        new_pkg = None
+        if tm_use_ai and tm_gem_key:
+            new_pkg = generate_three_mantra_gemini(
+                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm
+            )
+        if new_pkg is None:
+            new_pkg = generate_three_mantra_package(
+                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods
+            )
         seen_tm.add(new_pkg["combo_key"])
         if new_pkg["deity"] in used_gods:
             used_gods = []
@@ -202,7 +224,8 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
 
     pkg = st.session_state.get("tm_package")
     if pkg:
-        st.caption(f"Focus Deity: **{pkg.get('deity', '')}** • {pkg.get('title', '')}")
+        src_badge = "Gemini AI" if pkg.get("source") == "gemini_ai" else "Built-in Bank"
+        st.caption(f"Focus Deity: **{pkg.get('deity', '')}** • {pkg.get('title', '')} • _{src_badge}_")
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="tm_send_all"):
             st.session_state["p4_story_script"] = pkg["hinglish_script"]
             st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])

@@ -277,4 +277,70 @@ def generate_three_mantra_package(
         "hinglish_script": hinglish_script,
         "tts_script_hindi": tts_script_hindi,
         "beat_plan": beat_plan,
+        "source": "local_preset",
     }
+
+
+def generate_three_mantra_gemini(
+    topic: str,
+    custom_topic: str,
+    duration_sec: int,
+    api_key: str,
+    deity: str = "Auto-Rotate (All Gods)",
+    used_deities: list[str] | None = None,
+    seen_combos: set[str] | None = None,
+    model_name: str = "gemini-2.5-flash",
+) -> dict[str, str] | None:
+    """Optional live Gemini 3-Mantra generator focused on ONE God per Reel."""
+    import json
+    import os
+
+    key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
+    if not key:
+        return None
+    dur = max(25, min(35, int(duration_sec)))
+    label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
+    if not label:
+        label = "Inner Peace & Strength"
+    god = _choose_deity(deity, used_deities)
+    d_info = _DEITY_MANTRAS[god]
+    chant = str(d_info["chant"])
+    avoid = ", ".join(list(seen_combos or set())[-25:]) or "None yet"
+
+    try:
+        from google import genai
+
+        client = genai.Client(api_key=key)
+        prompt = (
+            f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on Lord/Goddess {god}.\n"
+            f"Audience Problem: {label}\n"
+            f"Do NOT repeat these previous mantra sets: {avoid}\n"
+            "Rules:\n"
+            "- 0.0-1.5s sharp 3-4 word pain-point question hook.\n"
+            "- 1.5-4.0s tease ('aur teesra wala sabse shaktishali hai' or similar).\n"
+            f"- 3 distinct authentic short mantras/names of {god} ONLY with a 1-line real-life benefit each.\n"
+            f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment mein likho: {chant.title()}.'\n"
+            "Return STRICT JSON with keys: title, hinglish_script (65-85 words, no bracket tags), "
+            "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
+            "beat_plan (compact 1080x1920 timeline locked to x=540px, y=260-420px hook, y=420-1260px clear center, y=1280-1420px captions, final 2.8s Save Card)."
+        )
+        resp = client.models.generate_content(model=model_name, contents=prompt)
+        raw = (resp.text or "").strip().strip("`")
+        if raw.lower().startswith("json"):
+            raw = raw[4:].strip()
+        data = json.loads(raw)
+        if isinstance(data, dict) and data.get("hinglish_script") and data.get("tts_script_hindi"):
+            return {
+                "topic": label,
+                "deity": god,
+                "combo_key": f"{god}::ai::{data.get('title', label)}",
+                "title": str(data.get("title") or f"{god} Ke 3 Mantra: {label}"),
+                "duration_sec": str(dur),
+                "hinglish_script": str(data["hinglish_script"]).strip(),
+                "tts_script_hindi": str(data["tts_script_hindi"]).strip(),
+                "beat_plan": str(data.get("beat_plan") or "").strip(),
+                "source": "gemini_ai",
+            }
+    except Exception:
+        return None
+    return None
