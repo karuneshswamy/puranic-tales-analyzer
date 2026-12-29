@@ -49,8 +49,8 @@
 ## VISUAL BEAT MAPPING & ACTIVE DEITY MOTION (GLOBAL TIME `t`, 30 FPS)
 - **Pacing:** `0.0–10.0s`: first visual shift at `1.2–1.5s`, then shift every `1.5–2.5s`. `10s+`: shift every `2.5–4.0s`. Vary cross-dissolves (`0.5–0.8s`), vertical slit/expanding wipes (`<=0.55` gold peak opacity), wide scale shots, and tight close-up push-ins. Never leave the hero in a static front-facing idle pose.
 {beat_mapping_mode_block}
-- **Ongoing Living Micro-Motions:**
-  * 6–8 root-pinned Bézier wavy hair/*jata* strands (`waveX = u^1.5 * (14*sin(2.0*t - 2.4*u + phase) + 4.5*sin(3.9*t - 3.6*u + phase))`, `waveY = u*3*cos(2.0*t - 1.8*u + phase)`, `+0.55 rad` stagger, `6`-frame lag on head turns).
+- **Ongoing Living Micro-Motions (Realistic Wavy Hair & Cloth):**
+  * **NO static triangular hair shapes or stiff straight strips.** Build **8–10 layered, root-pinned cubic Bézier hair/*jata* ribbons** (dark base + midtone highlight + thin `#F5D061` pale-gold rim strand) that cascade naturally past the shoulders with travelling dual-frequency sine waves: `waveX = u^1.5 * (18*sin(2.0*t - 2.6*u + phase) + 6*sin(3.9*t - 3.8*u + phase))`, `waveY = u*3.5*cos(2.0*t - 1.8*u + phase)`, `+0.55 rad` phase stagger per strand, slow breathing breeze modulation (`0.75 + 0.35*sin(0.5*t)`), and `6`-frame secondary follow-through lag on head turns.
   * Cloth/sash ripple `±16–22px` (`u^1.4`, `+0.7 rad` lag behind hair), torso breathing `translateY(sin(1.4*t)*5px)`, natural blink every `3.2–3.8s` (`0.16s` curve), broken left/right arm phase (`+1.1 rad`).
 - **Butter-Smooth Physics:** Use **smootherstep** (`u³(u(6u-15)+10)`) for camera/wipes/dissolves; **ease-out-cubic** (`2–3%` overshoot) for settled poses (zero linear). Stagger overlapping action `2–6` frames (`torso → upper_arm → forearm → wrist/prop → sash/hair`). Keep SVG transforms floating-point (no `Math.round()`). Multi-plane parallax: `sky 0.2×`, `midground 0.5×`, `hero 1.0×`, `particles 1.4×`.
 
