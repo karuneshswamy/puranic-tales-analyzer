@@ -128,6 +128,45 @@ def resolve_single_duration(
     return d, int(round(d * 30)), "estimate"
 
 
+def build_section0_mode_rules(mode: str, script_text: str) -> str:
+    """Emit mode-locked Section 0 override bullets (STORY vs MANTRA/NAAM)."""
+    spoken_chant = extract_spoken_cta(script_text)
+    comment_label = f"COMMENT: {spoken_chant}" if spoken_chant else "COMMENT BELOW"
+    if mode == "MANTRA/NAAM":
+        return (
+            "- **Keep `OM` Attached:** Never split `OM` away from its mantra phrase.\n"
+            "- **Mandatory Pose & Pill Discipline:**\n"
+            "  * Beat 2 (`01/03`): Full-body (`1.00x`) + concentric pale-gold base ripples. Keep Pill 1 visible until Beat 2 finishes.\n"
+            "  * Beat 3 (`02/03`): Smooth `3/4` side-profile shift (`1.08x` push-in + `translateX ±14px`) + wavy sine ribbons parting clouds. Trigger wipe (`<=0.55` gold peak opacity) and swap to Pill 2 cleanly at Beat 3 start (no early haze wash).\n"
+            "  * Beat 4 (`03/03`): Pull back (`1.02x`) + sunrise god-rays + cascading petals/embers + Pill 3.\n"
+            "- **Feathered Palm Aura:** Abhaya mudra glow MUST be a soft feathered radial `#F5D061` gradient (`blur 18px`, `opacity 0.25–0.55`). Ban solid yellow circles.\n"
+            f"- **Save Card & Stacked Outro CTA:** (1) Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
+        )
+    return (
+        "- **Story-Arc Stage Discipline:** Use dynamic story-derived top pills (`y=310–370px`, centered `x=540px`) aligned to narrative beats (`Hook / Setup -> Build / Conflict -> Climax -> Payoff`). Do NOT emit numbered mantra boilerplate.\n"
+        f"- **Payoff Card & Stacked Outro CTA:** (1) Dim background to `opacity: 0.22` over `0.20s` FIRST before revealing Payoff Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
+    )
+
+
+def build_beat_mapping_block(mode: str, script_text: str) -> str:
+    """Emit mode-locked VISUAL BEAT MAPPING action bullets (STORY vs MANTRA/NAAM)."""
+    if mode == "MANTRA/NAAM":
+        return (
+            "- **Distinct Physical Action Per Beat (MANTRA/NAAM):**\n"
+            "  * **Hook (`0.00s`–Beat 1 End):** Subtle chest-up lean-in (`1.18x → 1.02x`), gentle head nod (`±2.2°`), direct eye contact, right forearm lifting from rest (`elbow -8° → -18°`, feathered `#F5D061` palm glow `blur 18px`, breathing `opacity 0.25 → 0.55`).\n"
+            "  * **Mantra #1 (`01/03`):** Full-body (`1.00x`). Rotate/press right palm outward into steady *Abhaya mudra* (`wrist -10° → 0°`), triggering concentric pale-gold base ripples; left hand subtly draws the held prop inward/upright (`-12px` X, `rotate ±4°`). Keep Pill 1 visible until Beat 2 finishes.\n"
+            "  * **Mantra #2 (`02/03`):** Smooth `3/4` side-profile turn (`head turn ±12°`, `translateX ±14px`, `1.08x` push-in) paired with a signature prop action (tilt *kalasha*/pot, extend lotus/diya, raise weapon with edge glint, or bring flute near chest). Wavy sine ribbons sweep behind the extended hand; swap to Pill 2 at Beat 3 start.\n"
+            "  * **Mantra #3 (`03/03`):** Turn back front-facing (`3/4 → 0°`), open chest/shoulders (`1.02x`), extend blessing hand(s) forward, lift head slightly (`-2°`) with a calm half-smile as sunrise god-rays expand, petals/embers cascade on the right, and Pill 3 appears."
+        )
+    return (
+        "- **Distinct Physical Action Per Beat (STORY Arc):**\n"
+        "  * **Hook / Setup (`0–28%`):** Chest-up lean-in (`1.18x → 1.02x`), expressive brow/head tilt matched to Sec 7 conflict, and crisp opening prop/environment reveal.\n"
+        "  * **Build / Conflict (`28–55%`):** Switch camera angle to `3/4` profile (`translateX ±14px`, `1.08x` push-in), shift staging set, and animate character-to-character eyelines/gestures dynamically.\n"
+        "  * **Climax (`55–76%`):** High-contrast rim flare / vertical slit wipe (`<=0.55` gold peak opacity) with decisive articulated arm/prop action aligned strictly to the SRT peak line.\n"
+        "  * **Payoff (`76–100%`):** Pull back (`1.02x`), warm pale-gold lighting arc + sunrise god-rays/dust drift, then dim hero to `opacity: 0.22` before revealing the Payoff Card and stacked CTA."
+    )
+
+
 def build_reel_mode_block(
     mode: str,
     script_text: str,
@@ -275,7 +314,7 @@ def build_character_and_prop_block(
 
     blocks = [
         "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
-        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (dim deity to `opacity: 0.22` over `0.20s` first, higher `z-index` than particles, sacred emblem + 3–6w UPPERCASE Hinglish takeaway before DUR-2.5s), and (f) stacked Outro CTA (`COMMENT: [CHANT]` above, `SHARE & FOLLOW` below — avoid triple `@puranic._tales`).",
+        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (dim deity to `opacity: 0.22` over `0.20s` first, higher `z-index` than particles, sacred emblem + 3–6w UPPERCASE Hinglish takeaway before DUR-2.5s), and (f) stacked Outro CTA (auto-extracted spoken CTA above, `SHARE & FOLLOW` below — avoid triple `@puranic._tales`).",
         "- Print a compact 1-line locked manifest before rendering.",
         "\n### Active Characters & Scale Ratios",
         "- *Baseline Rule:* Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.",

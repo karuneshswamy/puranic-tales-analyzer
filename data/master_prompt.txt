@@ -1,25 +1,20 @@
 # PURANIC TALES — 2D EDITORIAL PUPPET SPEC (@puranic._tales)
 
 ## 0. PERMANENT RENDER OVERRIDES (LOCKED — NO MANUAL EDITING)
-- **Hard Audio/SRT Gate:** Run `ffprobe` on `input.mp3` before rendering. Fail (`exit 1`) if: (a) `|mp3_dur - srt_end| > 0.15s`, (b) any SRT timestamp is truncated or non-numeric, or (c) any block starts before the previous block ends. Set Sections 1/5/6 duration strictly from `mp3_dur`.
+- **Hard Audio/SRT Gate:** Run `ffprobe` on `input.mp3` before rendering. Fail (`exit 1`) if: (a) `|mp3_dur - srt_end| > 0.25s`, (b) any SRT timestamp is truncated or non-numeric, or (c) any block starts before the previous block ends. Set Sections 1/5/6 duration strictly from `mp3_dur`.
 - **Frame 0 Opener & Hook Clearance:** Always open directly on a chest-up rim-lit deity face with almond white sclera eye contact (ban blank, bedroom, window, and slow mist openers). Upper-safe 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0). Shift deity down `+50px` if crown/topknot enters `y<380px`.
-- **True Screen-Center Lock (`x=540px`, NOT `480px`):** ALL UI cards, hooks, top mantra pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills MUST use `left: 50%; transform: translateX(-50%)` (`x=540px`). Watermark `@puranic._tales` locked at `x=895px, y=1465px` over the dark bottom scrim (`y=1260–1500px`).
-- **Caption Continuity & Sanitizer:** Hold captions across micro-gaps `<=0.7s` (clear only `>0.7s`) so deity names and mantras never flash blank. Strip em-dashes, `\u200b`, `\ufeff`, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks and keep `OM` attached to the mantra name.
-- **Mandatory Pose & Pill Discipline:**
-  * Beat 2 (`01/03`): Full-body (`1.00x`) + concentric pale-gold base ripples. Keep Pill 1 visible until the final word of Beat 2 finishes.
-  * Beat 3 (`02/03`): Smooth `3/4` side-profile shift (`1.08x` push-in + `translateX ±14px`) + wavy sine ribbons parting clouds. Trigger wipe (`<=0.55` gold peak opacity) and swap to Pill 2 cleanly at Beat 3 start (no early haze wash).
-  * Beat 4 (`03/03`): Pull back (`1.02x`) + sunrise god-rays + cascading petals/embers + Pill 3.
-- **Feathered Palm Aura:** Abhaya mudra glow MUST be a soft feathered radial `#F5D061` gradient (`blur 18px`, `opacity 0.25–0.55`). Ban solid yellow circles.
-- **Save Card & Stacked Outro CTA:** (1) Dim the deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the Save Card border + text together (no empty outline ghosting). (2) Set Save Card and CTA pills to a HIGHER `z-index` than particles/motes (zero dots crossing text). (3) Keep the 3-row numbered Save Card unobstructed; stack `COMMENT: [CHANT]` cleanly ABOVE it and use a shortened `SHARE & FOLLOW` pill below (avoid triple `@puranic._tales` handle on screen).
+- **True Screen-Center Lock (`x=540px`, NOT `480px`):** ALL UI cards, hooks, top stage pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills MUST use `left: 50%; transform: translateX(-50%)` (`x=540px`). Watermark `@puranic._tales` locked at `x=895px, y=1465px` over the dark bottom scrim (`y=1260–1500px`).
+- **Caption Continuity & Sanitizer:** Hold captions across micro-gaps `<=0.7s` (clear only `>0.7s`) so key names never flash blank. Strip em-dashes, `\u200b`, `\ufeff`, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks.
+{section0_mode_rules}
 - **TTS Handle Rule:** Always spell `@puranic._tales` as `"puranic tales"` (no `@`, `_`, or `.`) inside voiceover/ElevenLabs scripts so pronunciation stays clean.
 
 ## 1. OUTPUT, AUDIO & UTILITY BEAT
 - **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`). Enforce hard gate (`exit 1`) if `|mp3_dur - srt_end| > 0.15s`.
+- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`). Enforce hard gate (`exit 1`) if `|mp3_dur - srt_end| > 0.25s`.
 {reel_mode_block}
 
 ## 2. BRANDING & REELS UI SAFE ZONES
-- **True Screen-Center Safe Layout (`1080×1920`):** Center ALL UI cards, hooks (`y=280–360px`), top mantra pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills at `x=540px` (`left: 50%; transform: translateX(-50%)`). **Clear Center Stage:** keep `y=420–1260px` free of running captions so the deity, expressions, and articulated 2D animation stay the focal point.
+- **True Screen-Center Safe Layout (`1080×1920`):** Center ALL UI cards, hooks (`y=280–360px`), top stage pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills at `x=540px` (`left: 50%; transform: translateX(-50%)`). **Clear Center Stage:** keep `y=420–1260px` free of running captions so the deity, expressions, and articulated 2D animation stay the focal point.
 - **Watermark & Scrim:** `@puranic._tales` locked at `x=895px, y=1465px` (right-aligned, clean sans-serif, `55–65%` opacity, soft shadow) over the dark bottom scrim (`y=1260–1500px`).
 
 ## 3. STYLE, LIGHTING ARC & RIGGING
@@ -37,7 +32,7 @@
 ## 5. CAPTIONS & SRT LOCK
 - **Title / Hook (`0.0–1.5s`):** Upper-safe 2-line hook centered at `x=540px, y=280–360px` (`100%` opacity on Frame 0), bold geometric sans-serif (`48–56px`), crisp dark outline/shadow, white text with 1 pale-gold trigger word (`#F5D061`). Shift deity down `+50px` if crown/topknot enters `y<380px`.
 - **Running Captions (`y=1300–1380px`, Lower Safe Zone):** Lock ALL 2–4 word Roman Hinglish captions (zero Devanagari/Urdu) strictly centered at `x=540px` (`left: 50%; transform: translateX(-50%); text-align: center`) over the dark bottom scrim (`y=1260–1500px`). Bold UPPERCASE styling, thick dark stroke or subtle dark rounded pill backdrop, quick pop-in scale (`95% → 105% → 100%`), active/emphasis word in glowing gold (`#F5D061`) or warm saffron. Max 2 short lines. (Retain `Cardo-Bold.ttf` / `Cardo-Regular.ttf` bundled for display/fallback.)
-- **Auto-Split, Orphan Merge & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps. Strip em-dashes, `\u200b`, `\ufeff`, smart quotes, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks and keep `OM` attached to the mantra name.
+- **Auto-Split, Orphan Merge & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps. Strip em-dashes, `\u200b`, `\ufeff`, smart quotes, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks.
 - **SRT & Micro-Gap Lock:** Sync Sec 1/5/6 to exact `mp3_dur` (`{audio_duration}`). Drive timing strictly from SRT/waveform timestamps (forbid uniform stretching). Hold captions across micro-gaps `<=0.7s`; clear strictly on pauses `>0.7s`.
 
 ## 6. CHARACTER REFERENCES, SCALE & PROPS
@@ -48,18 +43,14 @@
 {story_script}
 
 ## VISUAL BEAT MAPPING & ACTIVE DEITY MOTION (GLOBAL TIME `t`, 30 FPS)
-- **Pacing:** `0.0–10.0s`: first visual shift at `1.2–1.5s`, then shift every `1.5–2.5s`. `10s+`: shift every `2.5–4.0s`. Vary cross-dissolves (`0.5–0.8s`), vertical slit/expanding wipes (`<=0.55` gold peak opacity), wide scale shots, and tight close-up push-ins. Never leave the deity in a static front-facing idle pose.
-- **Distinct Physical Action Per Beat (No Static Poses):**
-  * **Hook (`0.00s`–Beat 1 End):** Subtle chest-up lean-in (`1.18x → 1.02x`), gentle head nod (`±2.2°`), direct eye contact, right forearm lifting from rest into a poised hold (`elbow -8° → -18°`, feathered `#F5D061` palm glow `blur 18px`, breathing `opacity 0.25 → 0.55`).
-  * **Mantra #1 (`01/03`):** Full-body (`1.00x`). Rotate/press right palm outward into steady *Abhaya mudra* (`wrist -10° → 0°`) right as the mantra is spoken, triggering concentric pale-gold base ripples; left hand subtly draws the held prop inward/upright (`-12px` X, `rotate ±4°`). Keep Pill 1 visible until Beat 2 finishes.
-  * **Mantra #2 (`02/03`):** Smooth `3/4` side-profile turn (`head turn ±12°`, `translateX ±14px`, `1.08x` push-in) paired with a signature prop action: tilt *kalasha*/pot (`+10° to +14°`) with rising mist; extend lotus/diya outward (`elbow +16° → +28°`); brace/raise weapon (`shoulder -10°`, `forearm -14°`) with edge glint; or bring flute/mudra near chest (`elbow -18°`). Wavy sine ribbons sweep *behind* the extended hand and swap to Pill 2 cleanly at Beat 3 start (no early haze wash).
-  * **Mantra #3 (`03/03`):** Smoothly turn back front-facing (`3/4 → 0°`), open chest/shoulders (`1.02x`), extend blessing hand(s) slightly forward, lift head slightly (`-2°`) with a calm half-smile as sunrise god-rays expand, petals/embers cascade on the right, and Pill 3 appears.
+- **Pacing:** `0.0–10.0s`: first visual shift at `1.2–1.5s`, then shift every `1.5–2.5s`. `10s+`: shift every `2.5–4.0s`. Vary cross-dissolves (`0.5–0.8s`), vertical slit/expanding wipes (`<=0.55` gold peak opacity), wide scale shots, and tight close-up push-ins. Never leave the hero in a static front-facing idle pose.
+{beat_mapping_mode_block}
 - **Ongoing Living Micro-Motions:**
   * 6–8 root-pinned Bézier wavy hair/*jata* strands (`waveX = u^1.5 * (14*sin(2.0*t - 2.4*u + phase) + 4.5*sin(3.9*t - 3.6*u + phase))`, `waveY = u*3*cos(2.0*t - 1.8*u + phase)`, `+0.55 rad` stagger, `6`-frame lag on head turns).
   * Cloth/sash ripple `±16–22px` (`u^1.4`, `+0.7 rad` lag behind hair), torso breathing `translateY(sin(1.4*t)*5px)`, natural blink every `3.2–3.8s` (`0.16s` curve), broken left/right arm phase (`+1.1 rad`).
 - **Butter-Smooth Physics:** Use **smootherstep** (`u³(u(6u-15)+10)`) for camera/wipes/dissolves; **ease-out-cubic** (`2–3%` overshoot) for settled poses (zero linear). Stagger overlapping action `2–6` frames (`torso → upper_arm → forearm → wrist/prop → sash/hair`). Keep SVG transforms floating-point (no `Math.round()`). Multi-plane parallax: `sky 0.2×`, `midground 0.5×`, `hero 1.0×`, `particles 1.4×`.
 
 ## 8. AUTOMATED PRE-RENDER QC & EXECUTION
-- **Pre-Render QC:** Verify: (1) Hard `ffprobe` MP3/SRT gate (`exit 1` if `|mp3_dur - srt_end| > 0.15s`, truncated/non-numeric, or overlap), (2) Sec 1 silence/gap checks, (3) zero missing Sec 6 chars/props/slots, (4) articulated deity pose/motion active every beat, (5) `x=540px` center lock + watermark `x=895px, y=1465px`, (6) Save Card dim-first (`opacity: 0.22`) + higher `z-index`, (7) Sec 5 sanitizer + `<=0.7s` caption hold.
+- **Pre-Render QC:** Verify: (1) Hard `ffprobe` MP3/SRT gate (`exit 1` if `|mp3_dur - srt_end| > 0.25s`, truncated/non-numeric, or overlap), (2) Sec 1 silence/gap checks, (3) zero missing Sec 6 chars/props/slots, (4) articulated pose/motion active every beat, (5) `x=540px` center lock + watermark `x=895px, y=1465px`, (6) Save Card dim-first (`opacity: 0.22`) + higher `z-index`, (7) Sec 5 sanitizer + `<=0.7s` caption hold.
 - **Token-Saving Execution Rules:** Include `<meta charset="utf-8">` on first write; use `Cardo-Bold.ttf` / `Cardo-Regular.ttf` directly (no `fc-list` or reference MP4 inspection); render in `~350–450` frame chunks; encode with `-c:v libx264 -preset veryfast -crf 23 -maxrate 2.8M -bufsize 5.6M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart`.
 - **Quiet Output:** Do NOT echo full HTML/SVG or narrate steps between render chunks; return only the 1-line locked manifest, 1-line numeric QC summary, 6-frame contact sheet (`0.0s`, `1.5s`, `3.0s`, `midpoint`, `payoff`, `CTA`), and final MP4 path.

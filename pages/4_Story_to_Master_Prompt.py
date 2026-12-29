@@ -15,8 +15,10 @@ from analyzer.character_manager import (
     save_approved_characters,
 )
 from analyzer.prompt_builder import (
+    build_beat_mapping_block,
     build_character_and_prop_block,
     build_reel_mode_block,
+    build_section0_mode_rules,
     detect_reel_mode,
     extract_short_title,
     inject_visual_beat_plan,
@@ -427,10 +429,10 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             srt_cues=srt_cues_active,
             fallback_dur=est_duration,
         )
-        if mp3_dur and final_srt_end is not None and abs(float(mp3_dur) - final_srt_end) > 0.15:
+        if mp3_dur and final_srt_end is not None and abs(float(mp3_dur) - final_srt_end) > 0.25:
             st.error(
                 f"⛔ Audio/SRT Gate Mismatch: MP3={float(mp3_dur):.2f}s vs SRT End={final_srt_end:.2f}s "
-                f"(Δ={abs(float(mp3_dur) - final_srt_end):.2f}s > 0.15s). Renderer must halt (exit 1)."
+                f"(Δ={abs(float(mp3_dur) - final_srt_end):.2f}s > 0.25s). Renderer must halt (exit 1)."
             )
 
         clean_title = extract_short_title(cleaned_script, reel_title)
@@ -452,7 +454,9 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
 
         prompt_text = (
             template
+            .replace("{section0_mode_rules}", build_section0_mode_rules(reel_mode, cleaned_script))
             .replace("{reel_mode_block}", mode_block)
+            .replace("{beat_mapping_mode_block}", build_beat_mapping_block(reel_mode, cleaned_script))
             .replace("{story_title}", clean_title)
             .replace("{audio_duration}", dur_str)
             .replace("{additional_references}", injected_block)

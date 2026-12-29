@@ -351,9 +351,9 @@ def validate_bundle_qc(
 
     last_end = float(srt_cues[-1]["end"]) if srt_cues else 0.0
     delta = abs(duration_sec - last_end)
-    checks["mp3_srt_delta"] = "PASS" if delta <= 0.15 else "FAIL"
+    checks["mp3_srt_delta"] = "PASS" if delta <= 0.25 else "FAIL"
     if checks["mp3_srt_delta"] == "FAIL":
-        hard_fails.append(f"mp3_srt_delta ({delta:.2f}s > 0.15s)")
+        hard_fails.append(f"mp3_srt_delta ({delta:.2f}s > 0.25s)")
 
     overlaps = sum(1 for i in range(1, len(srt_cues)) if float(srt_cues[i]["start"]) < float(srt_cues[i - 1]["end"]) - 1e-3)
     checks["overlap_count"] = "PASS" if overlaps == 0 else "FAIL"

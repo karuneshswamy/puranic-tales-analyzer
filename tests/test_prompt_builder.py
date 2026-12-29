@@ -9,8 +9,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from analyzer.prompt_builder import (  # noqa: E402
+    build_beat_mapping_block,
     build_character_and_prop_block,
     build_reel_mode_block,
+    build_section0_mode_rules,
     detect_reel_mode,
     extract_short_title,
     extract_spoken_cta,
@@ -26,9 +28,11 @@ def _render(script: str, dur: float, chars: list[dict]) -> str:
     block, _, _ = build_character_and_prop_block(script, chars)
     mode_block = build_reel_mode_block(mode, script, dur)
     return (
-        TPL.replace("{reel_mode_block}", mode_block)
+        TPL.replace("{section0_mode_rules}", build_section0_mode_rules(mode, script))
+        .replace("{reel_mode_block}", mode_block)
+        .replace("{beat_mapping_mode_block}", build_beat_mapping_block(mode, script))
         .replace("{story_title}", extract_short_title(script))
-        .replace("{audio_duration}", f"{dur:.1f}s")
+        .replace("{audio_duration}", f"{dur:.2f}s")
         .replace("{additional_references}", block)
         .replace("{story_script}", script)
     )
@@ -42,21 +46,24 @@ def _assert_universal_invariants(out: str, dur: float, is_story: bool) -> None:
     assert "Quiet Output:" in out
     assert "silencedetect=noise=-40dB:d=0.02" in out
     assert "torso_root -> head_neck" in out
-    assert "Feathered Palm Aura" in out
     assert "TTS Handle Rule" in out
-    assert f"{dur:.1f}s" in out
+    assert "> 0.25s" in out
+    assert f"{dur:.2f}s" in out
     assert round(dur * 30) > 0
-    for bad in ("BHAKTI HAR SANKAT", "strike on Raudra beat", "Clay Diya", "HAR HAR MARKANDEYA", ", .", ", ,", " .", "pin joints", "white rings", "NO sad/frowning"):
+    for bad in ("BHAKTI HAR SANKAT", "strike on Raudra beat", "Clay Diya", "HAR HAR MARKANDEYA", ", .", ", ,", " .", "pin joints", "white rings", "NO sad/frowning", "[CHANT]"):
         assert bad not in out, f"Found forbidden artifact: {bad!r}"
     if is_story:
-        assert "MANTRA/NAAM" not in out
+        for sb in ("MANTRA/NAAM", "Mantra #1", "01/03", "Abhaya mudra", "[VALI]"):
+            assert sb not in out, f"Found MANTRA/VALI leak in STORY mode: {sb!r}"
         assert "### PRE-RENDER SCRIPT DERIVATION CONTRACT" in out
         assert "### Active Characters & Scale Ratios" in out
         assert "### Prop Lock (Anchors)" in out
         assert f"Outro CTA Overlay ({max(0.0, dur - 2.5):.2f}s → {dur:.2f}s)" in out
     else:
         assert "MANTRA/NAAM" in out
-        assert "Frame 1 Hook (0.0s — STORY)" not in out
+        assert "01/03" in out and "Abhaya mudra" in out
+        assert "Feathered Palm Aura" in out
+        assert "Frame 0 Hook (0.0s — STORY)" not in out
         assert "Saveable Payoff Card (STORY)" not in out
 
 
@@ -158,6 +165,16 @@ def run_all() -> None:
 
     story_no_mantra = build_reel_mode_block("STORY", "Ek raja ne satya ka saath diya.", 42.0)
     assert "Mantra #1" not in story_no_mantra and "Abhaya mudra" not in story_no_mantra
+
+    # 10. 0.25s trailing audio tolerance check
+    qc_ok = validate_bundle_qc(10.00, [{"start": 0.0, "end": 9.78, "text": "Shubh din aaya"}])
+    assert qc_ok["checks"]["mp3_srt_delta"] == "PASS"
+    qc_fail = validate_bundle_qc(10.00, [{"start": 0.0, "end": 9.70, "text": "Shubh din aaya"}])
+    assert qc_fail["checks"]["mp3_srt_delta"] == "FAIL"
+
+    # 11. VALI alias false-match check
+    from analyzer.character_manager import detect_known_characters  # noqa: E402
+    assert all(c["name"] != "Vali" for c in detect_known_characters("Nandi Ji ne shradha aur bali ka bhaav rakha."))
 
     print("ALL 6 UNIVERSAL INVARIANT FIXTURES + BEAT PLAN + GUARD + REFACTOR TESTS PASSED!")
 
