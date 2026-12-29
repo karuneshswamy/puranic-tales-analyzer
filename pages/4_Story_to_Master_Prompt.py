@@ -156,6 +156,7 @@ if _p4_view == "New Story (No Repeats)":
                 st.success("Already Marked Done")
         with b3:
             if st.button("Send to Story → Prompt", use_container_width=True, key="ns_send_btn"):
+                mark_story_done(cur_title)
                 st.session_state["p4_story_script"] = cur_script
                 st.session_state["p4_reel_title"] = cur_title
                 st.session_state["p4_pending_view"] = "Story → Master Prompt"
@@ -204,7 +205,8 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     )
 
     if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
-        seen_tm = set(st.session_state.get("tm_seen_combos", []))
+        from analyzer.story_picker import load_done_titles
+        seen_tm = set(st.session_state.get("tm_seen_combos", [])) | set(load_done_titles())
         used_gods = list(st.session_state.get("tm_used_deities", []))
         new_pkg = None
         if tm_use_ai and tm_gem_key:
@@ -228,6 +230,8 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         src_badge = "Gemini AI" if pkg.get("source") == "gemini_ai" else "Built-in Bank"
         st.caption(f"Focus Deity: **{pkg.get('deity', '')}** • {pkg.get('title', '')} • _{src_badge}_")
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="tm_send_all"):
+            from analyzer.story_picker import mark_story_done
+            mark_story_done(pkg.get("combo_key", pkg.get("title", pkg["topic"])))
             st.session_state["p4_story_script"] = pkg["hinglish_script"]
             st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])
             st.session_state["p4_beat_plan"] = pkg["beat_plan"]
