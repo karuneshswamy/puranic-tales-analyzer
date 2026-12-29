@@ -1,0 +1,111 @@
+"""14 scroll-stopping storytelling styles + non-repeating rotation for @puranic._tales."""
+
+from __future__ import annotations
+
+import random
+from typing import Any
+
+_RNG = random.SystemRandom()
+
+STORY_STYLES: list[dict[str, str]] = [
+    {
+        "id": "paradox_question",
+        "name": "Paradox / Forbidden Question",
+        "hook_rule": "Open with a sharp contradiction people never questioned (e.g., why nectar came only after poison).",
+        "tone": "intrigued, bold",
+    },
+    {
+        "id": "midnight_whisper",
+        "name": "Midnight Whisper (Intimate)",
+        "hook_rule": "Speak softly like a 2 AM friend comforting a restless mind; short breathing pauses.",
+        "tone": "calm, intimate, warm",
+    },
+    {
+        "id": "countdown_321",
+        "name": "Countdown 3 → 2 → 1 Reveal",
+        "hook_rule": "Start with '3 chizein... aur #1 sabse shaktishali hai' and escalate intensity upward.",
+        "tone": "brisk, escalating",
+    },
+    {
+        "id": "hidden_secret",
+        "name": "Secret You Were Never Told",
+        "hook_rule": "Frame as a forgotten verse or lesser-known Puranic detail most people skip.",
+        "tone": "mysterious, reverent",
+    },
+    {
+        "id": "emotional_mirror",
+        "name": "Emotional Mirror (You vs. Deity)",
+        "hook_rule": "Name the viewer's exact daily feeling in line 1, then immediately answer it with the deity's lesson.",
+        "tone": "empathetic, grounded",
+    },
+    {
+        "id": "epic_scale",
+        "name": "Epic Scale Comparison",
+        "hook_rule": "Contrast something tiny/ordinary with the infinite cosmic scale of the divine.",
+        "tone": "cinematic, awe-filled",
+    },
+    {
+        "id": "silent_sacrifice",
+        "name": "Silent Sacrifice / Unfair Twist",
+        "hook_rule": "Open on an unfair moment or quiet sacrifice that makes viewers stop and feel empathy.",
+        "tone": "emotional, firm",
+    },
+    {
+        "id": "mid_dialogue",
+        "name": "Mid-Dialogue Opener",
+        "hook_rule": "Drop straight into a deity's or sage's direct spoken line at 0.0s with zero setup.",
+        "tone": "dramatic, commanding",
+    },
+    {
+        "id": "ten_second_ritual",
+        "name": "10-Second Daily Ritual",
+        "hook_rule": "Promise one tiny doable habit (before phone / before sleep) that shifts energy today.",
+        "tone": "practical, encouraging",
+    },
+    {
+        "id": "myth_buster",
+        "name": "Why Most People Do It Wrong",
+        "hook_rule": "Gently challenge a common misunderstanding in the first 3 words to open a curiosity gap.",
+        "tone": "sharp, clear",
+    },
+    {
+        "id": "deity_pov",
+        "name": "First-Person Deity POV",
+        "hook_rule": "Write as if the deity is speaking directly to 'tum' in calm, loving authority.",
+        "tone": "divine, reassuring",
+    },
+    {
+        "id": "symbol_decode",
+        "name": "Riddle / Symbol Decode",
+        "hook_rule": "Zoom into ONE sacred symbol (tilak, crescent, shankh, morpankh, diya) and decode its secret.",
+        "tone": "curious, crisp",
+    },
+    {
+        "id": "two_paths",
+        "name": "Two Paths Contrast",
+        "hook_rule": "Contrast the anxious modern habit against timeless Vedic calm in side-by-side beats.",
+        "tone": "reflective, decisive",
+    },
+    {
+        "id": "rapid_micro_cut",
+        "name": "Rapid-Fire Micro-Cut (Loop)",
+        "hook_rule": "Ultra-short 4–6 word punchy lines where the final line loops seamlessly back into Frame 0.",
+        "tone": "fast, rhythmic",
+    },
+]
+
+STYLE_NAMES: list[str] = ["Auto-Rotate (No Repeat)"] + [s["name"] for s in STORY_STYLES]
+
+
+def pick_story_style(
+    selected_name: str = "Auto-Rotate (No Repeat)",
+    used_ids: list[str] | None = None,
+) -> dict[str, str]:
+    """Return chosen style or rotate cleanly across all 14 styles without repeating."""
+    if selected_name and selected_name != "Auto-Rotate (No Repeat)":
+        for s in STORY_STYLES:
+            if s["name"] == selected_name:
+                return s
+    used_set = set(used_ids or [])
+    fresh = [s for s in STORY_STYLES if s["id"] not in used_set]
+    return _RNG.choice(fresh if fresh else STORY_STYLES)

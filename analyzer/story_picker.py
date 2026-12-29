@@ -299,9 +299,10 @@ def generate_fresh_story_gemini(
     done_titles: list[str],
     api_key: str,
     content_type: str = "All",
+    style_dict: dict[str, str] | None = None,
     model_name: str = "gemini-2.5-flash",
 ) -> dict[str, Any] | None:
-    """Optional live Gemini generator for brand-new Stories, Mantras, or Sacred Names."""
+    """Optional live Gemini generator for unlimited brand-new Stories, Mantras, or Sacred Names."""
     key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
     if not key:
         return None
@@ -315,12 +316,19 @@ def generate_fresh_story_gemini(
             "Sacred Names": "a 3 SACRED NAMES (3 Naam) devotional reel (25-35s) tied to a daily emotion",
         }.get(content_type, "a fresh Story, Mantra, or 3 Sacred Names devotional Reel")
         epic_line = f"Deity/Epic: {epic}" if epic and epic != "All" else "Any authentic Indian mythology deity/epic"
-        avoid = ", ".join(done_titles[-40:]) if done_titles else "None yet"
+        style_line = (
+            f"MANDATORY Storytelling Style: {style_dict['name']} — {style_dict['hook_rule']} (Tone: {style_dict['tone']})."
+            if style_dict
+            else "Use a fresh, scroll-stopping storytelling style."
+        )
+        avoid = ", ".join(done_titles[-50:]) if done_titles else "None yet"
         prompt = (
             f"Generate ONE completely new {kind_desc} for @puranic._tales.\n"
             f"{epic_line}\n"
+            f"{style_line}\n"
             f"NEVER repeat or overlap with these already-done items: {avoid}\n"
-            "Return STRICT JSON with keys: title, epic, content_type, hook_options (list of 2 Roman Hinglish hooks), "
+            "Return STRICT JSON with keys: title, epic, content_type, storytelling_style, "
+            "hook_options (list of 2 Roman Hinglish hooks), "
             "hinglish_script (70-105 words Roman Hinglish with zero bracket tags, spell handle as 'puranic tales', "
             "ending with 'Comment mein likho: <deity chant>'), source_reference."
         )
@@ -330,6 +338,8 @@ def generate_fresh_story_gemini(
             raw = raw[4:].strip()
         data = json.loads(raw)
         if isinstance(data, dict) and data.get("title") and data.get("hinglish_script"):
+            if style_dict and not data.get("storytelling_style"):
+                data["storytelling_style"] = style_dict["name"]
             return data
     except Exception:
         return None

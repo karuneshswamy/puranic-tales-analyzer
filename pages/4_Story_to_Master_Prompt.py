@@ -68,6 +68,7 @@ if _p4_view == "New Story (No Repeats)":
         pick_fresh_story,
         unmark_story_done,
     )
+    from analyzer.story_styles import STYLE_NAMES, pick_story_style
     from utils.ui_theme import render_copy_button
 
     done_list = load_done_titles()
@@ -82,28 +83,40 @@ if _p4_view == "New Story (No Repeats)":
     with c_stat:
         st.metric("Unused Left", f"{remaining} / {total_bank}")
 
+    ns_style_choice = st.selectbox("Storytelling Style (14 Scroll-Stopping Formats)", STYLE_NAMES, index=0, key="ns_style_choice")
+
     gem_key = ""
     try:
         gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
     except Exception:
         pass
     use_ai = st.checkbox(
-        "Use Gemini AI for brand-new Stories / Mantras / Names (falls back to unused Bank)",
+        "Unlimited AI Mode via Gemini (brand-new scripts every click; falls back to Bank)",
         value=bool(gem_key),
         key="ns_use_ai",
     )
 
     if st.button("Generate New Unused Item", type="primary", use_container_width=True, key="ns_gen_btn"):
         seen_now = set(st.session_state.get("ns_seen_session", []))
+        used_styles = list(st.session_state.get("ns_used_styles", []))
+        chosen_style = pick_story_style(ns_style_choice, used_styles)
+        if chosen_style["id"] in used_styles:
+            used_styles = []
+        used_styles.append(chosen_style["id"])
+        st.session_state["ns_used_styles"] = used_styles
+
         picked = None
         if use_ai and gem_key:
-            picked = generate_fresh_story_gemini(ns_epic, done_list + list(seen_now), gem_key, content_type=ns_type)
+            picked = generate_fresh_story_gemini(
+                ns_epic, done_list + list(seen_now), gem_key, content_type=ns_type, style_dict=chosen_style
+            )
         if picked is None:
             picked = pick_fresh_story(ns_epic, exclude_titles=seen_now, content_type=ns_type)
         if picked is None:
             picked = pick_fresh_story(ns_epic, exclude_titles=set(), content_type=ns_type)
             st.session_state["ns_seen_session"] = []
         if picked:
+            picked = {**picked, "storytelling_style": picked.get("storytelling_style") or chosen_style["name"]}
             seen_list = list(st.session_state.get("ns_seen_session", []))
             seen_list.append(str(picked.get("title", "")))
             st.session_state["ns_seen_session"] = seen_list
@@ -118,10 +131,12 @@ if _p4_view == "New Story (No Repeats)":
         cur_src = str(cur.get("source_reference", ""))
         cur_epic = str(cur.get("epic", "Puranas"))
         cur_kind = str(cur.get("content_type", "Stories"))
+        cur_style = str(cur.get("storytelling_style", ""))
         is_done = cur_title.lower() in done_low
         st.markdown(
             f'<div class="pt-report-card"><h4>{cur_title}</h4>'
             f'<p style="color:#8B949E;font-size:0.82rem;margin:0 0 0.65rem 0;">{cur_kind} • {cur_epic}'
+            + (f' • Style: <span style="color:#F5D061;">{cur_style}</span>' if cur_style else '')
             + (f' • {cur_src}' if cur_src else '')
             + '</p>'
             f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.92rem;line-height:1.6;">{cur_script}</div></div>',
