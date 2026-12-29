@@ -639,6 +639,9 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         mp3_dur = bundle.get("duration_sec") if isinstance(bundle, dict) else None
         srt_text_active = st.session_state.get("p4_synced_srt") or bundle.get("srt_text") or ""
         srt_cues_active = parse_srt(srt_text_active) if srt_text_active.strip() else []
+        if srt_cues_active and mp3_dur:
+            from analyzer.auto_srt import enforce_srt_invariants
+            srt_cues_active = enforce_srt_invariants(srt_cues_active, float(mp3_dur))
         final_srt_end = max((float(c["end"]) for c in srt_cues_active), default=None) if srt_cues_active else None
 
         active_dur, active_frames, dur_source = resolve_single_duration(

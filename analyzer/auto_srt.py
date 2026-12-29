@@ -288,6 +288,13 @@ def enforce_srt_invariants(cues: list[dict[str, Any]], audio_dur: float | None =
         if dur < 0.25:
             nxt_s = cleaned[i + 1]["start"] if i + 1 < len(cleaned) else (audio_dur if audio_dur is not None else cleaned[i]["start"] + 0.25)
             cleaned[i]["end"] = round(min(nxt_s, cleaned[i]["start"] + 0.25), 3)
+
+    # Auto-snap tiny trailing silence tails (<= 0.60s) to exact audio_dur so reels never false-halt
+    if cleaned and audio_dur is not None:
+        tail_gap = float(audio_dur) - float(cleaned[-1]["end"])
+        if 0.0 < tail_gap <= 0.60:
+            cleaned[-1]["end"] = round(float(audio_dur), 3)
+
     return cleaned
 
 
