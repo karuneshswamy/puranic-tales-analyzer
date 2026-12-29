@@ -55,6 +55,7 @@ _p4_view = st.radio(
 
 if _p4_view == "New Story (No Repeats)":
     from analyzer.story_picker import (
+        CONTENT_TYPES,
         format_story_to_hinglish_draft,
         generate_fresh_story_gemini,
         list_epics,
@@ -67,13 +68,16 @@ if _p4_view == "New Story (No Repeats)":
     from utils.ui_theme import render_copy_button
 
     done_list = load_done_titles()
-    total_bank = len(load_story_bank())
-    remaining = max(0, total_bank - len(done_list))
-    c_ep, c_stat = st.columns([1.4, 1.0])
+    c_type, c_ep, c_stat = st.columns([1.2, 1.2, 1.0])
+    with c_type:
+        ns_type = st.selectbox("Content Type", CONTENT_TYPES, index=0, key="ns_type")
     with c_ep:
-        ns_epic = st.selectbox("Filter by Epic", list_epics(), index=0, key="ns_epic")
+        ns_epic = st.selectbox("Filter by Deity / Epic", list_epics(ns_type), index=0, key="ns_epic")
+    total_bank = len(load_story_bank(ns_type))
+    done_low = {x.lower() for x in done_list}
+    remaining = sum(1 for x in load_story_bank(ns_type) if str(x.get("title", "")).strip().lower() not in done_low)
     with c_stat:
-        st.metric("Unused Bank Stories", f"{remaining} / {total_bank}")
+        st.metric("Unused Left", f"{remaining} / {total_bank}")
 
     gem_key = ""
     try:
@@ -81,21 +85,20 @@ if _p4_view == "New Story (No Repeats)":
     except Exception:
         pass
     use_ai = st.checkbox(
-        "Use Gemini AI for brand-new stories (falls back to unused Story Bank)",
+        "Use Gemini AI for brand-new Stories / Mantras / Names (falls back to unused Bank)",
         value=bool(gem_key),
         key="ns_use_ai",
     )
 
-    if st.button("Generate New Unused Story", type="primary", use_container_width=True, key="ns_gen_btn"):
+    if st.button("Generate New Unused Item", type="primary", use_container_width=True, key="ns_gen_btn"):
         seen_now = set(st.session_state.get("ns_seen_session", []))
         picked = None
         if use_ai and gem_key:
-            picked = generate_fresh_story_gemini(ns_epic, done_list + list(seen_now), gem_key)
+            picked = generate_fresh_story_gemini(ns_epic, done_list + list(seen_now), gem_key, content_type=ns_type)
         if picked is None:
-            picked = pick_fresh_story(ns_epic, exclude_titles=seen_now)
+            picked = pick_fresh_story(ns_epic, exclude_titles=seen_now, content_type=ns_type)
         if picked is None:
-            # Reset only in-session skip list (never resets permanently Done stories)
-            picked = pick_fresh_story(ns_epic, exclude_titles=set())
+            picked = pick_fresh_story(ns_epic, exclude_titles=set(), content_type=ns_type)
             st.session_state["ns_seen_session"] = []
         if picked:
             seen_list = list(st.session_state.get("ns_seen_session", []))
@@ -103,18 +106,19 @@ if _p4_view == "New Story (No Repeats)":
             st.session_state["ns_seen_session"] = seen_list
             st.session_state["ns_current_story"] = picked
         else:
-            st.warning("All stories in this epic are marked Done! Pick another epic or unmark one below.")
+            st.warning("Everything in this filter is marked Done! Pick another type/epic or unmark one below.")
 
     cur = st.session_state.get("ns_current_story")
     if cur:
-        cur_title = str(cur.get("title", "Untitled Story"))
+        cur_title = str(cur.get("title", "Untitled"))
         cur_script = str(cur.get("hinglish_script") or format_story_to_hinglish_draft(cur))
         cur_src = str(cur.get("source_reference", ""))
         cur_epic = str(cur.get("epic", "Puranas"))
-        is_done = cur_title.lower() in {x.lower() for x in done_list}
+        cur_kind = str(cur.get("content_type", "Stories"))
+        is_done = cur_title.lower() in done_low
         st.markdown(
             f'<div class="pt-report-card"><h4>{cur_title}</h4>'
-            f'<p style="color:#8B949E;font-size:0.82rem;margin:0 0 0.65rem 0;">{cur_epic}'
+            f'<p style="color:#8B949E;font-size:0.82rem;margin:0 0 0.65rem 0;">{cur_kind} • {cur_epic}'
             + (f' • {cur_src}' if cur_src else '')
             + '</p>'
             f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.92rem;line-height:1.6;">{cur_script}</div></div>',
