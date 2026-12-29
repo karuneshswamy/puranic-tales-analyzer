@@ -298,6 +298,34 @@ def _choose_deity(selected: str, used_deities: list[str] | None = None) -> str:
     return _RNG.choice(fresh if fresh else all_deities)
 
 
+_RESPECT_NAME: dict[str, tuple[str, str]] = {
+    "Shiva": ("Mahadev", "महादेव"),
+    "Krishna": ("Shri Krishna Ji", "श्री कृष्ण जी"),
+    "Hanuman": ("Hanuman Ji", "हनुमान जी"),
+    "Rama": ("Shri Ram Ji", "श्री राम जी"),
+    "Ganesha": ("Ganpati Ji", "गणपति जी"),
+    "Durga": ("Maa Durga", "माँ दुर्गा"),
+    "Kali": ("Maa Kali", "माँ काली"),
+    "Parvati": ("Maa Parvati", "माँ पार्वती"),
+    "Vishnu": ("Bhagwan Vishnu Ji", "भगवान विष्णु जी"),
+    "Narasimha": ("Narasimha Dev", "नरसिंह देव"),
+    "Lakshmi": ("Maa Lakshmi", "माँ लक्ष्मी"),
+    "Saraswati": ("Maa Saraswati", "माँ सरस्वती"),
+    "Surya": ("Surya Dev", "सूर्य देव"),
+    "Shani": ("Shani Dev", "शनि देव"),
+    "Kartikeya": ("Kartikeya Ji", "कार्तिकेय जी"),
+    "Radha": ("Radha Rani", "राधा रानी"),
+    "Sita": ("Maa Sita", "माँ सीता"),
+    "Dhanvantari": ("Dhanvantari Dev", "धन्वन्तरि देव"),
+    "Kuber": ("Kuber Dev", "कुबेर देव"),
+    "Gayatri": ("Maa Gayatri", "माँ गायत्री"),
+}
+
+
+def _respect(god: str) -> tuple[str, str]:
+    return _RESPECT_NAME.get(god, (f"{god} Ji", f"{god} जी"))
+
+
 def generate_three_mantra_package(
     topic: str,
     custom_topic: str = "",
@@ -341,8 +369,9 @@ def generate_three_mantra_package(
     (m2_en, m2_hi, b2_en, b2_hi) = items[1]
     (m3_en, m3_hi, b3_en, b3_hi) = items[2]
 
+    god_en, god_hi = _respect(god)
     hinglish_script = (
-        f"{hook_en} Toh {god} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
+        f"{hook_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
         f"Pehla: {m1_en}. Yeh {b1_en}.\n\n"
         f"Doosra: {m2_en}. Yeh {b2_en}.\n\n"
         f"Teesra: {m3_en}. Yeh {b3_en}.\n\n"
@@ -350,7 +379,7 @@ def generate_three_mantra_package(
     )
 
     tts_script_hindi = (
-        f"[urgent, intriguing] {hook_hi}... तो {god} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
+        f"[urgent, intriguing] {hook_hi}... तो {god_hi} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
         f"{tease_hi}...\n\n"
         f"[calm, steady] पहला... {m1_hi}... यह {b1_hi}...\n\n"
         f"[calm, steady] दूसरा... {m2_hi}... यह {b2_hi}...\n\n"
@@ -382,7 +411,7 @@ def generate_three_mantra_package(
         "topic": label,
         "deity": god,
         "combo_key": combo_key,
-        "title": f"{god} Ke 3 Mantra: {label}",
+        "title": f"{god_en} Ke 3 Mantra: {label}",
         "duration_sec": str(dur),
         "hinglish_script": hinglish_script,
         "tts_script_hindi": tts_script_hindi,
@@ -417,12 +446,14 @@ def generate_three_mantra_gemini(
     chant = str(d_info["chant"])
     avoid = ", ".join(list(seen_combos or set())[-25:]) or "None yet"
 
+    god_en, god_hi = _respect(god)
     try:
         from google import genai
 
         client = genai.Client(api_key=key)
         prompt = (
-            f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on Lord/Goddess {god}.\n"
+            f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
+            f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Rules:\n"
