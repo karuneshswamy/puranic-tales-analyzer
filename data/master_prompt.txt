@@ -1,60 +1,46 @@
 # PURANIC TALES — 2D EDITORIAL PUPPET SPEC (@puranic._tales)
 
-## 0. PERMANENT RENDER OVERRIDES (LOCKED — NO MANUAL EDITING)
-- **Hard Audio/SRT Gate:** Run `ffprobe` on `input.mp3` before rendering. Fail (`exit 1`) if: (a) `|mp3_dur - srt_end| > 0.25s`, (b) any SRT timestamp is truncated or non-numeric, or (c) any block starts before the previous block ends. Set Sections 1/5/6 duration strictly from `mp3_dur`.
-- **Frame 0 Opener & Hook Clearance:** Always open directly on a chest-up rim-lit deity face with almond white sclera eye contact (ban blank, bedroom, window, and slow mist openers). Upper-safe 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0). Shift deity down `+50px` if crown/topknot enters `y<380px`.
-- **True Screen-Center Lock (`x=540px`, NOT `480px`):** ALL UI cards, hooks, top stage pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills MUST use `left: 0; right: 0; margin: 0 auto; text-align: center;` centered on the full `1080px` canvas (zero fixed pixel offsets that drift left/right). Watermark `@puranic._tales` locked at `x=895px, y=1465px` over the dark bottom scrim (`y=1260–1500px`).
-- **Face-Safe Lighting & Soft God-Rays:** NEVER blast a vertical light-shaft/god-ray pillar across the deity's face (`z-index < deity` ALWAYS, feathered soft radial mask, `opacity <= 0.16` — zero hard-edged triangular disco stripes).
-- **Clean Ambient FX, Seamless Neck & Prop Grip:** Draw head, jaw, neck, trapezius slopes, and upper torso as **ONE continuous overlapping silhouette** (extend neck base `>=16px` down INTO torso AND chin/head `>=10px` over neck top so rotating the head never exposes a gap, floating head, or dark horizontal neck seam; pivot `head_neck` at the base of the neck). BAN random floating wireframe polygon/hexagon/dark-ring blobs around the deity (use only soft golden dust motes, gentle bokeh, or lotus petals). Draw smooth rounded tapered Bézier arms with fingers visibly wrapping prop stems (zero floating props or sharp stick elbows).
-- **Save Card Legibility Lock:** When Save Card appears, dim the **entire** background rays + temple + deity layer to `opacity <= 0.18` over `0.20s` FIRST, keep the emblem cleanly **inside** card padding (zero border overlap), and **hide running captions** while Save Card + stacked CTAs are visible so the bottom never crowds.
-- **No Hook/Caption Duplicate at `0.0s`:** Running captions stay crisp `38–42px` (never `< 36px`); avoid displaying identical duplicate words inside the top hook and lower caption simultaneously on Frame 0.
-- **Caption Sync, Continuity & Sanitizer:** Drive **every** caption strictly from the exact attached SRT `[start, end]` timestamps matching the spoken voiceover word-for-word (FORBID inventing, skipping, reordering, shifting, or uniformly stretching cues). Hold captions across micro-gaps `<=0.7s` (clear only `>0.7s`) so key names never flash blank. Strip em-dashes, `\u200b`, `\ufeff`, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks. Hide running captions immediately when the Save Card appears.
+## 0. LOCKED OVERRIDES
+- **Hard Audio/SRT Gate:** Run `ffprobe` on `input.mp3`; `exit 1` if `|mp3_dur - srt_end| > 0.25s`, truncated/non-numeric timestamp, or `start < prev_end`. Set Sec 1/5/6 duration strictly from `mp3_dur`.
+- **Frame 0 & Hook:** Open directly on chest-up rim-lit deity face, almond white sclera eye contact (no blank/bedroom/mist openers). 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0). Shift deity `+50px` down if crown hits `y<380px`.
+- **Center Lock (`x=540px`):** All hooks, top pills (`y=310–370px`), captions (`y=1300–1380px`), Save Card, and CTA pills use `left:0;right:0;margin:0 auto;text-align:center` (NOT `480px`). Watermark `@puranic._tales` at `x=895px, y=1465px` over dark scrim (`y=1260–1500px`).
+- **Face-Safe Light, FX & Anatomy:** Never cross deity face with light-shafts (`z-index<deity`, feathered god-rays `<=0.16` opacity). Ban floating wireframe polygon/dark-ring blobs (golden dust/bokeh/petals only). One continuous overlapping head–neck–torso (`neck` `>=16px` into torso, `head` `>=10px` over neck; pivot `head_neck` at neck base; zero seam/floating head). Smooth tapered Bézier arms with fingers wrapping prop stems.
+- **Save Card Legibility:** Dim entire bg rays + temple + deity to `opacity<=0.18` over `0.20s` FIRST, then reveal card + text together (emblem inside padding; `z-index` above particles; hide running captions while visible).
+- **Caption Sync:** Drive every caption strictly from exact attached SRT `[start,end]` (no inventing/skipping/stretching). Hold micro-gaps `<=0.7s` (clear `>0.7s`). Strip em-dashes, `\u200b`, `\ufeff`, smart quotes, Devanagari; merge 1-word orphans (`HAI?`,`PEHLA,`,`DOOSRA,`,`LO.`). Keep `38–42px` (never duplicate hook words on Frame 0).
 {section0_mode_rules}
-- **TTS Handle Rule:** Always spell `@puranic._tales` as `"puranic tales"` (no `@`, `_`, or `.`) inside voiceover/ElevenLabs scripts so pronunciation stays clean.
+- **TTS Handle Rule:** Spell `@puranic._tales` as `"puranic tales"` inside voiceover/ElevenLabs scripts.
 
-## 1. OUTPUT, AUDIO & UTILITY BEAT
-- **Format:** 9:16 (`1080×1920`), 30 FPS, MP4 (`H.264 + AAC`). Attached MP3 ONLY (`{audio_duration}`). Zero SFX, zero BGM.
-- **Audio Tightness Gate (SRT-Safe):** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -` first; only run `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and subtract `cut = max(0, silence_end - 0.05)` from every SRT timestamp (clamped at `00:00:00,000`) if the first `silence_start <= 0.02`; otherwise skip trimming and set `cut = 0.0s`. Warn (do not auto-cut) on internal gaps `>0.20s` (`0–8s`) or `>0.30s` (`8s+`). Enforce hard gate (`exit 1`) if `|mp3_dur - srt_end| > 0.25s`.
+## 1. OUTPUT & AUDIO
+- **Format:** `1080×1920`, `30 FPS`, MP4 (`H.264+AAC`), attached MP3 ONLY (`{audio_duration}`), zero SFX/BGM.
+- **Tightness Gate:** Run `ffmpeg -i input.mp3 -af "silencedetect=noise=-40dB:d=0.02" -f null -`; only if first `silence_start <= 0.02`, trim with `silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB:start_silence=0.05` and shift SRT by `cut=max(0,silence_end-0.05)` (clamped `00:00:00,000`). Warn (no cut) on gaps `>0.20s` (`0–8s`) / `>0.30s` (`8s+`).
 {reel_mode_block}
 
-## 2. BRANDING & REELS UI SAFE ZONES
-- **True Screen-Center Safe Layout (`1080×1920`):** Center ALL UI cards, hooks (`y=280–360px`), top stage pills (`y=310–370px`), running captions (`y=1300–1380px`), Save Card, and CTA pills at `x=540px` (`left: 50%; transform: translateX(-50%)`). **Clear Center Stage:** keep `y=420–1260px` free of running captions so the deity, expressions, and articulated 2D animation stay the focal point.
-- **Watermark & Scrim:** `@puranic._tales` locked at `x=895px, y=1465px` (right-aligned, clean sans-serif, `55–65%` opacity, soft shadow) over the dark bottom scrim (`y=1260–1500px`).
+## 2. SAFE ZONES
+- Clear center stage `y=420–1260px` free of running captions; keep all UI strictly inside `x:60–900px, y:220–1480px`.
 
-## 3. STYLE, LIGHTING ARC & RIGGING
-- **Aesthetic:** Lineless flat 2D layered vector / paper-cutout editorial shadow-art (`stroke="none"` on all organic forms). Matte fills, subtle handmade-paper grain, zero thick black outlines (`1.5–2.5px` directional pale-gold `#F5D061` rim highlight only).
-- **Depth, Lighting Arc & Contrast:** Pick 1 muted palette (*Cosmic Navy* | *Slate Mystique* | *Storm Crimson*, zero neon). 2-stage arc: cooler/higher-contrast early (`0–55%`), warming into pale-gold rim light + god-rays at payoff (`55–100%`). Mobile contrast floor: `12–18%` soft atmospheric haze sheet behind dark silhouettes.
-- **Faces & Expressions:** Slender oval-tapered faces, defined necks, narrow half-lidded almond white sclera with upper lash-line covering top `20–25%` of dark iris (glowing amber for fierce beasts/asuras; closed curves for meditating sages). **Expression-State Override:** Default calm/smile never overrides *raudra*, grief, or tension beats (keep almond white sclera for deities). Shift brow angle, head tilt, and mouth curve per beat. Authentic *tilak/tripundra*, *kundal*; facial hair only if specified in Sec 6.
-- **Articulated SVG Pivot Hierarchy:** Heroic `7.0–7.5` head athletic proportions, natural muscular limb width, draped dhoti/saree folds, grounded feet/lotus pedestal (zero vertical bobbing or camera shake). Split each deity into seamless color-matched nested `<g>` groups with explicit `transform-origin` at exact joint pivots (NO shoulder joint dots):
-  `torso_root -> head_neck -> left_shoulder -> left_elbow -> left_wrist_hand -> left_prop` & `right_shoulder -> right_elbow -> right_wrist_hand -> right_prop`.
-  No clipping of halos/crowns/weapons/hands on frame edges or caption zone (`y>1260px`). Strip unused Sec 6 refs.
-- **Environments & Staging:** Switch story-specific sets every `1–2` beats (anchor on solid ground). Turn dueling characters `3/4` or side profile facing each other with inward weapons. Ornamental-only rotating halos; soft-blended fire/mist/rays.
-
-## 4. CONTINUITY
-- Lock face, crown, tilak, palette, ornaments, screen direction, and eyelines per character across all angles.
+## 3. STYLE, RIGGING & CONTINUITY
+- **Look:** Lineless flat 2D vector / paper-cutout (`stroke="none"` organic forms), matte grain, `1.5–2.5px` `#F5D061` rim only, 1 muted palette (*Cosmic Navy*|*Slate Mystique*|*Storm Crimson*, zero neon), `12–18%` haze behind silhouettes. Cooler `0–55%` → warm pale-gold `55–100%`.
+- **Faces:** Oval-tapered, narrow half-lidded almond white sclera (lash covers top `20–25%` iris; amber for fierce asuras). Match beat emotion (*raudra*/grief/calm); facial hair only if Sec 6 specifies. Lock face, crown, tilak, ornaments, eyelines across cuts.
+- **Pivot Hierarchy (`7.0–7.5` heads, grounded, no vertical bob/shake):** `torso_root -> head_neck -> left_shoulder -> left_elbow -> left_wrist_hand -> left_prop` & `right_shoulder -> right_elbow -> right_wrist_hand -> right_prop`. Switch sets every `1–2` beats; dueling pairs `3/4` facing inward.
 
 ## 5. CAPTIONS & SRT LOCK
-- **Title / Hook (`0.0–1.5s`):** Upper-safe 2-line hook centered at `x=540px, y=280–360px` (`100%` opacity on Frame 0), bold geometric sans-serif (`48–56px`), crisp dark outline/shadow, white text with 1 pale-gold trigger word (`#F5D061`). Shift deity down `+50px` if crown/topknot enters `y<380px`.
-- **Running Captions (`y=1300–1380px`, Lower Safe Zone):** Lock ALL 2–4 word Roman Hinglish captions (zero Devanagari/Urdu) strictly centered at `x=540px` (`left: 50%; transform: translateX(-50%); text-align: center`) over the dark bottom scrim (`y=1260–1500px`). Bold UPPERCASE styling, thick dark stroke or subtle dark rounded pill backdrop, quick pop-in scale (`95% → 105% → 100%`), active/emphasis word in glowing gold (`#F5D061`) or warm saffron. Max 2 short lines. (Retain `Cardo-Bold.ttf` / `Cardo-Regular.ttf` bundled for display/fallback.)
-- **Auto-Split, Orphan Merge & Sanitizer:** Split SRT blocks `>4` words proportionally by char count inside exact `[start,end]` timestamps. Strip em-dashes, `\u200b`, `\ufeff`, smart quotes, and Devanagari. Merge 1-word orphans (`HAI?`, `PEHLA,`, `DOOSRA,`, `LO.`) into adjacent blocks.
-- **SRT & Micro-Gap Lock:** Sync Sec 1/5/6 to exact `mp3_dur` (`{audio_duration}`). Drive timing strictly from SRT/waveform timestamps (forbid uniform stretching). Hold captions across micro-gaps `<=0.7s`; clear strictly on pauses `>0.7s`.
+- **Hook (`0.0–1.5s`):** Bold geometric sans `48–56px`, white + 1 `#F5D061` trigger word, dark shadow.
+- **Running (`y=1300–1380px`):** UPPERCASE Roman Hinglish, dark stroke/pill, pop-in `95%→105%→100%`, active word `#F5D061`, max 2 lines (`2–4` words/screen). Split `>4`-word blocks by char count. Retain `Cardo-Bold.ttf` / `Cardo-Regular.ttf`. Duration: `{audio_duration}`.
 
-## 6. CHARACTER REFERENCES, SCALE & PROPS
+## 6. CHARACTERS, SCALE & PROPS
 - **Title:** {story_title} | **Duration:** {audio_duration}
 {additional_references}
 
-## 7. STORY SCRIPT
+## 7. SCRIPT
 {story_script}
 
-## VISUAL BEAT MAPPING & ACTIVE DEITY MOTION (GLOBAL TIME `t`, 30 FPS)
-- **Pacing:** `0.0–10.0s`: first visual shift at `1.2–1.5s`, then shift every `1.5–2.5s`. `10s+`: shift every `2.5–4.0s`. Vary cross-dissolves (`0.5–0.8s`), vertical slit/expanding wipes (`<=0.55` gold peak opacity), wide scale shots, and tight close-up push-ins. Never leave the hero in a static front-facing idle pose.
+## VISUAL BEAT MAPPING & MOTION (GLOBAL `t`, 30 FPS)
+- **Pacing:** `0–10s`: shift at `1.2–1.5s` then every `1.5–2.5s`; `10s+`: every `2.5–4.0s`. Vary cross-dissolves (`0.5–0.8s`), wipes (`<=0.55` gold), wide & close-up cuts. Never idle front-facing.
 {beat_mapping_mode_block}
-- **Ongoing Living Micro-Motions (Realistic Wavy Hair & Cloth):**
-  * **NO static triangular hair shapes or stiff straight strips.** Build **8–10 layered, root-pinned cubic Bézier hair/*jata* ribbons** (dark base + midtone highlight + thin `#F5D061` pale-gold rim strand) that cascade naturally past the shoulders with travelling dual-frequency sine waves: `waveX = u^1.5 * (18*sin(2.0*t - 2.6*u + phase) + 6*sin(3.9*t - 3.8*u + phase))`, `waveY = u*3.5*cos(2.0*t - 1.8*u + phase)`, `+0.55 rad` phase stagger per strand, slow breathing breeze modulation (`0.75 + 0.35*sin(0.5*t)`), and `6`-frame secondary follow-through lag on head turns.
-  * Cloth/sash ripple `±16–22px` (`u^1.4`, `+0.7 rad` lag behind hair), torso breathing `translateY(sin(1.4*t)*5px)`, natural blink every `3.2–3.8s` (`0.16s` curve), broken left/right arm phase (`+1.1 rad`).
-- **Butter-Smooth Physics:** Use **smootherstep** (`u³(u(6u-15)+10)`) for camera/wipes/dissolves; **ease-out-cubic** (`2–3%` overshoot) for settled poses (zero linear). Stagger overlapping action `2–6` frames (`torso → upper_arm → forearm → wrist/prop → sash/hair`). Keep SVG transforms floating-point (no `Math.round()`). Multi-plane parallax: `sky 0.2×`, `midground 0.5×`, `hero 1.0×`, `particles 1.4×`.
+- **Living Micro-Motions:** NO static triangular hair. 8–10 root-pinned cubic Bézier hair/*jata* ribbons (`#F5D061` rim strand): `waveX = u^1.5*(18*sin(2.0*t-2.6*u+phase)+6*sin(3.9*t-3.8*u+phase))*(0.75+0.35*sin(0.5*t))`, `waveY = u*3.5*cos(2.0*t-1.8*u+phase)`, `+0.55 rad` stagger, `6`-frame head-turn lag. Cloth ripple `±16–22px` (`u^1.4`, `+0.7 rad` lag); breath `translateY(sin(1.4*t)*5px)`; blink every `3.2–3.8s` (`0.16s`); L/R phase `+1.1 rad`.
+- **Physics:** `smootherstep` (`u³(u(6u-15)+10)`) camera/wipes; `ease-out-cubic` (`2–3%` overshoot) settled poses; stagger `2–6` frames; float SVG transforms; parallax `sky 0.2×`, `mid 0.5×`, `hero 1.0×`, `fx 1.4×`.
 
-## 8. AUTOMATED PRE-RENDER QC & EXECUTION
-- **Pre-Render QC:** Verify: (1) Hard `ffprobe` MP3/SRT gate (`exit 1` if `|mp3_dur - srt_end| > 0.25s`, truncated/non-numeric, or overlap), (2) Sec 1 silence/gap checks, (3) zero missing Sec 6 chars/props/slots, (4) seamless overlapping head–neck–torso (`>=10px`/`>=16px` overlap, zero floating head/neck seam) + articulated pose/motion active every beat + fingers wrapping prop stems, (5) `x=540px` full-canvas center lock + watermark `x=895px, y=1465px`, (6) ZERO light-shafts across deity face, soft feathered god-rays (`<=0.16` opacity), zero wireframe polygon blobs, (7) Save Card dims entire scene (`<=0.18`), emblem inside card border, captions hidden during Save Card, (8) exact word-for-word SRT caption sync (no invented/stretched cues) + Sec 5 sanitizer + `<=0.7s` caption hold.
-- **Token-Saving Execution Rules:** Include `<meta charset="utf-8">` on first write; use `Cardo-Bold.ttf` / `Cardo-Regular.ttf` directly (no `fc-list` or reference MP4 inspection); render in `~350–450` frame chunks; encode with `-c:v libx264 -preset veryfast -crf 23 -maxrate 2.8M -bufsize 5.6M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart`.
-- **Quiet Output:** Do NOT echo full HTML/SVG or narrate steps between render chunks; return only the 1-line locked manifest, 1-line numeric QC summary, 6-frame contact sheet (`0.0s`, `1.5s`, `3.0s`, `midpoint`, `payoff`, `CTA`), and final MP4 path.
+## 8. PRE-RENDER QC & EXECUTION
+- **Verify:** (1) `ffprobe` gate (`>0.25s`, overlaps, non-numeric), (2) Sec 1 silence/gaps, (3) all Sec 6 chars/props present, (4) seamless neck + prop grip + active beat motion, (5) `x=540px` + watermark `x=895px, y=1465px`, (6) face-safe soft rays (`<=0.16`) + zero polygon blobs, (7) Save Card dim `<=0.18` + captions hidden + emblem inside border, (8) exact SRT sync + sanitizer + `<=0.7s` hold.
+- **Exec:** `<meta charset="utf-8">` first write; `Cardo-Bold.ttf` / `Cardo-Regular.ttf` directly (no `fc-list`/ref MP4 inspect); `~350–450` frame chunks; encode `-c:v libx264 -preset veryfast -crf 23 -maxrate 2.8M -bufsize 5.6M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart`.
+- **Quiet Output:** No full HTML/SVG echoes or narration between chunks; return only 1-line manifest, 1-line numeric QC, 6-frame contact sheet (`0.0s`,`1.5s`,`3.0s`,midpoint,payoff,CTA), and MP4 path.
