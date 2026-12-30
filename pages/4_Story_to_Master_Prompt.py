@@ -217,13 +217,23 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         used_gods = list(st.session_state.get("tm_used_deities", []))
         new_pkg = None
         if tm_use_ai and tm_gem_key:
-            new_pkg = generate_three_mantra_gemini(
-                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion, fast_hook=tm_fast_hook
-            )
+            try:
+                new_pkg = generate_three_mantra_gemini(
+                    tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion, fast_hook=tm_fast_hook
+                )
+            except TypeError:
+                new_pkg = generate_three_mantra_gemini(
+                    tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion
+                )
         if new_pkg is None:
-            new_pkg = generate_three_mantra_package(
-                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook
-            )
+            try:
+                new_pkg = generate_three_mantra_package(
+                    tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook
+                )
+            except TypeError:
+                new_pkg = generate_three_mantra_package(
+                    tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion
+                )
         seen_tm.add(new_pkg["combo_key"])
         if new_pkg["deity"] in used_gods:
             used_gods = []
