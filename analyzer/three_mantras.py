@@ -398,6 +398,36 @@ def _choose_emotion(selected: str, topic: str = "") -> tuple[str, str, str, str,
     return k, e_en, e_hi, s_en, s_hi
 
 
+_REALTIME_PROBLEMS: list[tuple[str, str, str, str]] = [
+    ("Overthinking at 2 AM", "Raat 2 baje dimag band nahi ho raha hai?", "रात 2 बजे दिमाग बंद नहीं हो रहा है?", "OVERTHINKING"),
+    ("Comparing Yourself on Social Media", "Doosron ki life dekh kar khud ko kam samajh rahe ho?", "दूसरों की ज़िंदगी देखकर ख़ुद को कम समझ रहे हो?", "SHANTI"),
+    ("Waiting for Job / Exam Result", "Mehnat ke baad bhi result ka intezaar khatam nahi ho raha?", "मेहनत के बाद भी रिज़ल्ट का इंतज़ार ख़त्म नहीं हो रहा?", "BHAROSA"),
+    ("Silent Office Burnout", "Kaam karte-karte andar se poori tarah thak chuke ho?", "काम करते-करते अंदर से पूरी तरह थक चुके हो?", "SUKOON"),
+    ("Family Expectation Pressure", "Gharwalon ki umeedon ke neeche dab raha hai mann?", "घरवालों की उम्मीदों के नीचे दब रहा है मन?", "HIMMAT"),
+    ("Money Stress & Unstable Income", "Paison ki chinta ne raat ki neend uda di hai?", "पैसों की चिंता ने रात की नींद उड़ा दी है?", "BARKAT"),
+    ("Trusting Again After Betrayal", "Kisi apne ke dhokhe ke baad bharosa toot gaya hai?", "किसी अपने के धोखे के बाद भरोसा टूट गया है?", "SHANTI"),
+    ("Feeling Left Behind by Friends", "Sab dost aage badh gaye, bas tum wahin atke lagte ho?", "सब दोस्त आगे बढ़ गए, बस तुम वहीं अटके लगते हो?", "WAQT"),
+    ("Starting Something With Zero Support", "Nayi shuruat karni hai, par koi saath nahi de raha?", "नई शुरुआत करनी है, पर कोई साथ नहीं दे रहा?", "SAHAS"),
+    ("Constant Irritability at Home", "Chhoti si baat par ghar mein behes ho jaati hai?", "छोटी सी बात पर घर में बहस हो जाती है?", "SHANTI"),
+    ("Guilt While Resting", "Aaram karne baithte hi ajeeb guilt hone lagta hai?", "आराम करने बैठते ही अजीब गिल्ट होने लगता है?", "SUKOON"),
+    ("Regret Over Past Mistakes", "Purani galtiyan baar-baar yaad aakar tod rahi hain?", "पुरानी ग़लतियाँ बार-बार याद आकर तोड़ रही हैं?", "MAAFI"),
+    ("Sudden Health Worry", "Apni ya kisi apne ki sehat ki chinta sata rahi hai?", "अपनी या किसी अपने की सेहत की चिंता सता रही है?", "AROGYA"),
+    ("Decision Paralysis", "Sahi aur galat ke beech faisla nahi kar paa rahe?", "सही और ग़लत के बीच फ़ैसला नहीं कर पा रहे?", "DISHA"),
+    ("Loneliness in a Crowded Room", "Sabke beech reh kar bhi bilkul akela mehsoos hota hai?", "सबके बीच रहकर भी बिल्कुल अकेला महसूस होता है?", "SAATH"),
+    ("Creative / Study Block", "Paanch minute bhi ek jagah dhyan nahi lagta hai?", "पाँच मिनट भी एक जगह ध्यान नहीं लगता है?", "FOCUS"),
+    ("Fear of Losing Someone", "Kisi apne ko kho dene ka darr mann mein baitha hai?", "किसी अपने को खो देने का डर मन में बैठा है?", "RAKSHA"),
+    ("Unspoken Anger & Resentment", "Baatein dil mein daba kar rakhte-rakhte bhaari lag raha hai?", "बातें दिल में दबाकर रखते-रखते भारी लग रहा है?", "MUKTI"),
+    ("Sudden Bad Luck Streak", "Lag raha hai har sahi kaam bhi galat ho raha hai?", "लग रहा है हर सही काम भी ग़लत हो रहा है?", "KRIPA"),
+    ("Heavy Energy at Home", "Ghar mein aate hi ajeeb bhari-pan aur udaasi lagti hai?", "घर में आते ही अजीब भारीपन और उदासी लगती है?", "SHUDDHI"),
+]
+
+
+def _pick_realtime_problem(seen_problems: set[str] | None = None) -> tuple[str, str, str, str]:
+    seen = seen_problems or set()
+    fresh = [p for p in _REALTIME_PROBLEMS if p[0] not in seen]
+    return _RNG.choice(fresh if fresh else _REALTIME_PROBLEMS)
+
+
 def generate_three_mantra_package(
     topic: str,
     custom_topic: str = "",
@@ -407,12 +437,16 @@ def generate_three_mantra_package(
     used_deities: list[str] | None = None,
     emotion: str = "Auto (Match Problem + Gemini)",
     fast_hook: bool = True,
+    seen_problems: set[str] | None = None,
 ) -> dict[str, str]:
     """Generate 3 distinct mantras/names focused on ONE God per Reel (no repeat combos)."""
     dur = max(20, min(35, int(duration_sec)))
+    rt_prob = None
     if topic.startswith("Auto"):
-        topic = _RNG.choice([t for t in PRESET_TOPICS if not t.startswith("Auto") and t != "Custom Topic..."])
-    label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
+        rt_prob = _pick_realtime_problem(seen_problems)
+        label = rt_prob[0]
+    else:
+        label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
     if not label:
         label = "Inner Peace & Strength"
 
@@ -432,7 +466,9 @@ def generate_three_mantra_package(
     combo_key, items = _RNG.choice(fresh if fresh else combos)
     _RNG.shuffle(items)
 
-    if topic in _HOOK_VARIANTS:
+    if rt_prob is not None:
+        _, hook_en, hook_hi, hook_trigger = rt_prob
+    elif topic in _HOOK_VARIANTS:
         hook_en, hook_hi, hook_trigger = _RNG.choice(_HOOK_VARIANTS[topic])
     else:
         hook_en = f"{label} se pareshan ho?"
@@ -525,8 +561,10 @@ def generate_three_mantra_gemini(
     emotion: str = "Auto (Match Problem + Gemini)",
     model_name: str = "gemini-2.5-flash",
     fast_hook: bool = True,
+    seen_problems: set[str] | None = None,
 ) -> dict[str, str] | None:
-    """Optional live Gemini 3-Mantra generator focused on ONE God per Reel."""
+    """Real-time live Gemini 3-Mantra generator creating unlimited unique daily problems per Reel."""
+    import datetime
     import json
     import os
 
@@ -534,8 +572,19 @@ def generate_three_mantra_gemini(
     if not key:
         return None
     dur = max(20, min(35, int(duration_sec)))
+    now = datetime.datetime.now()
+    day_ctx = now.strftime("%A, %B %d, %Y")
+    nonce = _RNG.randint(100000, 999999)
+    avoid_probs = ", ".join(list(seen_problems or set())[-30:]) or "None yet"
+
     if topic.startswith("Auto"):
-        label = "a fresh, deeply relatable everyday Indian life problem (e.g., overthinking at night, career delay, family pressure, loneliness, self-doubt, money stress, toxic people, inner peace)"
+        label = (
+            "INVENT ONE brand-new, hyper-specific, deeply relatable real-life problem Indians face TODAY "
+            "(beyond generic overthinking/sleep — e.g., family comparison, silent burnout, delayed career break, "
+            "guilt of resting, trust after betrayal, money anxiety, starting alone, unspoken grief, exam freeze, "
+            "toxic relatives, decision paralysis, social media jealousy, fear of aging parents, etc.). "
+            f"Do NOT repeat ANY of these recent problems: {avoid_probs}."
+        )
     else:
         label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
     if not label:
@@ -563,16 +612,18 @@ def generate_three_mantra_gemini(
             else "- 0.0-1.5s sharp 3-4 word pain-point question hook + 1.5-4.0s tease."
         )
         prompt = (
-            f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
+            f"Create ONE completely unique, real-time {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
+            f"Context: {day_ctx} | Freshness Seed: #{nonce}\n"
             f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
             f"{emo_instruction}\n"
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
+            "Write natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
             "Rules:\n"
             f"{hook_rule}\n"
             f"- 3 distinct authentic short mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
             f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment: {chant.title()}.'\n"
-            "Return STRICT JSON with keys: title, hinglish_script (no bracket tags), "
+            "Return STRICT JSON with keys: topic (short 3-6w real-life problem name), title, hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
             "beat_plan (compact 1080x1920 timeline with 0.0s bell + -24dB ambient bed + scene whoosh cues, first visual shift at 0.8s, distinct pose/scene change each beat, locked to x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px boxless captions, final 2.6s Save Card)."
         )
@@ -583,9 +634,9 @@ def generate_three_mantra_gemini(
         data = json.loads(raw)
         if isinstance(data, dict) and data.get("hinglish_script") and data.get("tts_script_hindi"):
             return {
-                "topic": label,
+                "topic": str(data.get("topic") or data.get("title") or label[:50]),
                 "deity": god,
-                "combo_key": f"{god}::ai::{data.get('title', label)}",
+                "combo_key": f"{god}::ai::{data.get('title', nonce)}",
                 "title": str(data.get("title") or f"{god} Ke 3 Mantra: {label}"),
                 "duration_sec": str(dur),
                 "hinglish_script": str(data["hinglish_script"]).strip(),

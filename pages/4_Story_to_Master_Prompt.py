@@ -214,12 +214,13 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
         from analyzer.story_picker import load_done_titles
         seen_tm = set(st.session_state.get("tm_seen_combos", [])) | set(load_done_titles())
+        seen_probs = set(st.session_state.get("tm_seen_problems", []))
         used_gods = list(st.session_state.get("tm_used_deities", []))
         new_pkg = None
         if tm_use_ai and tm_gem_key:
             try:
                 new_pkg = generate_three_mantra_gemini(
-                    tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion, fast_hook=tm_fast_hook
+                    tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion, fast_hook=tm_fast_hook, seen_problems=seen_probs
                 )
             except TypeError:
                 new_pkg = generate_three_mantra_gemini(
@@ -228,17 +229,19 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         if new_pkg is None:
             try:
                 new_pkg = generate_three_mantra_package(
-                    tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook
+                    tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook, seen_problems=seen_probs
                 )
             except TypeError:
                 new_pkg = generate_three_mantra_package(
                     tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion
                 )
         seen_tm.add(new_pkg["combo_key"])
+        seen_probs.add(new_pkg.get("topic", ""))
         if new_pkg["deity"] in used_gods:
             used_gods = []
         used_gods.append(new_pkg["deity"])
         st.session_state["tm_seen_combos"] = list(seen_tm)
+        st.session_state["tm_seen_problems"] = list(seen_probs)
         st.session_state["tm_used_deities"] = used_gods
         st.session_state["tm_package"] = new_pkg
 
