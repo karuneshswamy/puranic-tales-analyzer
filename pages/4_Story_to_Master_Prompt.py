@@ -193,7 +193,12 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     tm_custom = ""
     if tm_topic == "Custom Topic...":
         tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
-    tm_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=35, value=30, step=1, key="tm_dur")
+    tm_dur = st.slider("Target Duration (seconds)", min_value=20, max_value=35, value=24, step=1, key="tm_dur")
+    tm_fast_hook = st.checkbox(
+        "Fast-Hook Mode (<=2s opener, Mantra #1 by 3s + CapCut/IG SFX cues)",
+        value=True,
+        key="tm_fast_hook",
+    )
 
     tm_gem_key = ""
     try:
@@ -213,11 +218,11 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         new_pkg = None
         if tm_use_ai and tm_gem_key:
             new_pkg = generate_three_mantra_gemini(
-                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion
+                tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion, fast_hook=tm_fast_hook
             )
         if new_pkg is None:
             new_pkg = generate_three_mantra_package(
-                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion
+                tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook
             )
         seen_tm.add(new_pkg["combo_key"])
         if new_pkg["deity"] in used_gods:

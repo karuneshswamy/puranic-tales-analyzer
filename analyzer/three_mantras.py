@@ -252,34 +252,34 @@ _DEITY_MANTRAS: dict[str, dict[str, object]] = {
 
 _HOOK_VARIANTS: dict[str, list[tuple[str, str, str]]] = {
     "Overthinking & Restless Mind": [
-        ("Overthinking ruk nahi rahi?", "ओवरथिंकिंग रुक नहीं रही?", "OVERTHINKING"),
-        ("Dimaag band nahi ho raha?", "दिमाग बंद नहीं हो रहा?", "DIMAAG"),
+        ("Raat 2 baje dimag chal raha?", "रात 2 बजे दिमाग चल रहा?", "OVERTHINKING"),
+        ("Overthinking band karni hai?", "ओवरथिंकिंग बंद करनी है?", "BAND"),
         ("Ek hi baat ghoom rahi?", "एक ही बात घूम रही?", "SHANTI"),
     ],
     "Anger & Frustration": [
-        ("Gussa control nahi hota?", "गुस्सा कंट्रोल नहीं होता?", "GUSSA"),
-        ("Baat-baat par chidchidapan hai?", "बात-बात पर चिड़चिड़ापन है?", "SHANTI"),
+        ("Gussa 10 second mein shaant?", "गुस्सा 10 सेकंड में शांत?", "GUSSA"),
+        ("Chhoti baat par phat jaate?", "छोटी बात पर फट जाते?", "SHANTI"),
         ("Krodh se pachtana padta hai?", "क्रोध से पछताना पड़ता है?", "KRODH"),
     ],
     "Fear & Anxiety": [
-        ("Anjaan darr sata raha?", "अनजान डर सता रहा?", "DARR"),
-        ("Dil ajeeb ghabra raha hai?", "दिल अजीब घबरा रहा है?", "SAHAS"),
+        ("Kal ki chinta sata rahi?", "कल की चिंता सता रही?", "DARR"),
+        ("Dil achanak ghabra jaata?", "दिल अचानक घबरा जाता?", "SAHAS"),
         ("Har faisle se darr lagta?", "हर फ़ैसले से डर लगता?", "NIDAR"),
     ],
     "Focus & Success": [
-        ("Mehnat ka fal ruk raha?", "मेहनत का फल रुक रहा?", "SUCCESS"),
-        ("Kaam mein focus nahi lagta?", "काम में फ़ोकस नहीं लगता?", "FOCUS"),
-        ("Shuruat se pehle atak rahe?", "शुरुआत से पहले अटक रहे?", "JEET"),
+        ("Mehnat ke baad bhi zero?", "मेहनत के बाद भी ज़ीरो?", "SUCCESS"),
+        ("5 minute bhi focus nahi?", "5 मिनट भी फ़ोकस नहीं?", "FOCUS"),
+        ("Kaam shuru hote hi atakta?", "काम शुरू होते ही अटकता?", "JEET"),
     ],
     "Deep Sleep (Neend)": [
-        ("Raat bhar neend nahi aati?", "रात भर नींद नहीं आती?", "NEEND"),
-        ("Sone se pehle bechaini hai?", "सोने से पहले बेचैनी है?", "SUKOON"),
-        ("Aankhein thaki, dimag jaaga?", "आँखें थकी, दिमाग जागा?", "SHANTI"),
+        ("Raat 2 baje neend khulti?", "रात 2 बजे नींद खुलती?", "NEEND"),
+        ("Aankhein thaki, dimag jaaga?", "आँखें थकी, दिमाग जागा?", "SUKOON"),
+        ("Turant gehri neend chahiye?", "तुरंत गहरी नींद चाहिए?", "SHANTI"),
     ],
     "Negative Energy Protection": [
-        ("Aas-paas negative urja hai?", "आस-पास नेगेटिव ऊर्जा है?", "NEGATIVE"),
-        ("Ghar mein bhari-pan lagta hai?", "घर में भारीपन लगता है?", "RAKSHA"),
-        ("Kisi ki buri nazar lag rahi?", "किसी की बुरी नज़र लग रही?", "KAVACH"),
+        ("Ghar mein achanak bhari-pan?", "घर में अचानक भारीपन?", "NEGATIVE"),
+        ("Kisi ki buri nazar lagi?", "किसी की बुरी नज़र लगी?", "KAVACH"),
+        ("Man bina wajah udaas hai?", "मन बिना वजह उदास है?", "RAKSHA"),
     ],
 }
 
@@ -401,14 +401,15 @@ def _choose_emotion(selected: str, topic: str = "") -> tuple[str, str, str, str,
 def generate_three_mantra_package(
     topic: str,
     custom_topic: str = "",
-    duration_sec: int = 30,
+    duration_sec: int = 24,
     seen_combos: set[str] | None = None,
     deity: str = "Auto-Rotate (All Gods)",
     used_deities: list[str] | None = None,
     emotion: str = "Auto (Match Problem + Gemini)",
+    fast_hook: bool = True,
 ) -> dict[str, str]:
     """Generate 3 distinct mantras/names focused on ONE God per Reel (no repeat combos)."""
-    dur = max(25, min(35, int(duration_sec)))
+    dur = max(20, min(35, int(duration_sec)))
     if topic.startswith("Auto"):
         topic = _RNG.choice([t for t in PRESET_TOPICS if not t.startswith("Auto") and t != "Custom Topic..."])
     label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
@@ -447,40 +448,55 @@ def generate_three_mantra_package(
     god_en, god_hi = _respect(god)
     emo_key, emo_en, emo_hi, share_en, share_hi = _choose_emotion(emotion, topic)
 
-    hinglish_script = (
-        f"{hook_en} {emo_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
-        f"Pehla: {m1_en}. Yeh {b1_en}.\n\n"
-        f"Doosra: {m2_en}. Yeh {b2_en}.\n\n"
-        f"Teesra: {m3_en}. Yeh {b3_en}.\n\n"
-        f"Ise abhi save karo. {share_en} Aur aise hi mantras ke liye puranic tales ko follow karo. Comment mein likho: {chant.title()}."
-    )
+    if fast_hook:
+        hinglish_script = (
+            f"{hook_en} {god_en} ke yeh 3 mantra.\n\n"
+            f"Pehla: {m1_en}. Yeh {b1_en}.\n\n"
+            f"Doosra: {m2_en}. Yeh {b2_en}.\n\n"
+            f"Teesra: {m3_en}. Yeh {b3_en}.\n\n"
+            f"Save karo. {share_en} Comment: {chant.title()}."
+        )
+        tts_script_hindi = (
+            f"[urgent, intriguing] {hook_hi}... {god_hi} के ये 3 मंत्र।\n\n"
+            f"[calm, steady] पहला... {m1_hi}... यह {b1_hi}...\n\n"
+            f"[calm, steady] दूसरा... {m2_hi}... यह {b2_hi}...\n\n"
+            f"[firm, powerful] तीसरा... {m3_hi}... यह {b3_hi}...\n\n"
+            f"[warm, reverent] सेव करो... {share_hi} कमेंट में लिखो, {chant_hi}।"
+        )
+    else:
+        hinglish_script = (
+            f"{hook_en} {emo_en} Toh {god_en} ke yeh 3 shaktishali mantra roz yaad rakhna — {tease_en}.\n\n"
+            f"Pehla: {m1_en}. Yeh {b1_en}.\n\n"
+            f"Doosra: {m2_en}. Yeh {b2_en}.\n\n"
+            f"Teesra: {m3_en}. Yeh {b3_en}.\n\n"
+            f"Ise abhi save karo. {share_en} Aur aise hi mantras ke liye puranic tales ko follow karo. Comment mein likho: {chant.title()}."
+        )
+        tts_script_hindi = (
+            f"[urgent, intriguing] {hook_hi}... [warm, reverent] {emo_hi}... तो {god_hi} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
+            f"{tease_hi}...\n\n"
+            f"[calm, steady] पहला... {m1_hi}... यह {b1_hi}...\n\n"
+            f"[calm, steady] दूसरा... {m2_hi}... यह {b2_hi}...\n\n"
+            f"[firm, powerful] तीसरा... {m3_hi}... यह {b3_hi}...\n\n"
+            f"[warm, reverent] इसे अभी सेव करो... {share_hi}... और ऐसे ही मंत्रों के लिए पुराणिक टेल्स को फ़ॉलो करो... कमेंट में लिखो, {chant_hi}।"
+        )
 
-    tts_script_hindi = (
-        f"[urgent, intriguing] {hook_hi}... [warm, reverent] {emo_hi}... तो {god_hi} के ये तीन शक्तिशाली मंत्र रोज़ याद रखना... "
-        f"{tease_hi}...\n\n"
-        f"[calm, steady] पहला... {m1_hi}... यह {b1_hi}...\n\n"
-        f"[calm, steady] दूसरा... {m2_hi}... यह {b2_hi}...\n\n"
-        f"[firm, powerful] तीसरा... {m3_hi}... यह {b3_hi}...\n\n"
-        f"[warm, reverent] इसे अभी सेव करो... {share_hi}... और ऐसे ही मंत्रों के लिए पुराणिक टेल्स को फ़ॉलो करो... कमेंट में लिखो, {chant_hi}।"
-    )
-
-    t_save = round(dur - 2.8, 1)
-    t_b2 = round(dur * 0.25, 1)
-    t_b3 = round(dur * 0.48, 1)
-    t_b4 = round(dur * 0.70, 1)
+    t_save = round(dur - 2.6, 1)
+    t_b2 = round(dur * (0.14 if fast_hook else 0.25), 1)
+    t_b3 = round(dur * (0.41 if fast_hook else 0.48), 1)
+    t_b4 = round(dur * (0.67 if fast_hook else 0.70), 1)
     hook_words = " ".join(hook_en.upper().split()[:4])
 
     beat_plan = (
-        f"# 3 Mantras — {god} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS)\n"
+        f"# 3 Mantras — {god} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS | {'FAST-HOOK' if fast_hook else 'STANDARD'})\n"
         f"- Focus Deity: **`[{god.upper()}]` ONLY** (consistent face, crown, halo & palette — **change camera angle, pose & scene EVERY beat**, never static!).\n"
-        f"- Layout Locks: Top-safe hook `x=540px, y=260–420px` (1 `#F5D061` trigger word: `{hook_trigger}`) | "
-        f"Clear center stage `y=420–1260px` | Lower-safe boxless captions `x=540px, y=1280–1420px` | Watermark `x=895px, y=1465px`.\n"
-        f"- `0.0–1.5s` (Hook — Close-Up Scene): Large backlit chest-up `{god}` close-up (`1.22x`), Cosmic Navy starfield + astrolabe halo, direct soulful gaze, subtle nod (`±2°`).\n"
-        f"- `1.5–4.0s` (Tease — Waist-Up Angle): Pull back to waist-up `3/4` angle (`1.06x`), rolling horizon clouds + glowing dust blooming; caption `{tease_en.upper()}`.\n"
-        f"- `4.0–{t_b2:.1f}s` (Scene Change #1): Subtle gold wipe (`<=0.25` peak) into **Moonlit Sacred Temple/Water Silhouette** with drifting low mist.\n"
-        f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03 — Full-Body + Blessing Pose): Wide hero on lotus pedestal + **expanding golden water ripples**; right hand rotates into *Abhaya mudra* (feathered `#F5D061` aura), left arm draws signature prop cleanly.\n"
-        f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03 — `3/4` Profile + Cloud Realm Scene): **Switch scene** to elevated twilight cloud deck + distant mountain silhouettes; `{god}` turns **`3/4` side profile** (`head ±14°`, angled shoulders, `1.12x` push-in), opposite arm performs signature gesture/prop action with flowing wavy ribbons behind.\n"
-        f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03 — Sunrise Horizon + Open Blessing Pose): **Switch scene** to warm **golden-amber sunrise horizon** (soft rays `<=0.16` + **cascading golden petals/embers**); pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s) with radiant serene smile.\n"
+        f"- Audio Texture Cues (add in CapCut/IG): `0.00s` soft temple bell (`-14 dB`) | `0.00–{dur:.1f}s` Tanpura/Om ambient bed (`-24 dB`) | `{t_b2:.1f}s` / `{t_b3:.1f}s` / `{t_b4:.1f}s` airy whoosh (`-18 dB`).\n"
+        f"- Layout Locks: Top-safe hook `x=540px, y=260–380px` (`52–60px` bold, 1 `#F5D061` trigger word: `{hook_trigger}`) | "
+        f"Clear center stage `y=420–1260px` | Lower-safe boxless captions `x=540px, y=1300–1380px` | Watermark `x=895px, y=1465px`.\n"
+        f"- `0.0–0.8s` (Hook — Instant Close-Up): Large backlit chest-up `{god}` close-up (`1.22x`), Cosmic Navy starfield + astrolabe halo, direct soulful gaze, hook `100%` opacity on Frame 0.\n"
+        f"- `0.8–{t_b2:.1f}s` (Early Pattern Interrupt): Quick subtle zoom-in + halo pulse at **`0.8s`** (`1.06x` `3/4` angle) to lock attention before swipe decision.\n"
+        f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03 — Moonlit Temple + Blessing Pose): Drop Mantra #1 by `~3s`! Full-body on lotus pedestal + **expanding golden water ripples**; right hand rotates into *Abhaya mudra* (feathered `#F5D061` aura).\n"
+        f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03 — `3/4` Profile + Cloud Realm Scene): **Switch scene** to twilight cloud deck + distant mountains; `{god}` turns **`3/4` side profile** (`head ±14°`, `1.12x` push-in), opposite arm performs signature prop action with flowing wavy ribbons behind.\n"
+        f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03 — Sunrise Horizon + Open Blessing Pose): **Switch scene** to warm **golden-amber sunrise horizon** (soft rays `<=0.16` + **cascading golden petals/embers**); pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s).\n"
         f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim glowing scene to **`opacity: 0.28–0.35`** over `0.20s` FIRST (warm halo still visible), reveal translucent 3-row card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
     )
 
@@ -508,6 +524,7 @@ def generate_three_mantra_gemini(
     seen_combos: set[str] | None = None,
     emotion: str = "Auto (Match Problem + Gemini)",
     model_name: str = "gemini-2.5-flash",
+    fast_hook: bool = True,
 ) -> dict[str, str] | None:
     """Optional live Gemini 3-Mantra generator focused on ONE God per Reel."""
     import json
@@ -516,7 +533,7 @@ def generate_three_mantra_gemini(
     key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
     if not key:
         return None
-    dur = max(25, min(35, int(duration_sec)))
+    dur = max(20, min(35, int(duration_sec)))
     if topic.startswith("Auto"):
         label = "a fresh, deeply relatable everyday Indian life problem (e.g., overthinking at night, career delay, family pressure, loneliness, self-doubt, money stress, toxic people, inner peace)"
     else:
@@ -540,6 +557,11 @@ def generate_three_mantra_gemini(
             if emotion.startswith("Auto")
             else f"Emotional Micro-Story Theme: {emo_key} (e.g., '{emo_en}' and personal share trigger like '{share_en}')."
         )
+        hook_rule = (
+            "- ULTRA-FAST <=2.0s HOOK (NO slow intro, NO long tease): Open with a hyper-specific 3-5 word curiosity question + deity name, and DROP Mantra #1 by 3.0s! Target 48-62 words total for >95% completion."
+            if fast_hook
+            else "- 0.0-1.5s sharp 3-4 word pain-point question hook + 1.5-4.0s tease."
+        )
         prompt = (
             f"Create ONE fresh {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
             f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
@@ -547,13 +569,12 @@ def generate_three_mantra_gemini(
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Rules:\n"
-            "- 0.0-1.5s sharp 3-4 word pain-point question hook.\n"
-            "- 1.5-4.0s tease ('aur teesra wala sabse shaktishali hai' or similar).\n"
-            f"- 3 distinct authentic short mantras/names of {god} ONLY with a 1-line real-life benefit each.\n"
-            f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment mein likho: {chant.title()}.'\n"
-            "Return STRICT JSON with keys: title, hinglish_script (65-85 words, no bracket tags), "
+            f"{hook_rule}\n"
+            f"- 3 distinct authentic short mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
+            f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment: {chant.title()}.'\n"
+            "Return STRICT JSON with keys: title, hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
-            "beat_plan (compact 1080x1920 timeline locked to x=540px, y=260-420px hook, y=420-1260px clear center, y=1280-1420px captions, final 2.8s Save Card)."
+            "beat_plan (compact 1080x1920 timeline with 0.0s bell + -24dB ambient bed + scene whoosh cues, first visual shift at 0.8s, distinct pose/scene change each beat, locked to x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px boxless captions, final 2.6s Save Card)."
         )
         resp = client.models.generate_content(model=model_name, contents=prompt)
         raw = (resp.text or "").strip().strip("`")
