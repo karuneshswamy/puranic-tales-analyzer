@@ -252,34 +252,34 @@ _DEITY_MANTRAS: dict[str, dict[str, object]] = {
 
 _HOOK_VARIANTS: dict[str, list[tuple[str, str, str]]] = {
     "Overthinking & Restless Mind": [
-        ("Raat 2 baje dimag chal raha?", "रात 2 बजे दिमाग चल रहा?", "OVERTHINKING"),
-        ("Overthinking band karni hai?", "ओवरथिंकिंग बंद करनी है?", "BAND"),
-        ("Ek hi baat ghoom rahi?", "एक ही बात घूम रही?", "SHANTI"),
+        ("Raat 2 baje dimag chal raha hai?", "रात 2 बजे दिमाग चल रहा है?", "OVERTHINKING"),
+        ("Overthinking band nahi ho rahi hai?", "ओवरथिंकिंग बंद नहीं हो रही है?", "BAND"),
+        ("Ek hi baat baar-baar ghoom rahi hai?", "एक ही बात बार-बार घूम रही है?", "SHANTI"),
     ],
     "Anger & Frustration": [
-        ("Gussa 10 second mein shaant?", "गुस्सा 10 सेकंड में शांत?", "GUSSA"),
-        ("Chhoti baat par phat jaate?", "छोटी बात पर फट जाते?", "SHANTI"),
-        ("Krodh se pachtana padta hai?", "क्रोध से पछताना पड़ता है?", "KRODH"),
+        ("Gussa turant shaant kaise karein?", "गुस्सा तुरंत शांत कैसे करें?", "GUSSA"),
+        ("Chhoti baat par gussa aa jaata hai?", "छोटी बात पर गुस्सा आ जाता है?", "SHANTI"),
+        ("Krodh ke baad pachtana padta hai?", "क्रोध के बाद पछताना पड़ता है?", "KRODH"),
     ],
     "Fear & Anxiety": [
-        ("Kal ki chinta sata rahi?", "कल की चिंता सता रही?", "DARR"),
-        ("Dil achanak ghabra jaata?", "दिल अचानक घबरा जाता?", "SAHAS"),
-        ("Har faisle se darr lagta?", "हर फ़ैसले से डर लगता?", "NIDAR"),
+        ("Kal ki chinta sata rahi hai?", "कल की चिंता सता रही है?", "DARR"),
+        ("Dil achanak ghabra jaata hai?", "दिल अचानक घबरा जाता है?", "SAHAS"),
+        ("Har faisle se darr lagta hai?", "हर फ़ैसले से डर लगता है?", "NIDAR"),
     ],
     "Focus & Success": [
-        ("Mehnat ke baad bhi zero?", "मेहनत के बाद भी ज़ीरो?", "SUCCESS"),
-        ("5 minute bhi focus nahi?", "5 मिनट भी फ़ोकस नहीं?", "FOCUS"),
-        ("Kaam shuru hote hi atakta?", "काम शुरू होते ही अटकता?", "JEET"),
+        ("Mehnat ke baad bhi fal nahi mil raha?", "मेहनत के बाद भी फल नहीं मिल रहा?", "SUCCESS"),
+        ("Paanch minute bhi focus nahi hota?", "पाँच मिनट भी फ़ोकस नहीं होता?", "FOCUS"),
+        ("Har kaam beech mein atak jaata hai?", "हर काम बीच में अटक जाता है?", "JEET"),
     ],
     "Deep Sleep (Neend)": [
-        ("Raat 2 baje neend khulti?", "रात 2 बजे नींद खुलती?", "NEEND"),
-        ("Aankhein thaki, dimag jaaga?", "आँखें थकी, दिमाग जागा?", "SUKOON"),
-        ("Turant gehri neend chahiye?", "तुरंत गहरी नींद चाहिए?", "SHANTI"),
+        ("Raat 2 baje neend khul jaati hai?", "रात 2 बजे नींद खुल जाती है?", "NEEND"),
+        ("Aankhein thaki hain, par dimag jaag raha hai?", "आँखें थकी हैं, पर दिमाग जाग रहा है?", "SUKOON"),
+        ("Raat ko gehri neend nahi aati hai?", "रात को गहरी नींद नहीं आती है?", "SHANTI"),
     ],
     "Negative Energy Protection": [
-        ("Ghar mein achanak bhari-pan?", "घर में अचानक भारीपन?", "NEGATIVE"),
-        ("Kisi ki buri nazar lagi?", "किसी की बुरी नज़र लगी?", "KAVACH"),
-        ("Man bina wajah udaas hai?", "मन बिना वजह उदास है?", "RAKSHA"),
+        ("Ghar mein ajeeb bhari-pan lagta hai?", "घर में अजीब भारीपन लगता है?", "NEGATIVE"),
+        ("Lagta hai kisi ki buri nazar lagi hai?", "लगता है किसी की बुरी नज़र लगी है?", "KAVACH"),
+        ("Mann bina wajah udaas rehta hai?", "मन बिना वजह उदास रहता है?", "RAKSHA"),
     ],
 }
 
