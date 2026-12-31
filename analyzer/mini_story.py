@@ -344,10 +344,18 @@ def generate_mini_story_gemini(
             "nerve (string), title (4-7 words), hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )
-        candidates = [model_name]
-        for fb in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
-            if fb not in candidates:
-                candidates.append(fb)
+        from analyzer.story_generator import _list_available_gemini_models
+
+        candidates: list[str] = []
+        for m_init in (model_name, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            if m_init and m_init not in candidates:
+                candidates.append(m_init)
+        try:
+            for dm in _list_available_gemini_models(client):
+                if dm not in candidates:
+                    candidates.append(dm)
+        except Exception:
+            pass
 
         resp = None
         for m in candidates:
@@ -362,6 +370,7 @@ def generate_mini_story_gemini(
                     ),
                 )
                 if resp and (resp.text or "").strip():
+                    _LAST_GEMINI_ERROR = ""
                     break
             except Exception as exc:
                 _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]

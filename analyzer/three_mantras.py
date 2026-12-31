@@ -577,6 +577,8 @@ def generate_three_mantra_gemini(
     seen_problems: set[str] | None = None,
 ) -> dict[str, str] | None:
     """Real-time live Gemini 3-Mantra generator creating unlimited unique daily problems per Reel."""
+    global _LAST_GEMINI_ERROR
+    _LAST_GEMINI_ERROR = ""
     import datetime
     import json
     import os
@@ -642,7 +644,32 @@ def generate_three_mantra_gemini(
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
             "beat_plan (compact 1080x1920 timeline with 0.0s bell + -24dB ambient bed + scene whoosh cues, first visual shift at 0.8s, distinct pose/scene change each beat, locked to x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px boxless captions, final 2.6s Save Card)."
         )
-        resp = client.models.generate_content(model=model_name, contents=prompt)
+        from analyzer.story_generator import _list_available_gemini_models
+
+        candidates: list[str] = []
+        for m_init in (model_name, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            if m_init and m_init not in candidates:
+                candidates.append(m_init)
+        try:
+            for dm in _list_available_gemini_models(client):
+                if dm not in candidates:
+                    candidates.append(dm)
+        except Exception:
+            pass
+
+        resp = None
+        for m in candidates:
+            try:
+                resp = client.models.generate_content(model=m, contents=prompt)
+                if resp and (resp.text or "").strip():
+                    _LAST_GEMINI_ERROR = ""
+                    break
+            except Exception as exc:
+                _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
+                resp = None
+                continue
+        if resp is None:
+            return None
         raw = (resp.text or "").strip().strip("`")
         if raw.lower().startswith("json"):
             raw = raw[4:].strip()
@@ -660,7 +687,6 @@ def generate_three_mantra_gemini(
                 "source": "gemini_ai",
             }
     except Exception as exc:
-        global _LAST_GEMINI_ERROR
         _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
         return None
     return None
