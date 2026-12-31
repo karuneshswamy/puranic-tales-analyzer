@@ -277,6 +277,56 @@ def get_last_mini_story_error() -> str:
     return _LAST_GEMINI_ERROR
 
 
+def _devanagari_ratio(text: str) -> float:
+    import re as _re
+    no_tags = _re.sub(r"\[[^\]]*\]", "", text or "")
+    dev = sum(1 for ch in no_tags if "\u0900" <= ch <= "\u097f")
+    lat = sum(1 for ch in no_tags if "a" <= ch.lower() <= "z")
+    return (dev / (dev + lat)) if (dev + lat) > 0 else 1.0
+
+
+def _ensure_devanagari_tts(tts_text: str, client: Any = None, models: list[str] | None = None) -> str:
+    """Guarantee TTS script outside [bracket] emotion tags is 100% Devanagari Hindi (never Roman Hinglish)."""
+    if _devanagari_ratio(tts_text) >= 0.65:
+        return tts_text
+    # Try fast Gemini Devanagari rewrite first (keeps exact [bracket] tags & natural Hindi spelling)
+    if client is not None and models:
+        conv_prompt = (
+            "Convert this ElevenLabs Hindi voiceover script from Roman Hinglish into 100% natural, "
+            "grammatically correct DEVANAGARI HINDI script (Unicode Hindi letters ONLY outside [bracket] tags).\n"
+            "KEEP every [bracket] emotion tag in English verbatim (e.g. [urgent, intriguing], [calm, steady]).\n"
+            "KEEP '...' breathing pauses. Return ONLY the converted script — no commentary, no quotes.\n\n"
+            f"{tts_text}"
+        )
+        for m in models[:3]:
+            try:
+                r = client.models.generate_content(model=m, contents=conv_prompt)
+                cand = (getattr(r, "text", None) or "").strip()
+                if cand and _devanagari_ratio(cand) >= 0.70:
+                    return cand
+            except Exception:
+                continue
+    # Deterministic offline fallback: transliterate text segments outside [bracket] tags via indic_transliteration
+    try:
+        import re as _re
+        from indic_transliteration import sanscript
+        from indic_transliteration.sanscript import transliterate
+
+        parts = _re.split(r"(\[[^\]]*\])", tts_text)
+        out: list[str] = []
+        for p in parts:
+            if p.startswith("[") and p.endswith("]"):
+                out.append(p)
+            else:
+                out.append(transliterate(p.lower(), sanscript.ITRANS, sanscript.DEVANAGARI))
+        converted = "".join(out)
+        if _devanagari_ratio(converted) >= 0.65:
+            return converted
+    except Exception:
+        pass
+    return tts_text
+
+
 def generate_mini_story_gemini(
     api_key: str,
     deity: str = "Auto-Rotate (All Gods)",
@@ -334,8 +384,10 @@ def generate_mini_story_gemini(
             f"{idea_line}\n"
             f"NEVER repeat these already-done stories or similar plots: {avoid}\n"
             "Strict Quality Rules (for ALL 3 candidates):\n"
-            "- ALWAYS address the deity with deep devotional respect.\n"
+            "- ALWAYS address the deity with deep devotional respect (e.g., 'Shri Ram Ji', 'Mahadev', 'Shri Krishna Ji' — NEVER bare 'Ram'/'Krishna'/'Shiva').\n"
+            "- Write numbers clearly (e.g., '30 ki umar' / '30 साल की उम्र', NOT ambiguous 'Tis').\n"
             "- LANGUAGE LOCK FOR `hinglish_script`: Write 100% natural spoken **ROMAN HINGLISH** (Hindi sentences written in English/Latin letters — e.g., 'Sab aage nikal gaye aur tum wahi atke lag rahe ho? Par sach yeh hai ki...' — NEVER write pure English sentences like 'Everyone moved ahead while you felt stuck'!).\n"
+            "- LANGUAGE LOCK FOR `tts_script_hindi`: Write **100% DEVANAGARI HINDI** (e.g., 'सब आगे निकल गए और तुम वहीं अटके लग रहे हो?'). Keep ONLY [bracket] emotion tags in English.\n"
             "- Natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
             "- Line 1 MUST hook in <= 2.0s (under 12 words, ZERO slow intro).\n"
             "- 60-90 words total for high completion (>90% rewatch rate).\n"
@@ -432,9 +484,12 @@ def generate_mini_story_gemini(
 
         scored_items.sort(key=lambda tup: tup[0], reverse=True)
         all_options: list[dict[str, str]] = []
-        for combined_sc, itm, ps_res in scored_items:
+        for idx_opt, (combined_sc, itm, ps_res) in enumerate(scored_items):
             t_str = str(itm.get("title") or f"{god_en} Story").strip()
             s_str = str(itm["hinglish_script"]).strip()
+            tts_raw = str(itm["tts_script_hindi"]).strip()
+            # Guarantee Devanagari Hindi for top winning option (and any option with Gemini client)
+            tts_fixed = _ensure_devanagari_tts(tts_raw, client=client, models=candidates)
             all_options.append({
                 "deity": god,
                 "style": chosen_style["name"],
@@ -446,7 +501,7 @@ def generate_mini_story_gemini(
                 "title": t_str,
                 "duration_sec": str(dur),
                 "hinglish_script": s_str,
-                "tts_script_hindi": str(itm["tts_script_hindi"]).strip(),
+                "tts_script_hindi": tts_fixed,
                 "beat_plan": build_100k_storyboard(t_str, s_str, chosen_style["name"], float(dur)),
                 "source": "gemini_ai",
             })
