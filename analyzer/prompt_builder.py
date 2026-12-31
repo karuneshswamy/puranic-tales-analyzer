@@ -433,10 +433,27 @@ def optimize_master_prompt_with_gemini(
         head_part = prompt_text
         srt_suffix = ""
 
-    # Drop redundant appended Style Reference doc (saves ~2,000 tokens immediately)
-    style_marker = "\n\n---\n\n# "
-    if style_marker in head_part and "Style Reference" in head_part.split(style_marker, 1)[1][:120]:
-        head_part = head_part.split(style_marker, 1)[0]
+    # Drop redundant appended Style Reference doc (saves ~2,000 tokens & stops conflicting old rules)
+    for _s_marker in (
+        "\n\n---\n\n# Puranic Tales — Visual, Character Craft & Animation Reference",
+        "\n\n---\n\n# ",
+    ):
+        if _s_marker in head_part:
+            _after = head_part.split(_s_marker, 1)[1][:160]
+            if "Style Reference" in _after or "Visual, Character Craft" in _after or _s_marker.endswith("Reference"):
+                head_part = head_part.split(_s_marker, 1)[0]
+                break
+    # Also strip if the reference block somehow landed AFTER the SRT inside srt_suffix
+    if srt_suffix:
+        for _s_marker in (
+            "\n\n---\n\n# Puranic Tales — Visual, Character Craft & Animation Reference",
+            "\n\n---\n\n# ",
+        ):
+            if _s_marker in srt_suffix:
+                _after = srt_suffix.split(_s_marker, 1)[1][:160]
+                if "Style Reference" in _after or "Visual, Character Craft" in _after or _s_marker.endswith("Reference"):
+                    srt_suffix = srt_suffix.split(_s_marker, 1)[0].rstrip()
+                    break
 
     sys_instruction = (
         "You are a precision prompt compressor for @puranic._tales Claude 2D video specs.\n"
