@@ -611,13 +611,22 @@ with st.expander("Optional Extra Inputs (Title, Duration, Scene Beats / Characte
         height=100,
         placeholder="e.g., Custom props, lighting cues, or timestamped beats...",
     )
-    beat_plan_input = st.text_area(
-        "Optional Visual Beat Plan (line-anchored, no ElevenLabs tags)",
-        height=180,
-        placeholder="Beat 1 (Hook | line cue): ...",
-        key="p4_beat_plan",
+    include_beat_plan = st.checkbox(
+        "Include Visual Beat Map directions (optional — uncheck to let Claude direct scenes freely)",
+        value=False,
+        key="p4_include_beat_plan",
     )
-    st.caption("Optional. Anchor beats to script lines instead of fixed seconds — actual SRT timestamps always take precedence.")
+    beat_plan_input = ""
+    if include_beat_plan:
+        beat_plan_input = st.text_area(
+            "Optional Visual Beat Plan (line-anchored, no ElevenLabs tags)",
+            height=180,
+            placeholder="Beat 1 (Hook | line cue): ...",
+            key="p4_beat_plan",
+        )
+        st.caption("Anchor beats to script lines instead of fixed seconds — actual SRT timestamps always take precedence.")
+    else:
+        st.caption("Claude will direct shot variety, camera angles & visual metaphors freely (best creative output!).")
 
 @st.cache_data(show_spinner=False)
 def _load_scriptwriter_prompt() -> str:
@@ -932,7 +941,11 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             .replace("{story_script}", cleaned_script)
             .strip()
         )
-        synced_beat_plan = sync_beat_plan_to_audio(beat_plan_input, active_dur, srt_cues_active) if beat_plan_input.strip() else ""
+        synced_beat_plan = (
+            sync_beat_plan_to_audio(beat_plan_input, active_dur, srt_cues_active)
+            if (include_beat_plan and beat_plan_input.strip())
+            else ""
+        )
         try:
             prompt_text = inject_visual_beat_plan(prompt_text, reel_mode, synced_beat_plan, allow_mantra=True)
         except TypeError:
