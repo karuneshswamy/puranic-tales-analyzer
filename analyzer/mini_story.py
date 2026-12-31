@@ -10,10 +10,12 @@ from typing import Any
 
 from analyzer.psychology_engine import (
     PSYCHOLOGY_RULES_BLOCK,
+    pick_multiple_triggers,
     pick_opening_angle,
     pick_psychology_trigger,
+    score_human_psychology,
 )
-from analyzer.storyboard_100k import build_100k_storyboard
+from analyzer.storyboard_100k import build_100k_storyboard, score_viral_hook
 from analyzer.story_styles import STORY_STYLES
 from analyzer.three_mantras import DEITY_OPTIONS, _respect
 
@@ -183,37 +185,39 @@ def generate_mini_story_gemini(
     avoid = ", ".join(list(seen_titles or set())[-40:]) or "None yet"
     day_ctx = datetime.datetime.now().strftime("%A, %B %d, %Y")
     nonce = _RNG.randint(100000, 999999)
-    psych = pick_psychology_trigger()
-    opening_angle = pick_opening_angle()
+    nerves = pick_multiple_triggers(3)
+    angles = [pick_opening_angle() for _ in range(3)]
     idea_line = (
         f"User Idea / Theme: {custom_idea.strip()}"
         if custom_idea.strip()
-        else "Pick a genuinely surprising, rarely-told Puranic episode, sage, minor character, or forgotten dialogue — NOT the top-5 mainstream stories."
+        else "Pick 3 genuinely DIFFERENT, surprising, rarely-told Puranic episodes, sages, minor characters, or forgotten dialogues — NOT mainstream top-5 stories."
     )
 
-    last_err = ""
     try:
         from google import genai
         from google.genai import types
 
         client = genai.Client(api_key=key)
         prompt = (
-            f"Write ONE completely original, psychologically gripping {dur}s Instagram Reel MINI STORY for @puranic._tales centered on {god_en} ({god_hi}).\n"
+            f"Write 3 completely different, original, psychologically gripping {dur}s Instagram Reel MINI STORIES "
+            f"for @puranic._tales centered on {god_en} ({god_hi}).\n"
             f"Context: {day_ctx} | Seed #{nonce}\n"
             f"Style: {chosen_style['name']} — {chosen_style['hook_rule']} (Tone: {chosen_style['tone']})\n"
-            f"Target Emotional Nerve: {psych['name']} — {psych['feeling']}\n"
-            f"Mandatory Opening Angle: {opening_angle}\n"
+            f"Candidate 1 Nerve: {nerves[0]['name']} — {nerves[0]['feeling']} | Opening: {angles[0]}\n"
+            f"Candidate 2 Nerve: {nerves[1]['name']} — {nerves[1]['feeling']} | Opening: {angles[1]}\n"
+            f"Candidate 3 Nerve: {nerves[2]['name']} — {nerves[2]['feeling']} | Opening: {angles[2]}\n"
             f"{PSYCHOLOGY_RULES_BLOCK}\n"
             f"{idea_line}\n"
             f"NEVER repeat these already-done stories or similar plots: {avoid}\n"
-            "Strict Quality Rules:\n"
+            "Strict Quality Rules (for ALL 3 candidates):\n"
             "- ALWAYS address the deity with deep devotional respect.\n"
             "- Natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
             "- Line 1 MUST hook in <= 2.0s (under 12 words, ZERO slow intro).\n"
             "- 60-90 words total for high completion (>90% rewatch rate).\n"
             "- Spell '@puranic._tales' as 'puranic tales' in spoken text.\n"
-            f"- End with a specific DM-share trigger ('{psych['share_cue']}') or lingering mirror question + 'Comment: {chant}.'\n"
-            "Return STRICT JSON with keys: title (4-7 words), hinglish_script (no bracket tags), "
+            f"- End each with a specific DM-share trigger or lingering mirror question + 'Comment: {chant}.'\n"
+            "Return STRICT JSON with key 'candidates': a list of 3 objects, each having keys: "
+            "nerve (string), title (4-7 words), hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )
         candidates = [model_name]
@@ -235,8 +239,7 @@ def generate_mini_story_gemini(
                 )
                 if resp and (resp.text or "").strip():
                     break
-            except Exception as exc:
-                last_err = str(exc).splitlines()[0][:100]
+            except Exception:
                 resp = None
                 continue
 
@@ -246,22 +249,49 @@ def generate_mini_story_gemini(
         raw = (resp.text or "").strip().strip("`")
         if raw.lower().startswith("json"):
             raw = raw[4:].strip()
-        data = json.loads(raw)
-        if isinstance(data, dict) and data.get("hinglish_script") and data.get("tts_script_hindi"):
-            title = str(data.get("title") or f"{god_en} Story").strip()
-            script = str(data["hinglish_script"]).strip()
-            sb = build_100k_storyboard(title, script, chosen_style["name"], float(dur))
-            return {
-                "deity": god,
-                "style": chosen_style["name"],
-                "psych_trigger": psych["name"],
-                "title": title,
-                "duration_sec": str(dur),
-                "hinglish_script": script,
-                "tts_script_hindi": str(data["tts_script_hindi"]).strip(),
-                "beat_plan": sb,
-                "source": "gemini_ai",
-            }
+        parsed = json.loads(raw)
+
+        items: list[dict[str, Any]] = []
+        if isinstance(parsed, dict) and isinstance(parsed.get("candidates"), list):
+            items = [x for x in parsed["candidates"] if isinstance(x, dict)]
+        elif isinstance(parsed, dict) and parsed.get("hinglish_script"):
+            items = [parsed]
+
+        scored_items: list[tuple[int, dict[str, Any], dict[str, object]]] = []
+        for idx, item in enumerate(items):
+            sc_text = str(item.get("hinglish_script") or "").strip()
+            tts_text = str(item.get("tts_script_hindi") or "").strip()
+            if not sc_text or not tts_text:
+                continue
+            ps = score_human_psychology(sc_text, chosen_style["name"])
+            hs = score_viral_hook(sc_text, chosen_style["name"])
+            combined = int(round(int(ps["score"]) * 0.65 + int(hs["score"]) * 0.35))
+            if not item.get("nerve"):
+                item["nerve"] = nerves[idx % len(nerves)]["name"]
+            scored_items.append((combined, item, ps))
+
+        if not scored_items:
+            return None
+
+        scored_items.sort(key=lambda tup: tup[0], reverse=True)
+        best_combined, best_item, best_ps = scored_items[0]
+        title = str(best_item.get("title") or f"{god_en} Story").strip()
+        script = str(best_item["hinglish_script"]).strip()
+        sb = build_100k_storyboard(title, script, chosen_style["name"], float(dur))
+        return {
+            "deity": god,
+            "style": chosen_style["name"],
+            "psych_trigger": str(best_item.get("nerve") or nerves[0]["name"]),
+            "psych_score": str(best_combined),
+            "psych_tier": str(best_ps["tier"]),
+            "psych_reason": str(best_ps["best_reason"]),
+            "candidates_evaluated": str(len(scored_items)),
+            "title": title,
+            "duration_sec": str(dur),
+            "hinglish_script": script,
+            "tts_script_hindi": str(best_item["tts_script_hindi"]).strip(),
+            "beat_plan": sb,
+            "source": "gemini_ai",
+        }
     except Exception:
         return None
-    return None

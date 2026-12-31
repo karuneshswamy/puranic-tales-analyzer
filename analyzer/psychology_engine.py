@@ -160,3 +160,102 @@ def pick_psychology_trigger(used_ids: list[str] | None = None) -> dict[str, str]
 def pick_opening_angle() -> str:
     """Return a varied narrative opening lens so stories don't start the same way."""
     return _RNG.choice(OPENING_ANGLES)
+
+
+def pick_multiple_triggers(count: int = 3, used_ids: list[str] | None = None) -> list[dict[str, str]]:
+    """Return `count` distinct human-psychology emotional nerves."""
+    used = set(used_ids or [])
+    pool = [t for t in PSYCHOLOGY_TRIGGERS if t["id"] not in used]
+    if len(pool) < count:
+        pool = list(PSYCHOLOGY_TRIGGERS)
+    return _RNG.sample(pool, min(count, len(pool)))
+
+
+def score_human_psychology(script: str, style_name: str = "") -> dict[str, object]:
+    """Score a story 0-100 across 5 real human-psychology retention dimensions."""
+    txt = (script or "").strip()
+    low = txt.lower()
+    lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    first_line = lines[0] if lines else ""
+    first_low = first_line.lower()
+    first_words = len(first_line.split())
+
+    # 1. Unspoken Pain Resonance (0-25)
+    pain_hits = sum(
+        1
+        for kw in (
+            "khamoshi", "thak", "chup", "bojh", "darr", "dar", "bharosa", "akela",
+            "akelapan", "galti", "maaf", "intezar", "intezaar", "waqt", "raftaar",
+            "haar", "sapne", "parivar", "maa-baap", "pita", "dost", "chinta",
+            "gussa", "pachtawa", "nazar", "peeche", "toot", "shikayat", "mehnat",
+        )
+        if kw in low
+    )
+    pain_score = min(25, 8 + pain_hits * 4)
+
+    # 2. Curiosity Gap / Pattern-Break Opener (0-20)
+    bad_starts = ("ek samay", "aaj hum", "kya aapko pata", "namaskar", "hello", "dosto")
+    if any(first_low.startswith(b) for b in bad_starts):
+        hook_score = 4
+    else:
+        hook_score = 14 if 3 <= first_words <= 13 else 10
+        if any(ch in first_line for ch in ("?", "…", "...", "—", ":")):
+            hook_score += 4
+        if len(first_line) <= 78:
+            hook_score += 2
+    hook_score = min(20, hook_score)
+
+    # 3. Mirror Connection / Intimacy (0-20)
+    intimacy_hits = sum(
+        1 for kw in ("tum", "tumhare", "tumhari", "tumhe", "aap", "apne", "khud", "dil", "mann", "ghar")
+        if kw in low
+    )
+    mirror_score = min(20, 6 + intimacy_hits * 3)
+
+    # 4. Zero-Preaching / Anti-Cliché Hygiene (0-15)
+    cliches = ("bathroom", "blue-tick", "blue tick", "seen-zone", "dear beta", "aisi hi aur kahaniyon")
+    cliche_count = sum(1 for c in cliches if c in low)
+    hygiene_score = max(0, 15 - cliche_count * 6)
+
+    # 5. Share / Open-Loop Ending (0-20)
+    tail = " ".join(lines[-2:]).lower() if lines else ""
+    ending_score = 4
+    if any(k in tail for k in ("bhejo", "share")):
+        ending_score += 7
+    if "save" in tail:
+        ending_score += 5
+    if "?" in tail or "socho" in tail or "pucho" in tail:
+        ending_score += 4
+    ending_score = min(20, ending_score)
+
+    total = pain_score + hook_score + mirror_score + hygiene_score + ending_score
+    if total >= 84:
+        tier = "ELITE 100K+"
+    elif total >= 70:
+        tier = "STRONG"
+    elif total >= 55:
+        tier = "GOOD"
+    else:
+        tier = "WEAK"
+
+    breakdown = {
+        "pain": pain_score,
+        "hook": hook_score,
+        "mirror": mirror_score,
+        "hygiene": hygiene_score,
+        "ending": ending_score,
+    }
+    top_dim = max(breakdown, key=breakdown.get)
+    reason_map = {
+        "pain": "Deep unspoken emotional nerve",
+        "hook": "Sharp zero-intro curiosity opener",
+        "mirror": "Strong personal 'you' connection",
+        "hygiene": "Fresh, cliché-free storytelling",
+        "ending": "High DM-share & open-loop ending",
+    }
+    return {
+        "score": total,
+        "tier": tier,
+        "breakdown": breakdown,
+        "best_reason": reason_map[top_dim],
+    }

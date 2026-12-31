@@ -102,7 +102,14 @@ if _p4_view == "Mini Story (25–40s Viral)":
         _hk = score_viral_hook(ms_pkg["hinglish_script"], ms_pkg["style"])
         _src = "Gemini AI" if ms_pkg.get("source") == "gemini_ai" else "Built-in Bank"
         _nerve = f" • Nerve: _{ms_pkg['psych_trigger']}_" if ms_pkg.get("psych_trigger") else ""
-        st.caption(f"Focus Deity: **{ms_pkg['deity']}** • Style: _{ms_pkg['style']}_{_nerve} • **Hook Score: {_hk['score']}/100 ({_hk['tier']})** • _{_src}_")
+        _ps = (
+            f" • **Psych Auto-Pick: {ms_pkg['psych_score']}/100 ({ms_pkg['psych_tier']}, best of {ms_pkg.get('candidates_evaluated', '1')})**"
+            if ms_pkg.get("psych_score")
+            else ""
+        )
+        st.caption(f"Focus Deity: **{ms_pkg['deity']}** • Style: _{ms_pkg['style']}_{_nerve}{_ps} • **Hook Score: {_hk['score']}/100 ({_hk['tier']})** • _{_src}_")
+        if ms_pkg.get("psych_reason"):
+            st.caption(f"Why selected: _{ms_pkg['psych_reason']}_")
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="ms_send_all"):
             mark_story_done(ms_pkg["title"])
             st.session_state["p4_story_script"] = ms_pkg["hinglish_script"]
