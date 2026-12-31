@@ -154,7 +154,7 @@ def build_beat_mapping_block(mode: str, script_text: str) -> str:
     if mode == "MANTRA/NAAM":
         return (
             "- **Distinct Camera Angle, Pose & Scene Change EVERY Beat (MANTRA/NAAM — NEVER Static):**\n"
-            "  * **Hook (`0.00s`–Beat 1 End):** Large backlit chest-up close-up (`1.22x`), Cosmic Navy starfield + astrolabe halo, direct gaze + subtle nod (`±2°`), pulling smoothly to waist-up `3/4` angle (`1.06x`) on tease.\n"
+            "  * **Hook (`0.00s`–Beat 1 End):** Large backlit chest-up close-up (`1.22x`), rich Indigo/Plum or Sunset Crimson dusk backdrop + astrolabe halo, direct gaze + subtle nod (`±2°`), pulling smoothly to waist-up `3/4` angle (`1.06x`) on tease.\n"
             "  * **Mantra #1 (`01/03`):** **Scene: Moonlit sacred temple/water silhouette** with low mist. Full-body (`1.00x`) on lotus pedestal + expanding golden water ripples; right palm rotates into *Abhaya mudra*, left arm lifts/holds signature prop.\n"
             "  * **Mantra #2 (`02/03`):** **Scene: Elevated twilight cloud realm + distant mountains.** Turn deity into **`3/4` side profile** (`head ±14°`, angled shoulders, `1.12x` push-in), opposite arm performs signature gesture/prop action with wavy energy ribbons behind.\n"
             "  * **Mantra #3 (`03/03`):** **Scene: Warm golden-amber sunrise horizon** (soft rays `<=0.16` + cascading petals/embers). Pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s) with radiant serene smile."
