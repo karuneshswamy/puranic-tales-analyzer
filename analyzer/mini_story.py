@@ -81,7 +81,7 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
     },
     {
         "deity": "Ganesha",
-        "style": "🔥 One Mistake Warning Hook (100K)",
+        "style": "🧠 Psychology of Gods (Decoded Habit)",
         "title": "Asli Jeet Shor Se Nahi Hoti",
         "hinglish_script": (
             "Duniya ko jeetne ki race mein yeh ek galti mat karna.\n\n"
@@ -96,6 +96,120 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
             "[warm, reverent] सिर्फ़ गणपति जी शांत खड़े रहे — और अपने माँ-बाप के चारों तरफ़ घूम लिया।\n\n"
             "[firm, powerful] इसीलिए सबसे पहले उन्हीं की पूजा होती है। सही सोच हमेशा तेज़ भागने से जीतती है।\n\n"
             "[warm, reverent] सेव करो और अपने परिवार को भेजो। कमेंट में लिखो, गणपति बप्पा मोरया।"
+        ),
+    },
+    {
+        "deity": "Shani",
+        "style": "🧠 2 AM Therapy (Modern Pain → Ancient Mirror)",
+        "title": "Jab Waqt Tumhari Raftaar Rok De",
+        "hinglish_script": (
+            "Sab aage nikal gaye aur tum wahi atke lag rahe ho?\n\n"
+            "Log Shani Dev se isliye darte hain kyunki woh cheezein dheemi kar dete hain.\n\n"
+            "Par sach yeh hai ki tez raftaar mein aksar woh bheed chhoot jaati hai jo asli nahi hoti. Jo bachta hai, wahi pakka hota hai.\n\n"
+            "Dheema waqt saza nahi hai — yeh tumhari neev mazboot kar raha hai.\n\n"
+            "Save karo aur us dost ko bhejo jo apni raftaar se thak chuka hai. Comment: Jai Shani Dev."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] सब आगे निकल गए और तुम वहीं अटके लग रहे हो?\n\n"
+            "[calm, steady] लोग शनि देव से इसलिए डरते हैं क्योंकि वो चीज़ें धीमी कर देते हैं।\n\n"
+            "[firm, powerful] पर सच ये है कि तेज़ रफ़्तार में अक्सर वही भीड़ छूट जाती है जो असली नहीं होती। जो बचता है, वही पक्का होता है।\n\n"
+            "[warm, reverent] धीमा वक़्त सज़ा नहीं है — ये तुम्हारी नींव मज़बूत कर रहा है।\n\n"
+            "[warm, reverent] सेव करो और उस दोस्त को भेजो जो अपनी रफ़्तार से थक चुका है। कमेंट में लिखो, जय शनि देव।"
+        ),
+    },
+    {
+        "deity": "Rama",
+        "style": "🧠 The Forgotten 5 Seconds (Untold Detail)",
+        "title": "Vanvaas Se Pehle Ki Khamoshi",
+        "hinglish_script": (
+            "Bina kisi shikayat ke sab chhod dena… aasaan lagta hai?\n\n"
+            "Rajtilak ki raat jab Shri Ram Ji ko 14 saal ka vanvaas mila, unke chehre ka rang tak nahi badla.\n\n"
+            "Woh chahte toh sawaal pooch sakte the. Par unhone pita ki laaj ko apni khushi se bada maana.\n\n"
+            "Jab sab tumhare khilaaf jaaye, tumhara dhairya hi tumhari sabse badi pehchaan banta hai.\n\n"
+            "Save karo aur us apne ko bhejo jo chup-chaap bojh utha raha hai. Comment: Jai Shri Ram."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] बिना किसी शिकायत के सब छोड़ देना... आसान लगता है?\n\n"
+            "[calm, steady] राजतिलक की रात जब श्री राम जी को चौदह साल का वनवास मिला, उनके चेहरे का रंग तक नहीं बदला।\n\n"
+            "[firm, powerful] वो चाहते तो सवाल पूछ सकते थे। पर उन्होंने पिता की लाज को अपनी ख़ुशी से बड़ा माना।\n\n"
+            "[warm, reverent] जब सब तुम्हारे ख़िलाफ़ जाए, तुम्हारा धैर्य ही तुम्हारी सबसे बड़ी पहचान बनता है।\n\n"
+            "[warm, reverent] सेव करो और उस अपने को भेजो जो चुपचाप बोझ उठा रहा है। कमेंट में लिखो, जय श्री राम।"
+        ),
+    },
+    {
+        "deity": "Durga",
+        "style": "🧠 Open-Loop Mirror Question (No Preaching)",
+        "title": "Narm Dil Kamzori Nahi Hoti",
+        "hinglish_script": (
+            "Sabse zyada darr kab lagta hai? Jab tumhare saath sab achha ho kar bhi tum toot jaao.\n\n"
+            "Jab Mahishasur ke saamne saare devta haar chuke the, tab Maa Durga ne gussa nahi — shaant sankalp dikhaya.\n\n"
+            "Asli shakti chillaane mein nahi hoti. Had paar hone par bhi apna santulan banaaye rakhne mein hoti hai.\n\n"
+            "Ab khud se pucho — tum kis chhote darr ko bada bana kar jee rahe ho?\n\n"
+            "Save karo aur us dost ko bhejo jo aaj himmat kho raha hai. Comment: Jai Mata Di."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] सबसे ज़्यादा डर कब लगता है? जब सब ठीक होते हुए भी मन अंदर से टूट जाए।\n\n"
+            "[calm, steady] जब महिषासुर के सामने सारे देवता हार चुके थे, तब माँ दुर्गा ने गुस्सा नहीं — शांत संकल्प दिखाया।\n\n"
+            "[firm, powerful] असली शक्ति चिल्लाने में नहीं होती। हद पार होने पर भी अपना संतुलन बनाए रखने में होती है।\n\n"
+            "[warm, reverent] अब ख़ुद से पूछो — तुम किस छोटे डर को बड़ा बनाकर जी रहे हो?\n\n"
+            "[warm, reverent] सेव करो और उस दोस्त को भेजो जो आज हिम्मत खो रहा है। कमेंट में लिखो, जय माता दी।"
+        ),
+    },
+    {
+        "deity": "Vishnu",
+        "style": "🧠 Unsent Letter (Bhagwan Ki Personal Chitthi)",
+        "title": "Jab Tumhari Raat Lambi Lage",
+        "hinglish_script": (
+            "Kuch raaton mein kisi ko call karne ka mann nahi karta… sirf ek saans ki zaroorat hoti hai.\n\n"
+            "Kshirsagar ke gehre toofan ke beech bhi Bhagwan Vishnu Ji shaant sote hain.\n\n"
+            "Iska matlab yeh nahi ki leheren nahi hain. Iska matlab hai ki toofan se bada unka vishwas hai.\n\n"
+            "Aaj agar tumhara mann chup hai aur thaka hua hai, toh har sawaal ka jawaab abhi zaroori nahi.\n\n"
+            "Save karo aur us ek insaan ko bhejo jise aaj shaanti chahiye. Comment: Jai Shri Hari."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] कुछ रातों में किसी को कॉल करने का मन नहीं करता... बस एक शांत साँस की ज़रूरत होती है।\n\n"
+            "[calm, steady] क्षीरसागर के गहरे तूफ़ान के बीच भी भगवान विष्णु जी शांत रहते हैं।\n\n"
+            "[firm, powerful] इसका मतलब ये नहीं कि लहरें नहीं हैं। इसका मतलब है कि तूफ़ान से बड़ा उनका विश्वास है।\n\n"
+            "[warm, reverent] आज अगर तुम्हारा मन थका हुआ है, तो हर सवाल का जवाब अभी ज़रूरी नहीं।\n\n"
+            "[warm, reverent] सेव करो और उस एक इंसान को भेजो जिसे आज शांति चाहिए। कमेंट में लिखो, जय श्री हरि।"
+        ),
+    },
+    {
+        "deity": "Lakshmi",
+        "style": "🧠 Psychology of Gods (Decoded Habit)",
+        "title": "Ghar Ki Barkat Kahan Rukti Hai",
+        "hinglish_script": (
+            "Paisa aa kar bhi mann mein sukoon kyun nahi rukta?\n\n"
+            "Maa Lakshmi Ji hamesha kamal par baithati hain — keechad ke beech reh kar bhi usse alag.\n\n"
+            "Matlab barkat sirf kamane se nahi, ghar ke mahol aur niyat ki safai se tikti hai.\n\n"
+            "Jahan taane kam aur shukrana zyada ho, wahan kami zyada din nahi rukti.\n\n"
+            "Save karo aur apne ghar walon ko bhejo. Comment: Jai Maa Lakshmi."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] पैसा आकर भी मन में सुकून क्यों नहीं रुकता?\n\n"
+            "[calm, steady] माँ लक्ष्मी जी हमेशा कमल पर विराजती हैं — कीचड़ के बीच रहकर भी उससे अलग।\n\n"
+            "[firm, powerful] मतलब बरकत सिर्फ़ कमाने से नहीं, घर के माहौल और नीयत की सफ़ाई से टिकती है।\n\n"
+            "[warm, reverent] जहाँ ताने कम और शुक्राना ज़्यादा हो, वहाँ कमी ज़्यादा दिन नहीं रुकती।\n\n"
+            "[warm, reverent] सेव करो और अपने घर वालों को भेजो। कमेंट में लिखो, जय माँ लक्ष्मी।"
+        ),
+    },
+    {
+        "deity": "Saraswati",
+        "style": "🧠 The Other Side (Unsung / Villain POV)",
+        "title": "Khamoshi Mein Asli Gyaan Hai",
+        "hinglish_script": (
+            "Sabse zyada bolne wala insaan aksar sabse kam sunta hai.\n\n"
+            "Maa Saraswati Ji ke haath mein shastra nahi, veena hai — kyunki asli gyaan zor se nahi, lay se utarta hai.\n\n"
+            "Jab tumhara dimag har kisi ko jawaab dene mein uljha ho, toh apni asli awaaz sunayi nahi deti.\n\n"
+            "Aaj sirf 10 minute bina phone aur shor ke baithna — jawab khud mil jaayega.\n\n"
+            "Save karo aur us dost ko bhejo jiska mann aaj bhatak raha hai. Comment: Jai Maa Saraswati."
+        ),
+        "tts_script_hindi": (
+            "[urgent, intriguing] सबसे ज़्यादा बोलने वाला इंसान अक्सर सबसे कम सुनता है।\n\n"
+            "[calm, steady] माँ सरस्वती जी के हाथ में शस्त्र नहीं, वीणा है — क्योंकि असली ज्ञान ज़ोर से नहीं, लय से उतरता है।\n\n"
+            "[firm, powerful] जब तुम्हारा दिमाग़ हर किसी को जवाब देने में उलझा हो, तो अपनी असली आवाज़ सुनाई नहीं देती।\n\n"
+            "[warm, reverent] आज सिर्फ़ दस मिनट बिना फ़ोन और शोर के बैठना — जवाब ख़ुद मिल जाएगा।\n\n"
+            "[warm, reverent] सेव करो और उस दोस्त को भेजो जिसका मन आज भटक रहा है। कमेंट में लिखो, जय माँ सरस्वती।"
         ),
     },
 ]

@@ -456,11 +456,16 @@ def generate_three_mantra_package(
     chant = str(d_info["chant"])
     chant_hi = str(d_info["chant_hi"])
 
-    # Pick 3 distinct mantras from THIS single God
+    # Pick 3 distinct mantras from THIS single God + unique (god, problem) pairing
     seen = seen_combos or set()
+    if rt_prob is not None:
+        fresh_probs = [p for p in _REALTIME_PROBLEMS if not any(k.startswith(f"{god}::") and k.endswith(f"::{p[0].lower()}") for k in seen)]
+        if fresh_probs:
+            rt_prob = _RNG.choice(fresh_probs)
+            label = rt_prob[0]
     combos = []
     for trio in itertools.combinations(pool, 3):
-        key = f"{god}::" + "|".join(sorted(item[0] for item in trio))
+        key = f"{god}::" + "|".join(sorted(item[0] for item in trio)) + f"::{label.lower()}"
         combos.append((key, list(trio)))
     fresh = [c for c in combos if c[0] not in seen]
     combo_key, items = _RNG.choice(fresh if fresh else combos)
@@ -533,7 +538,7 @@ def generate_three_mantra_package(
         f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03 — Moonlit Temple + Blessing Pose): Drop Mantra #1 by `~3s`! Full-body on lotus pedestal + **expanding golden water ripples**; right hand rotates into *Abhaya mudra* (feathered `#F5D061` aura).\n"
         f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03 — `3/4` Profile + Cloud Realm Scene): **Switch scene** to twilight cloud deck + distant mountains; `{god}` turns **`3/4` side profile** (`head ±14°`, `1.12x` push-in), opposite arm performs signature prop action with flowing wavy ribbons behind.\n"
         f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03 — Sunrise Horizon + Open Blessing Pose): **Switch scene** to warm **golden-amber sunrise horizon** (soft rays `<=0.16` + **cascading golden petals/embers**); pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s).\n"
-        f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim glowing scene to **`opacity: 0.28–0.35`** over `0.20s` FIRST (warm halo still visible), reveal translucent 3-row card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
+        f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim glowing scene to **`opacity: 0.28–0.32`** over `0.20s` FIRST (warm halo still visible), reveal translucent 3-row card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
     )
 
     return {
