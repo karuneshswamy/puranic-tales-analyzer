@@ -343,7 +343,7 @@ def generate_mini_story_gemini(
             f"- End each with a specific DM-share trigger or lingering mirror question + 'Comment: {chant}.'\n"
             "Return STRICT JSON with key 'candidates': a list of 3 objects, each having keys: "
             "nerve (string), title (4-7 words in Roman Hinglish), hinglish_script (100% Roman Hinglish, NO English paragraphs, NO Devanagari, NO bracket tags), "
-            "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
+            "tts_script_hindi (STRICTLY 100% DEVANAGARI HINDI SCRIPT like 'एक छोटी सी ग़लती...' — NEVER Roman Hinglish words outside [bracket] tags; include [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )
         from analyzer.story_generator import _list_available_gemini_models
 
@@ -408,6 +408,7 @@ def generate_mini_story_gemini(
             items = [parsed]
 
         scored_items: list[tuple[int, dict[str, Any], dict[str, object]]] = []
+        import re as _re
         for idx, item in enumerate(items):
             sc_text = str(item.get("hinglish_script") or "").strip()
             tts_text = str(item.get("tts_script_hindi") or "").strip()
@@ -416,6 +417,12 @@ def generate_mini_story_gemini(
             ps = score_human_psychology(sc_text, chosen_style["name"])
             hs = score_viral_hook(sc_text, chosen_style["name"])
             combined = int(round(int(ps["score"]) * 0.65 + int(hs["score"]) * 0.35))
+            # Penalize TTS scripts accidentally returned in Roman Hinglish instead of Devanagari Hindi
+            tts_no_tags = _re.sub(r"\[[^\]]*\]", "", tts_text)
+            dev_chars = sum(1 for ch in tts_no_tags if "\u0900" <= ch <= "\u097f")
+            lat_chars = sum(1 for ch in tts_no_tags if ("a" <= ch.lower() <= "z"))
+            if dev_chars + lat_chars > 0 and (dev_chars / (dev_chars + lat_chars)) < 0.55:
+                combined = max(0, combined - 28)
             if not item.get("nerve"):
                 item["nerve"] = nerves[idx % len(nerves)]["name"]
             scored_items.append((combined, item, ps))

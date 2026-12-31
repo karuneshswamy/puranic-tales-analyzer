@@ -641,7 +641,7 @@ def generate_three_mantra_gemini(
             f"- 3 distinct authentic short mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
             f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment: {chant.title()}.'\n"
             "Return STRICT JSON with keys: topic (short 3-6w real-life problem name), title, hinglish_script (no bracket tags), "
-            "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
+            "tts_script_hindi (STRICTLY 100% DEVANAGARI HINDI SCRIPT — NEVER Roman Hinglish outside [bracket] tags; include [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
             "beat_plan (compact 1080x1920 timeline with 0.0s bell + -24dB ambient bed + scene whoosh cues, first visual shift at 0.8s, distinct pose/scene change each beat, locked to x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px boxless captions, final 2.6s Save Card)."
         )
         from analyzer.story_generator import _list_available_gemini_models
