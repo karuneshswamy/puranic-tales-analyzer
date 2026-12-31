@@ -610,61 +610,75 @@ def generate_three_mantra_gemini(
 
     if topic.startswith("Auto"):
         label = (
-            "INVENT ONE brand-new, hyper-specific, deeply relatable real-life problem Indians face TODAY "
-            "(beyond generic overthinking/sleep — e.g., family comparison, silent burnout, delayed career break, "
-            "guilt of resting, trust after betrayal, money anxiety, starting alone, unspoken grief, exam freeze, "
-            "toxic relatives, decision paralysis, social media jealousy, fear of aging parents, etc.). "
+            "Pick ONE high-intent, immediately actionable daily devotional problem Indians search & save for "
+            "(restless sleep / raat ko man shant na hona, sudden fear / achanak ghabrahat, "
+            "bad dreams / bure sapne, negative energy at home, buri nazar protection, solo travel safety, "
+            "sudden panic / overthinking, ghar ki barkat & debt relief, ruka hua kaam, anger control, "
+            "exam/interview confidence, family health worry, morning peace). "
+            "NO abstract therapy essays, NO relationship-guilt metaphors. "
             f"Do NOT repeat ANY of these recent problems: {avoid_probs}."
         )
     else:
         label = (custom_topic or "").strip() if topic == "Custom Topic..." else topic
     if not label:
-        label = "Inner Peace & Strength"
-    god = _choose_deity(deity, used_deities)
+        label = "Sudden Fear & Night Peace"
+
+    # Weight Auto-Rotate toward proven high-reach protector/sleep/peace deities
+    top_reach_gods = [
+        "Kaal Bhairav", "Krishna", "Durga", "Hanuman", "Shiva",
+        "Rama", "Narasimha", "Kali", "Ganesha", "Lakshmi", "Shani",
+    ]
+    if deity and deity != "Auto-Rotate (All Gods)":
+        god = deity
+    else:
+        used_g = set(used_deities or [])
+        avail = [g for g in top_reach_gods if g in _DEITY_MANTRAS and g not in used_g]
+        god = _RNG.choice(avail if avail else [g for g in top_reach_gods if g in _DEITY_MANTRAS])
     d_info = _DEITY_MANTRAS[god]
     chant = str(d_info["chant"])
     avoid = ", ".join(list(seen_combos or set())[-25:]) or "None yet"
 
     god_en, god_hi = _respect(god)
-    emo_key, emo_en, _, share_en, _ = _choose_emotion(emotion, topic)
+    emo_key = "Instant Relief & Protection"
     try:
         from google import genai
-        from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK
 
         client = genai.Client(api_key=key)
-        emo_instruction = (
-            f"Automatically understand the real daily-life struggle behind '{label}' and write a deeply relatable, "
-            "heart-touching 1-line emotional opener + matching personal DM-share trigger ('Us ek apne ko bhejo jo...')."
-            if emotion.startswith("Auto")
-            else f"Emotional Micro-Story Theme: {emo_key} (e.g., '{emo_en}' and personal share trigger like '{share_en}')."
-        )
-        hook_rule = (
-            "- ULTRA-FAST <=2.0s HOOK (NO slow intro, NO long tease): Open with a hyper-specific 3-5 word curiosity question + deity name, and DROP Mantra #1 by 3.0s! Target 48-62 words total for >95% completion."
-            if fast_hook
-            else "- 0.0-1.5s sharp 3-4 word pain-point question hook + 1.5-4.0s tease."
-        )
         prompt = (
-            f"Create ONE completely unique, real-time {dur}s viral '@puranic._tales' 3-Mantras Reel focused ONLY on {god_en} ({god_hi}).\n"
-            f"Context: {day_ctx} | Freshness Seed: #{nonce}\n"
-            f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
-            f"{emo_instruction}\n"
-            f"{PSYCHOLOGY_RULES_BLOCK}\n"
-            f"Audience Problem: {label}\n"
-            f"Do NOT repeat these previous mantra sets: {avoid}\n"
-            "Write natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
-            f"PROVEN @puranic._tales VIRAL WINNERS (MATCH THIS EXACT UTILITY ENERGY — NEVER ABSTRACT THERAPY LECTURES):\n"
-            f"- 848K winner: 'Raat ko man shant nahi rehta? Sone se pehle Shri Krishna ke 3 naam'\n"
-            f"- 573K winner: 'Achanak darr ya bechaini? Shri Kaal Bhairav Ji ke 3 chhote mantra'\n"
-            f"- 396K winner: 'Raat ko bure sapne ya ghar mein negative energy? Maa Durga ke 3 mantra'\n"
-            f"Rules:\n"
-            f"{hook_rule}\n"
-            f"- Prioritize concrete daily relief/protection (sleep, sudden fear, bad dreams, negative energy, nazar, travel safety, barkat, calm, stuck work).\n"
-            f"- 3 distinct authentic short chantable mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
-            f"- Include a crisp save utility trigger ('Save karo, mushkil pal mein kaam aayega').\n"
-            f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment: {chant.title()}.'\n"
-            "Return STRICT JSON with keys: topic (short 3-6w real-life problem name), title, hinglish_script (no bracket tags), "
-            "tts_script_hindi (STRICTLY 100% DEVANAGARI HINDI SCRIPT — NEVER Roman Hinglish outside [bracket] tags; include [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
-            "beat_plan (compact 1080x1920 timeline with 0.0s bell + -24dB ambient bed + scene whoosh cues, first visual shift at 0.8s, distinct pose/scene change each beat, locked to x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px boxless captions, final 2.6s Save Card)."
+            f"Create ONE punchy, high-save {dur}s viral '@puranic._tales' 3-MANTRAS UTILITY REEL focused ONLY on {god_en} ({god_hi}).\n"
+            f"Context: {day_ctx} | Seed: #{nonce}\n"
+            f"Daily Problem: {label}\n"
+            f"Do NOT repeat these previous sets: {avoid}\n\n"
+            "STRICTLY COPY THE PROVEN @puranic._tales 848K / 573K / 396K WINNING FORMAT (ZERO STORYTELLING, ZERO THERAPY LECTURES!):\n"
+            "Example 1 (848K views):\n"
+            "  'Raat ko man shant nahi rehta? Sone se pehle Shri Krishna Ji ke yeh 3 naam bolein.\n"
+            "  1. Achyutaya Namah — mann ki shanti ke liye.\n"
+            "  2. Anantaya Namah — gehri neend ke liye.\n"
+            "  3. Govindaya Namah — dar aur bechaini door karne ke liye.\n"
+            "  Save karo, raat ko kaam aayega. Comment: Radhe Radhe.'\n"
+            "Example 2 (573K views):\n"
+            "  'Achanak darr ya bechaini? Shri Kaal Bhairav Ji ke 3 chhote mantra.\n"
+            "  1. Om Kaal Bhairavaya Namah — ghabrahat turant shaant karne ke liye.\n"
+            "  2. Om Hreem Batukaya Aapaduddhaaranaya — mushkil pal mein suraksha ke liye.\n"
+            "  3. Jai Kaal Bhairav — himmat aur bharose ke liye.\n"
+            "  Save karo, mushkil pal mein kaam aayega. Us apne ko bhejo jiski fikar hai. Comment: Jai Kaal Bhairav.'\n"
+            "Example 3 (396K views):\n"
+            "  'Raat ko bure sapne aate hain ya ghar mein negative energy lagti hai? Maa Durga ke yeh 3 mantra yaad rakhiye.\n"
+            "  1. Om Dum Durgayei Namah — suraksha ke liye.\n"
+            "  2. Sarva Mangala Mangalye — mann ki shanti ke liye.\n"
+            "  3. Jai Mata Di — himmat aur vishwas ke liye.\n"
+            "  Save karo aur us apne ko bhejo jiski aapko fikar hai. Comment: Jai Mata Di.'\n\n"
+            "HARD RULES:\n"
+            f"- ALWAYS address the deity with respect: '{god_en}' / '{god_hi}'.\n"
+            "- TOTAL LENGTH: 45–60 words max (fast, crisp, high-rewatch utility!).\n"
+            "- Line 1 = direct 4–10 word pain-point question + 3 mantras/names promise. NO Puranic backstory! NO 'Puranic tales se seekho'! NO therapy/guilt lectures!\n"
+            f"- Exactly 3 short authentic chantable mantras/names of {god_en}, EACH with a 3–6 word concrete benefit ('...ke liye').\n"
+            f"- End with: 'Save karo, mushkil pal mein kaam aayega. Us apne ko bhejo jiski fikar hai. Comment: {chant.title()}.'\n"
+            "- `hinglish_script`: 100% Roman Hinglish (no Devanagari, no bracket tags).\n"
+            "- `tts_script_hindi`: STRICTLY 100% DEVANAGARI HINDI outside [bracket] emotion tags ([urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent]).\n"
+            "Return STRICT JSON with keys: topic (short 3-5w problem name), title (e.g. 'Shri Kaal Bhairav Ji Ke 3 Mantra: Achanak Darr'), "
+            "hinglish_script, tts_script_hindi, "
+            "beat_plan (compact 1080x1920 timeline, x=540px, y=260-380px hook, y=420-1260px clear center, y=1300-1380px captions, final 2.6s 3-row Save Card)."
         )
         from analyzer.story_generator import _list_available_gemini_models
 
