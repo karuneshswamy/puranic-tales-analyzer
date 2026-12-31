@@ -853,7 +853,7 @@ def build_instagram_publish_kit(
             for t in t_list:
                 if t not in tags:
                     tags.append(t)
-    hashtags_str = " ".join(tags[:12])
+    hashtags_str = " ".join(t if t.startswith("#") else f"#{t.lstrip('#')}" for t in tags[:12] if t.strip())
 
     m_cta = re.search(r"comment mein likhein\s*[:\-–]\s*(.+)", script_text or "", re.IGNORECASE)
     if m_cta:

@@ -20,12 +20,13 @@ PRESET_TOPICS: list[str] = [
 
 DEITY_OPTIONS: list[str] = [
     "Auto-Rotate (All Gods)",
-    "Shiva",
+    "Kaal Bhairav",
     "Krishna",
+    "Durga",
     "Hanuman",
+    "Shiva",
     "Rama",
     "Ganesha",
-    "Durga",
     "Kali",
     "Parvati",
     "Vishnu",
@@ -248,6 +249,16 @@ _DEITY_MANTRAS: dict[str, dict[str, object]] = {
             ("Om Dhiyo Yo Nah Prachodayat", "ॐ धियो यो नः प्रचोदयात्", "buddhi ko shaant, spasht aur sakaratmak banata hai", "बुद्धि को शांत, स्पष्ट और सकारात्मक बनाता है"),
         ],
     },
+    "Kaal Bhairav": {
+        "chant": "JAI KAAL BHAIRAV",
+        "chant_hi": "जय काल भैरव",
+        "mantras": [
+            ("Om Kaal Bhairavaya Namah", "ॐ काल भैरवाय नमः", "achanak darr aur ghabrahat ko turant shaant karta hai", "अचानक डर और घबराहट को तुरंत शांत करता है"),
+            ("Om Hreem Batukaya Aapaduddhaaranaya", "ॐ ह्रीं बटुकाय आपदुद्धारणाय", "mushkil pal aur bure waqt se seedhi suraksha deta hai", "मुश्किल पल और बुरे वक़्त से सीधी सुरक्षा देता है"),
+            ("Om Bhram Bhairavaya Namah", "ॐ भ्रं भैरवाय नमः", "bure sapne, nazar aur negative energy ko door rakhta hai", "बुरे सपने, नज़र और नेगेटिव एनर्जी को दूर रखता है"),
+            ("Jai Kaal Bhairav", "जय काल भैरव", "akele safar aur raat ke waqt atoot himmat deta hai", "अकेले सफ़र और रात के वक़्त अटूट हिम्मत देता है"),
+        ],
+    },
 }
 
 _HOOK_VARIANTS: dict[str, list[tuple[str, str, str]]] = {
@@ -320,6 +331,7 @@ _RESPECT_NAME: dict[str, tuple[str, str]] = {
     "Dhanvantari": ("Dhanvantari Dev", "धन्वन्तरि देव"),
     "Kuber": ("Kuber Dev", "कुबेर देव"),
     "Gayatri": ("Maa Gayatri", "माँ गायत्री"),
+    "Kaal Bhairav": ("Shri Kaal Bhairav Ji", "श्री काल भैरव जी"),
 }
 
 
@@ -399,6 +411,10 @@ def _choose_emotion(selected: str, topic: str = "") -> tuple[str, str, str, str,
 
 
 _REALTIME_PROBLEMS: list[tuple[str, str, str, str]] = [
+    ("Achanak Darr & Ghabrahat", "Achanak darr ya bechaini ho rahi hai?", "अचानक डर या बेचैनी हो रही है?", "DARR"),
+    ("Bure Sapne & Negative Energy", "Raat ko bure sapne ya negative energy lagti hai?", "रात को बुरे सपने या नेगेटिव एनर्जी लगती है?", "RAKSHA"),
+    ("Raat Ko Man Shant Na Ho", "Raat ko man shant nahi rehta?", "रात को मन शांत नहीं रहता?", "NEEND"),
+    ("Buri Nazar & Ghar Suraksha", "Ghar par kisi ki nazar ya bhaari-pan lag raha hai?", "घर पर किसी की नज़र या भारीपन लग रहा है?", "NAZAR"),
     ("Overthinking at 2 AM", "Raat 2 baje dimag band nahi ho raha hai?", "रात 2 बजे दिमाग बंद नहीं हो रहा है?", "OVERTHINKING"),
     ("Comparing Yourself on Social Media", "Doosron ki life dekh kar khud ko kam samajh rahe ho?", "दूसरों की ज़िंदगी देखकर ख़ुद को कम समझ रहे हो?", "SHANTI"),
     ("Waiting for Job / Exam Result", "Mehnat ke baad bhi result ka intezaar khatam nahi ho raha?", "मेहनत के बाद भी रिज़ल्ट का इंतज़ार ख़त्म नहीं हो रहा?", "BHAROSA"),
@@ -636,9 +652,15 @@ def generate_three_mantra_gemini(
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Write natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
-            "Rules:\n"
+            f"PROVEN @puranic._tales VIRAL WINNERS (MATCH THIS EXACT UTILITY ENERGY — NEVER ABSTRACT THERAPY LECTURES):\n"
+            f"- 848K winner: 'Raat ko man shant nahi rehta? Sone se pehle Shri Krishna ke 3 naam'\n"
+            f"- 573K winner: 'Achanak darr ya bechaini? Shri Kaal Bhairav Ji ke 3 chhote mantra'\n"
+            f"- 396K winner: 'Raat ko bure sapne ya ghar mein negative energy? Maa Durga ke 3 mantra'\n"
+            f"Rules:\n"
             f"{hook_rule}\n"
-            f"- 3 distinct authentic short mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
+            f"- Prioritize concrete daily relief/protection (sleep, sudden fear, bad dreams, negative energy, nazar, travel safety, barkat, calm, stuck work).\n"
+            f"- 3 distinct authentic short chantable mantras/names of {god_en} ONLY with a crisp 1-line real-life benefit each.\n"
+            f"- Include a crisp save utility trigger ('Save karo, mushkil pal mein kaam aayega').\n"
             f"- Spell '@puranic._tales' as 'puranic tales' in spoken text; end with 'Comment: {chant.title()}.'\n"
             "Return STRICT JSON with keys: topic (short 3-6w real-life problem name), title, hinglish_script (no bracket tags), "
             "tts_script_hindi (STRICTLY 100% DEVANAGARI HINDI SCRIPT — NEVER Roman Hinglish outside [bracket] tags; include [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses), "
