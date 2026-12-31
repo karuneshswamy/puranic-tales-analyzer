@@ -96,9 +96,30 @@ if _p4_view == "Mini Story (25–40s Viral)":
         st.session_state["ms_seen_titles"] = list(seen_ms)
         st.session_state["ms_used_styles"] = (used_ms_styles + [pkg_ms["style"]])[-15:]
         st.session_state["ms_package"] = pkg_ms
+        st.session_state["ms_selected_opt"] = 0
+        st.session_state["ms_opt_radio"] = 0
 
     ms_pkg = st.session_state.get("ms_package")
     if ms_pkg:
+        _opts = ms_pkg.get("all_options") or []
+        if len(_opts) > 1:
+            _labels = [
+                f"{'★ BEST • ' if i == 0 else ''}{opt.get('psych_score', '-')}/100 ({opt.get('psych_tier', '')}) — {opt.get('title', 'Option')} [{opt.get('psych_trigger', '')}]"
+                for i, opt in enumerate(_opts)
+            ]
+            _cur_idx = int(st.session_state.get("ms_selected_opt", 0))
+            if _cur_idx >= len(_opts):
+                _cur_idx = 0
+            _pick = st.radio(
+                "3 Different Story Options (auto-sorted by Human Psychology)",
+                range(len(_opts)),
+                index=_cur_idx,
+                format_func=lambda idx: _labels[idx],
+                key="ms_opt_radio",
+            )
+            st.session_state["ms_selected_opt"] = _pick
+            ms_pkg = _opts[_pick]
+
         _hk = score_viral_hook(ms_pkg["hinglish_script"], ms_pkg["style"])
         _src = "Gemini AI" if ms_pkg.get("source") == "gemini_ai" else "Built-in Bank"
         _nerve = f" • Nerve: _{ms_pkg['psych_trigger']}_" if ms_pkg.get("psych_trigger") else ""

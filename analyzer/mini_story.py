@@ -274,24 +274,27 @@ def generate_mini_story_gemini(
             return None
 
         scored_items.sort(key=lambda tup: tup[0], reverse=True)
-        best_combined, best_item, best_ps = scored_items[0]
-        title = str(best_item.get("title") or f"{god_en} Story").strip()
-        script = str(best_item["hinglish_script"]).strip()
-        sb = build_100k_storyboard(title, script, chosen_style["name"], float(dur))
-        return {
-            "deity": god,
-            "style": chosen_style["name"],
-            "psych_trigger": str(best_item.get("nerve") or nerves[0]["name"]),
-            "psych_score": str(best_combined),
-            "psych_tier": str(best_ps["tier"]),
-            "psych_reason": str(best_ps["best_reason"]),
-            "candidates_evaluated": str(len(scored_items)),
-            "title": title,
-            "duration_sec": str(dur),
-            "hinglish_script": script,
-            "tts_script_hindi": str(best_item["tts_script_hindi"]).strip(),
-            "beat_plan": sb,
-            "source": "gemini_ai",
-        }
+        all_options: list[dict[str, str]] = []
+        for combined_sc, itm, ps_res in scored_items:
+            t_str = str(itm.get("title") or f"{god_en} Story").strip()
+            s_str = str(itm["hinglish_script"]).strip()
+            all_options.append({
+                "deity": god,
+                "style": chosen_style["name"],
+                "psych_trigger": str(itm.get("nerve") or nerves[0]["name"]),
+                "psych_score": str(combined_sc),
+                "psych_tier": str(ps_res["tier"]),
+                "psych_reason": str(ps_res["best_reason"]),
+                "candidates_evaluated": str(len(scored_items)),
+                "title": t_str,
+                "duration_sec": str(dur),
+                "hinglish_script": s_str,
+                "tts_script_hindi": str(itm["tts_script_hindi"]).strip(),
+                "beat_plan": build_100k_storyboard(t_str, s_str, chosen_style["name"], float(dur)),
+                "source": "gemini_ai",
+            })
+        winner = dict(all_options[0])
+        winner["all_options"] = all_options  # type: ignore[assignment]
+        return winner
     except Exception:
         return None
