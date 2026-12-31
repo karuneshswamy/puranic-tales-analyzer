@@ -445,7 +445,7 @@ def optimize_master_prompt_with_gemini(
         "- Exact resolution 1080×1920, 30 FPS, duration, frame count, and MP3/SRT 0.25s gate\n"
         "- ALL pixel coordinates & opacity locks (x=540px, y=240-320px, y>=380px, y=1240-1500px, y=1300-1380px, x=895px, y=1465px, 0.28-0.32 dim, 0.85-0.90x + +60-70px crown clearance, hide top pill on tight close-ups)\n"
         "- ALL hex color codes (mood-shifting Indigo/Plum/Crimson/Rose/Teal/Amber/Parchment + #F5D061 + #FFF7E6 + #261410)\n"
-        "- Fonts (Cardo-Bold.ttf / Cardo-Regular.ttf), <meta charset=\"utf-8\">, full ffmpeg encoding command (-c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart), and Quiet Output rule\n"
+        "- Fonts (Cardo-Bold.ttf / Cardo-Regular.ttf), <meta charset=\"utf-8\">, full ffmpeg encoding command (-v error, -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart), STRICT NO WebSearch/WebFetch/task-checklists rule, and Quiet Output rule\n"
         "- Section 6 active character cards & props, Section 7 full story script verbatim, Story Beat Plan timings, and exact stacked CTA (COMMENT: ... above card + SHARE & FOLLOW below)\n"
         "Return ONLY the compressed clean Markdown spec — no preamble, no code fences, no commentary."
     )
