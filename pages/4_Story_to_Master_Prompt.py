@@ -105,11 +105,51 @@ if "p4_pending_view" in st.session_state:
 
 _p4_view = st.radio(
     "Workspace Mode",
-    ["Story → Master Prompt", "Mini Story (25–40s Viral)", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)"],
+    ["Story → Master Prompt", "Mini Story (25–40s Viral)", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)", "Claude 2-Chat Flow"],
     horizontal=True,
     label_visibility="collapsed",
     key="p4_workspace_view",
 )
+
+if _p4_view == "Claude 2-Chat Flow":
+    from utils.ui_theme import render_copy_button
+
+    _chat1_prompt = (
+        "ONLY write and output the complete single-file render.py script "
+        "(skia-python, 1080×1920, 30 FPS). DO NOT render frames, DO NOT run ffmpeg, "
+        "DO NOT use WebSearch/WebFetch, and DO NOT create task checklists."
+    )
+    _chat2_prompt = (
+        "Run render.py to generate all 1080×1920 @ 30 FPS frames, trim leading silence "
+        "(silencedetect -40dB:0.02, silenceremove if silence_start <= 0.02), encode with "
+        "ffmpeg -v error -c:v libx264 -preset veryfast -crf 23 -maxrate 2.8M -bufsize 5.6M "
+        "-pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart, and return ONLY the final "
+        "MP4 + 6-frame contact sheet. DO NOT edit the artwork or use WebSearch."
+    )
+
+    st.caption("Save **70–80% Claude High-model quota** with **0% quality loss** (pixel-for-pixel identical MP4).")
+
+    st.markdown(
+        '<div class="pt-report-card"><h4>Step 1 — Claude Chat #1 (High Mode): Write render.py Only</h4>'
+        '<p style="color:#8B949E;font-size:0.84rem;margin:0 0 8px 0;">Paste your full Master Prompt + attach <code>input.mp3</code> + add this line at the bottom:</p>'
+        f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.92rem;line-height:1.55;">{_chat1_prompt}</div></div>',
+        unsafe_allow_html=True,
+    )
+    render_copy_button(_chat1_prompt, label="Copy Chat #1 Prompt")
+
+    if st.session_state.get("p4_generated_prompt"):
+        _combined_c1 = st.session_state["p4_generated_prompt"].rstrip() + f"\n\n---\n{_chat1_prompt}"
+        with st.expander("Ready-to-Copy: Full Master Prompt + Chat #1 Line", expanded=False):
+            st.code(_combined_c1, language="markdown")
+
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:14px;"><h4>Step 2 — Claude Chat #2 (Low / Medium Mode): Render MP4 Only</h4>'
+        '<p style="color:#8B949E;font-size:0.84rem;margin:0 0 8px 0;">Attach <code>render.py</code> + <code>input.mp3</code> and paste this:</p>'
+        f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.92rem;line-height:1.55;">{_chat2_prompt}</div></div>',
+        unsafe_allow_html=True,
+    )
+    render_copy_button(_chat2_prompt, label="Copy Chat #2 Prompt")
+    st.stop()
 
 if _p4_view == "Mini Story (25–40s Viral)":
     from analyzer.mini_story import generate_mini_story_gemini, generate_mini_story_package
