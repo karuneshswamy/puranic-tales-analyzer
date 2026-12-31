@@ -51,11 +51,86 @@ if "p4_pending_view" in st.session_state:
 
 _p4_view = st.radio(
     "Workspace Mode",
-    ["Story → Master Prompt", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)"],
+    ["Story → Master Prompt", "Mini Story (25–40s Viral)", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)"],
     horizontal=True,
     label_visibility="collapsed",
     key="p4_workspace_view",
 )
+
+if _p4_view == "Mini Story (25–40s Viral)":
+    from analyzer.mini_story import generate_mini_story_gemini, generate_mini_story_package
+    from analyzer.story_picker import load_done_titles, mark_story_done
+    from analyzer.story_styles import STYLE_NAMES
+    from analyzer.storyboard_100k import score_viral_hook
+    from analyzer.three_mantras import DEITY_OPTIONS
+    from utils.ui_theme import render_copy_button
+
+    mc1, mc2 = st.columns([1.0, 1.4])
+    with mc1:
+        ms_deity = st.selectbox("Focus God", DEITY_OPTIONS, index=0, key="ms_deity")
+    with mc2:
+        ms_style = st.selectbox("Storytelling Style", STYLE_NAMES, index=0, key="ms_style")
+    ms_idea = st.text_input("Optional Topic / Idea (leave blank for Gemini Auto)", placeholder="e.g., Arjun's doubt, Silent sacrifice, Exam fear...", key="ms_idea")
+    ms_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=40, value=30, step=1, key="ms_dur")
+
+    ms_gem_key = ""
+    try:
+        ms_gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        pass
+    ms_use_ai = st.checkbox("Unlimited Real-Time AI via Gemini (falls back to bank)", value=bool(ms_gem_key), key="ms_use_ai")
+
+    if st.button("Generate Mini Story Package", type="primary", use_container_width=True, key="ms_gen_btn"):
+        seen_ms = set(st.session_state.get("ms_seen_titles", [])) | set(load_done_titles())
+        used_ms_styles = list(st.session_state.get("ms_used_styles", []))
+        pkg_ms = None
+        if ms_use_ai and ms_gem_key:
+            pkg_ms = generate_mini_story_gemini(
+                ms_gem_key, ms_deity, ms_style, ms_dur, seen_titles=seen_ms, used_styles=used_ms_styles, custom_idea=ms_idea
+            )
+        if pkg_ms is None:
+            pkg_ms = generate_mini_story_package(
+                ms_deity, ms_style, ms_dur, seen_titles=seen_ms, used_styles=used_ms_styles, custom_idea=ms_idea
+            )
+        seen_ms.add(pkg_ms["title"])
+        st.session_state["ms_seen_titles"] = list(seen_ms)
+        st.session_state["ms_used_styles"] = (used_ms_styles + [pkg_ms["style"]])[-15:]
+        st.session_state["ms_package"] = pkg_ms
+
+    ms_pkg = st.session_state.get("ms_package")
+    if ms_pkg:
+        _hk = score_viral_hook(ms_pkg["hinglish_script"], ms_pkg["style"])
+        _src = "Gemini AI" if ms_pkg.get("source") == "gemini_ai" else "Built-in Bank"
+        st.caption(f"Focus Deity: **{ms_pkg['deity']}** • Style: _{ms_pkg['style']}_ • **Hook Score: {_hk['score']}/100 ({_hk['tier']})** • _{_src}_")
+        if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="ms_send_all"):
+            mark_story_done(ms_pkg["title"])
+            st.session_state["p4_story_script"] = ms_pkg["hinglish_script"]
+            st.session_state["p4_reel_title"] = ms_pkg["title"]
+            st.session_state["p4_beat_plan"] = ms_pkg["beat_plan"]
+            st.session_state["p4_pending_view"] = "Story → Master Prompt"
+            st.rerun()
+
+        st.markdown(
+            f'<div class="pt-report-card"><h4>1. Clean Script in Hinglish ({ms_pkg["duration_sec"]}s)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{ms_pkg["hinglish_script"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(ms_pkg["hinglish_script"], label="Copy Hinglish Script")
+
+        st.markdown(
+            '<div class="pt-report-card"><h4>2. TTS Script + ElevenLabs v3 (Hindi)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{ms_pkg["tts_script_hindi"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(ms_pkg["tts_script_hindi"], label="Copy Hindi TTS Script")
+
+        st.markdown(
+            f'<div class="pt-report-card"><h4>3. 100K Viral Storyboard (0.0–{ms_pkg["duration_sec"]}.0s, 1080×1920)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.86rem;line-height:1.55;">{ms_pkg["beat_plan"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(ms_pkg["beat_plan"], label="Copy 100K Storyboard")
+    st.stop()
 
 if _p4_view == "New Story (No Repeats)":
     from analyzer.story_picker import (
