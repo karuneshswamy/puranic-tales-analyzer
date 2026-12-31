@@ -86,7 +86,7 @@ def pick_story_style(
     selected_name: str = "Auto-Rotate (No Repeat)",
     used_ids: list[str] | None = None,
 ) -> dict[str, str]:
-    """Return chosen style or rotate cleanly across all 14 styles without repeating."""
+    """Return chosen style or rotate cleanly across all 6 Human-Psychology styles without repeating."""
     if selected_name and selected_name != "Auto-Rotate (No Repeat)":
         for s in STORY_STYLES:
             if s["name"] == selected_name:

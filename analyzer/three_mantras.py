@@ -555,6 +555,14 @@ def generate_three_mantra_package(
     }
 
 
+_LAST_GEMINI_ERROR: str = ""
+
+
+def get_last_three_mantra_error() -> str:
+    """Return the last Gemini fallback error reason (empty if last call succeeded)."""
+    return _LAST_GEMINI_ERROR
+
+
 def generate_three_mantra_gemini(
     topic: str,
     custom_topic: str,
@@ -651,6 +659,8 @@ def generate_three_mantra_gemini(
                 "beat_plan": str(data.get("beat_plan") or "").strip(),
                 "source": "gemini_ai",
             }
-    except Exception:
+    except Exception as exc:
+        global _LAST_GEMINI_ERROR
+        _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
         return None
     return None

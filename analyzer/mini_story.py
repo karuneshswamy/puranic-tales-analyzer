@@ -27,7 +27,7 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
         "style": "🔥 Cold-Open Action Scene (100K)",
         "title": "Jab Arjun Ne Dhanush Neeche Rakh Diya",
         "hinglish_script": (
-            "Arjun ne dhanush neeche rakh diya tha… aur Shri Krishna bas muskuraye.\n\n"
+            "Arjun ne dhanush neeche rakh diya tha... aur Shri Krishna bas muskuraye.\n\n"
             "Sabse bada yoddha jung ke beech haar maan chuka tha. Haath kaamp rahe the, aankhon mein aansu the.\n\n"
             "Tab Shri Krishna ne kaha: 'Tum natija dekh kar dar rahe ho — par karm tumhara hai, parinaam mera.'\n\n"
             "Yaad rakhna, jab tumhara hausla toote, toh baagdor unke haath mein de dena.\n\n"
@@ -46,7 +46,7 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
         "style": "🔥 Reversed Ending / Flash-Forward (100K)",
         "title": "Mahadev Ne Zeher Kyun Piya?",
         "hinglish_script": (
-            "Amrit se pehle… samudra se zeher kyun nikla?\n\n"
+            "Amrit se pehle... samudra se zeher kyun nikla?\n\n"
             "Devta aur asur sirf amrit chahte the. Par sabse pehle Halahal nikla — itna bhayankar ki saari srishti jalne lagi.\n\n"
             "Sab peeche hat gaye. Sirf Mahadev aage badhe aur bina soche woh vish gale mein rok liya.\n\n"
             "Zindagi mein bhi sabse meethi jeet se pehle kadwa waqt aata hai. Himmat mat haaro.\n\n"
@@ -122,7 +122,7 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
         "style": "🧠 The Forgotten 5 Seconds (Untold Detail)",
         "title": "Vanvaas Se Pehle Ki Khamoshi",
         "hinglish_script": (
-            "Bina kisi shikayat ke sab chhod dena… aasaan lagta hai?\n\n"
+            "Bina kisi shikayat ke sab chhod dena... aasaan lagta hai?\n\n"
             "Rajtilak ki raat jab Shri Ram Ji ko 14 saal ka vanvaas mila, unke chehre ka rang tak nahi badla.\n\n"
             "Woh chahte toh sawaal pooch sakte the. Par unhone pita ki laaj ko apni khushi se bada maana.\n\n"
             "Jab sab tumhare khilaaf jaaye, tumhara dhairya hi tumhari sabse badi pehchaan banta hai.\n\n"
@@ -160,7 +160,7 @@ _MINI_STORY_BANK: list[dict[str, str]] = [
         "style": "🧠 Unsent Letter (Bhagwan Ki Personal Chitthi)",
         "title": "Jab Tumhari Raat Lambi Lage",
         "hinglish_script": (
-            "Kuch raaton mein kisi ko call karne ka mann nahi karta… sirf ek saans ki zaroorat hoti hai.\n\n"
+            "Kuch raaton mein kisi ko call karne ka mann nahi karta... sirf ek saans ki zaroorat hoti hai.\n\n"
             "Kshirsagar ke gehre toofan ke beech bhi Bhagwan Vishnu Ji shaant sote hain.\n\n"
             "Iska matlab yeh nahi ki leheren nahi hain. Iska matlab hai ki toofan se bada unka vishwas hai.\n\n"
             "Aaj agar tumhara mann chup hai aur thaka hua hai, toh har sawaal ka jawaab abhi zaroori nahi.\n\n"
@@ -269,6 +269,14 @@ def generate_mini_story_package(
     }
 
 
+_LAST_GEMINI_ERROR: str = ""
+
+
+def get_last_mini_story_error() -> str:
+    """Return the last Gemini fallback error reason (empty if last call succeeded)."""
+    return _LAST_GEMINI_ERROR
+
+
 def generate_mini_story_gemini(
     api_key: str,
     deity: str = "Auto-Rotate (All Gods)",
@@ -280,6 +288,8 @@ def generate_mini_story_gemini(
     model_name: str = "gemini-2.5-flash",
 ) -> dict[str, str] | None:
     """Real-time unlimited Gemini Mini Story (25-40s) engineered for 100K+ retention."""
+    global _LAST_GEMINI_ERROR
+    _LAST_GEMINI_ERROR = ""
     key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
     if not key:
         return None
@@ -353,7 +363,8 @@ def generate_mini_story_gemini(
                 )
                 if resp and (resp.text or "").strip():
                     break
-            except Exception:
+            except Exception as exc:
+                _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
                 resp = None
                 continue
 
@@ -410,5 +421,6 @@ def generate_mini_story_gemini(
         winner = dict(all_options[0])
         winner["all_options"] = all_options  # type: ignore[assignment]
         return winner
-    except Exception:
+    except Exception as exc:
+        _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
         return None

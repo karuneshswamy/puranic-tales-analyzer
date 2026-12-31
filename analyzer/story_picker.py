@@ -228,7 +228,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (The Silent Witness)",
         "source_reference": "Original @puranic._tales POV",
         "hinglish_script": (
-            "Ghar ki zimmedari tumne bina kisi se kahe utha li… bilkul waise hi, jaise maine Sanjeevani ka pahad uthaya tha.\n\n"
+            "Ghar ki zimmedari tumne bina kisi se kahe utha li... bilkul waise hi, jaise maine Sanjeevani ka pahad uthaya tha.\n\n"
             "Kisi ne nahi poochha ki tumhare kandhe thake hain ya nahi. Phir bhi tumne apna farz poore vishwas se nibhaya.\n\n"
             "Yaad rakhna, jo bina dikhawe ke apnon ke liye khada rehta hai, uski taqat kabhi kam nahi hoti.\n\n"
             "Jab bhi thak jao, bas mujhe yaad karna. Main Hanuman hoon — tumhari himmat ka kabhi ant nahi hoga.\n\n"
@@ -242,7 +242,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (Why I Delayed It)",
         "source_reference": "Original @puranic._tales POV",
         "hinglish_script": (
-            "Tum mujhse darte ho kyunki main cheezein slow karta hoon… par main sirf unhe hata raha hoon jo tumhare layak nahi hain.\n\n"
+            "Tum mujhse darte ho kyunki main cheezein slow karta hoon... par main sirf unhe hata raha hoon jo tumhare layak nahi hain.\n\n"
             "Jaldbaazi mein tum un raaston par bhaag jaate jahan sirf pachtawa tha. Maine tumhe saza nahi, suraksha di hai.\n\n"
             "Jo dheere banta hai, woh kabhi nahi toot-ta. Apni mehnat aur imaandari mat chhodna.\n\n"
             "Sahi waqt par jo main dunga, woh tumhari soch se kahin zyada mazboot aur sthayi hoga.\n\n"
@@ -270,7 +270,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (Why I Delayed It)",
         "source_reference": "Original @puranic._tales POV",
         "hinglish_script": (
-            "Maine un logon ko door kiya jinke aage jaane par tumhe rona padta… abhi samajh nahi aa raha, par kal shukriya kahoge.\n\n"
+            "Maine un logon ko door kiya jinke aage jaane par tumhe rona padta... abhi samajh nahi aa raha, par kal shukriya kahoge.\n\n"
             "Tumne apna poora dil diya, phir bhi log badal gaye. Tumhe laga tumne kuch kho diya.\n\n"
             "Par maine sirf jhoothe saharon ko hataya hai, taaki sachche log aur sahi shanti tumhari zindagi mein aa sakein.\n\n"
             "Muskurate raho — jo tumhara hai, woh koi nahi chheen sakta.\n\n"
@@ -326,7 +326,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (Puranic Memory)",
         "source_reference": "Shiva Purana",
         "hinglish_script": (
-            "Log mere chhote kad ko dekh kar hase the… par maine duniya nahi, apne maa-baap ko parikrama di — aur aaj sabse pehle mera naam liya jaata hai.\n\n"
+            "Log mere chhote kad ko dekh kar hase the... par maine duniya nahi, apne maa-baap ko parikrama di — aur aaj sabse pehle mera naam liya jaata hai.\n\n"
             "Agar duniya tumhari raftaar ya tareeke ka mazaak udaye, toh chup reh kar apna kaam karna.\n\n"
             "Asli jeet shor machane se nahi, sahi soch aur sacche dil se milti hai.\n\n"
             "Main Ganpati hoon — har badi shuruat mein main tumhare saath hoon.\n\n"
@@ -340,7 +340,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (Puranic Memory)",
         "source_reference": "Mahabharata",
         "hinglish_script": (
-            "Kurukshetra mein maine shastra nahi uthaya, sirf saarthi bana… kyunki kabhi-kabhi asli jeet khud ladne se nahi, sahi disha dene se milti hai.\n\n"
+            "Kurukshetra mein maine shastra nahi uthaya, sirf saarthi bana... kyunki kabhi-kabhi asli jeet khud ladne se nahi, sahi disha dene se milti hai.\n\n"
             "Zindagi mein har ladai aawaz utha kar nahi jeeti jaati. Kabhi shaant reh kar sahi faisla lena hi sabse badi taqat hoti hai.\n\n"
             "Jab tumhara mann ghabraye, toh bas rath ki baagdor mere haath mein de dena.\n\n"
             "Main tumhe har jung mein sahi raasta dikhaunga.\n\n"
@@ -354,7 +354,7 @@ SACRED_NAMES_BANK: list[dict[str, Any]] = [
         "storytelling_style": "God's POV (Puranic Memory)",
         "source_reference": "Ramayana, Kishkindha Kanda",
         "hinglish_script": (
-            "Samundar ke kinaare main bhi bhool gaya tha ki main ud sakta hoon… tum kamzor nahi ho, bas tumhe koi yaad dilane wala nahi mila.\n\n"
+            "Samundar ke kinaare main bhi bhool gaya tha ki main ud sakta hoon... tum kamzor nahi ho, bas tumhe koi yaad dilane wala nahi mila.\n\n"
             "Logon ke taane aur darr ne tumhe chhota mehsoos karwaya hai. Par tumhare andar woh taqat pehle se maujood hai.\n\n"
             "Ek chhalang ki deri hai — bas apni asli pehchan ko yaad karo.\n\n"
             "Main Hanuman hoon, aaj main tumhe yaad dila raha hoon: tum yeh kar sakte ho.\n\n"

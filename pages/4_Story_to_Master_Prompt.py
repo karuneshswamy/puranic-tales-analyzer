@@ -35,6 +35,13 @@ from utils.mobile_ui import inject_mobile_css
 apply_puranic_theme()
 inject_mobile_css()
 
+
+def _get_gemini_key() -> str:
+    try:
+        return str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        return os.getenv("GEMINI_API_KEY", "").strip()
+
 st.markdown(
     """
     <div class="pt-hero">
@@ -73,11 +80,7 @@ if _p4_view == "Mini Story (25–40s Viral)":
     ms_idea = st.text_input("Optional Topic / Idea (leave blank for Gemini Auto)", placeholder="e.g., Arjun's doubt, Silent sacrifice, Exam fear...", key="ms_idea")
     ms_dur = st.slider("Target Duration (seconds)", min_value=25, max_value=40, value=30, step=1, key="ms_dur")
 
-    ms_gem_key = ""
-    try:
-        ms_gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
-    except Exception:
-        pass
+    ms_gem_key = _get_gemini_key()
     ms_use_ai = st.checkbox("Unlimited Real-Time AI via Gemini (falls back to bank)", value=bool(ms_gem_key), key="ms_use_ai")
 
     if st.button("Generate Mini Story Package", type="primary", use_container_width=True, key="ms_gen_btn"):
@@ -89,6 +92,10 @@ if _p4_view == "Mini Story (25–40s Viral)":
                 ms_gem_key, ms_deity, ms_style, ms_dur, seen_titles=seen_ms, used_styles=used_ms_styles, custom_idea=ms_idea
             )
         if pkg_ms is None:
+            from analyzer.mini_story import get_last_mini_story_error
+            _ms_err = get_last_mini_story_error()
+            if ms_use_ai and ms_gem_key and _ms_err:
+                st.caption(f"Gemini fallback used ({_ms_err})")
             pkg_ms = generate_mini_story_package(
                 ms_deity, ms_style, ms_dur, seen_titles=seen_ms, used_styles=used_ms_styles, custom_idea=ms_idea
             )
@@ -315,11 +322,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     from utils.ui_theme import render_copy_button
 
     tm_deity = st.selectbox("Focus God", DEITY_OPTIONS, index=0, key="tm_deity")
-    tm_gem_key = ""
-    try:
-        tm_gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
-    except Exception:
-        pass
+    tm_gem_key = _get_gemini_key()
 
     with st.expander("Advanced Options (Auto-configured for viral reels)", expanded=False):
         tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
@@ -355,6 +358,10 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
                     tm_topic, tm_custom, tm_dur, tm_gem_key, deity=tm_deity, used_deities=used_gods, seen_combos=seen_tm, emotion=tm_emotion
                 )
         if new_pkg is None:
+            from analyzer.three_mantras import get_last_three_mantra_error
+            _tm_err = get_last_three_mantra_error()
+            if tm_use_ai and tm_gem_key and _tm_err:
+                st.caption(f"Gemini fallback used ({_tm_err})")
             try:
                 new_pkg = generate_three_mantra_package(
                     tm_topic, tm_custom, tm_dur, seen_combos=seen_tm, deity=tm_deity, used_deities=used_gods, emotion=tm_emotion, fast_hook=tm_fast_hook, seen_problems=seen_probs
