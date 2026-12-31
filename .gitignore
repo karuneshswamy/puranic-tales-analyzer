@@ -12,3 +12,5 @@ outputs/voiceovers/
 Thumbs.db
 
 data/last_generated_cache.json
+
+data/used_mantras.json

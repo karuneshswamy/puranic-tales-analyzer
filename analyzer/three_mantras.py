@@ -3,9 +3,50 @@
 from __future__ import annotations
 
 import itertools
+import json
 import random
+from pathlib import Path
 
 _RNG = random.SystemRandom()
+USED_MANTRAS_PATH = Path(__file__).resolve().parent.parent / "data" / "used_mantras.json"
+
+
+def load_used_mantras() -> dict[str, list[str]]:
+    """Load permanently saved used 3-mantra combo keys & problems across sessions."""
+    if not USED_MANTRAS_PATH.exists():
+        return {"combos": [], "problems": [], "deities": []}
+    try:
+        data = json.loads(USED_MANTRAS_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {
+                "combos": list(data.get("combos", [])),
+                "problems": list(data.get("problems", [])),
+                "deities": list(data.get("deities", [])),
+            }
+    except Exception:
+        pass
+    return {"combos": [], "problems": [], "deities": []}
+
+
+def save_used_mantra(combo_key: str, problem: str = "", deity: str = "") -> None:
+    """Persist a generated/used 3-mantra set permanently so it never repeats across days."""
+    state = load_used_mantras()
+    if combo_key and combo_key not in state["combos"]:
+        state["combos"].append(combo_key)
+    if problem and problem not in state["problems"]:
+        state["problems"].append(problem)
+    if deity:
+        if deity in state["deities"]:
+            state["deities"] = []
+        state["deities"].append(deity)
+    # Keep bounded history for fast prompts
+    state["combos"] = state["combos"][-500:]
+    state["problems"] = state["problems"][-500:]
+    try:
+        USED_MANTRAS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        USED_MANTRAS_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
 
 PRESET_TOPICS: list[str] = [
     "Auto (Gemini Picks Daily Problem)",

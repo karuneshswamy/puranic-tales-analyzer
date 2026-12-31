@@ -435,9 +435,11 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
 
     if st.button("✨ Generate 3-Mantra Reel", type="primary", use_container_width=True, key="tm_gen_btn"):
         from analyzer.story_picker import load_done_titles
-        seen_tm = set(st.session_state.get("tm_seen_combos", [])) | set(load_done_titles())
-        seen_probs = set(st.session_state.get("tm_seen_problems", []))
-        used_gods = list(st.session_state.get("tm_used_deities", []))
+        from analyzer.three_mantras import load_used_mantras, save_used_mantra
+        _tm_hist = load_used_mantras()
+        seen_tm = set(st.session_state.get("tm_seen_combos", [])) | set(_tm_hist["combos"]) | set(load_done_titles())
+        seen_probs = set(st.session_state.get("tm_seen_problems", [])) | set(_tm_hist["problems"])
+        used_gods = list(st.session_state.get("tm_used_deities", []) or _tm_hist["deities"])
         new_pkg = None
         if tm_use_ai and tm_gem_key:
             try:
@@ -470,6 +472,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         st.session_state["tm_seen_problems"] = list(seen_probs)
         st.session_state["tm_used_deities"] = used_gods
         st.session_state["tm_package"] = new_pkg
+        save_used_mantra(new_pkg["combo_key"], new_pkg.get("topic", ""), new_pkg.get("deity", ""))
         _save_persisted_stories()
 
     pkg = st.session_state.get("tm_package")
