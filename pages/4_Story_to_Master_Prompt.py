@@ -157,10 +157,36 @@ if _p4_view == "New Story (No Repeats)":
         with b3:
             if st.button("Send to Story → Prompt", use_container_width=True, key="ns_send_btn"):
                 mark_story_done(cur_title)
+                from analyzer.storyboard_100k import build_100k_storyboard
+                _wc = max(20, len(cur_script.split()))
+                _est = max(20.0, min(55.0, round(_wc / 2.4, 1)))
                 st.session_state["p4_story_script"] = cur_script
                 st.session_state["p4_reel_title"] = cur_title
+                st.session_state["p4_beat_plan"] = build_100k_storyboard(cur_title, cur_script, cur_style or "Cold-Open Action Scene", _est)
                 st.session_state["p4_pending_view"] = "Story → Master Prompt"
                 st.rerun()
+
+        # 100K Viral Hook Score & Cinematic Storyboard
+        from analyzer.storyboard_100k import build_100k_storyboard, score_viral_hook
+        _hk = score_viral_hook(cur_script, cur_style)
+        _est_d = max(20.0, min(55.0, round(len(cur_script.split()) / 2.4, 1)))
+        _sb_txt = build_100k_storyboard(cur_title, cur_script, cur_style or "Cold-Open Action Scene", _est_d)
+        st.markdown(
+            f'<div class="pt-report-card" style="margin-top:0.65rem;">'
+            f'<h4>100K Hook Score: {_hk["score"]}/100 — {_hk["tier"]}</h4>'
+            f'<p style="color:#8B949E;font-size:0.80rem;margin:0 0 0.45rem 0;">'
+            f'{_hk["words"]} words • Opening line: {_hk["hook_words"]} words</p>'
+            + (
+                "<ul>" + "".join(f"<li>{t}</li>" for t in _hk["tips"]) + "</ul>"
+                if _hk["tips"]
+                else '<p style="color:#10B981;font-size:0.86rem;margin:0;">Strong hook speed, curiosity gap, emotional anchor, and save/share trigger.</p>'
+            )
+            + "</div>",
+            unsafe_allow_html=True,
+        )
+        with st.expander("100K Viral Storyboard (Auto-sent with Story → Prompt)", expanded=False):
+            st.markdown(f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.85rem;line-height:1.55;">{_sb_txt}</div>', unsafe_allow_html=True)
+            render_copy_button(_sb_txt, label="Copy 100K Storyboard")
 
     with st.expander(f"Done Stories History ({len(done_list)}) — Never Repeated", expanded=False):
         if not done_list:

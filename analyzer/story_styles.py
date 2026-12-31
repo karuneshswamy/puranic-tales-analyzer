@@ -9,6 +9,42 @@ _RNG = random.SystemRandom()
 
 STORY_STYLES: list[dict[str, str]] = [
     {
+        "id": "cold_open_action",
+        "name": "🔥 Cold-Open Action Scene (100K)",
+        "hook_rule": "Drop straight INSIDE a vivid, tense mid-action moment at 0.0s with ZERO intro or explanation (e.g., 'Arjun ne dhanush neeche rakh diya tha...').",
+        "tone": "cinematic, breathless, gripping",
+    },
+    {
+        "id": "modern_parallel",
+        "name": "🔥 Modern Life → Puranic Parallel (100K)",
+        "hook_rule": "Open with a 5s hyper-modern relatable moment (rejection email, unread message, breaking inside while smiling), then hard-cut to the exact Puranic parallel.",
+        "tone": "relatable, sharp, transformative",
+    },
+    {
+        "id": "one_mistake_warning",
+        "name": "🔥 One Mistake Warning Hook (100K)",
+        "hook_rule": "Warn the viewer about 1 subtle daily mistake in line 1 ('Yeh 1 galti roz mat karo...') and reveal the sacred remedy only at the climax.",
+        "tone": "urgent, protective, crisp",
+    },
+    {
+        "id": "reversed_ending",
+        "name": "🔥 Reversed Ending / Flash-Forward (100K)",
+        "hook_rule": "Reveal the shocking climax/ending first at 0.0s, then rewind ('Par hua kya tha?...') to force viewers through the middle.",
+        "tone": "suspenseful, bold",
+    },
+    {
+        "id": "two_line_dialogue",
+        "name": "🔥 Two-Line Micro-Dialogue (100K)",
+        "hook_rule": "Open with a sharp 2-line movie-trailer exchange between two contrasting voices right at 0.0s (no narration preamble).",
+        "tone": "dramatic, intense",
+    },
+    {
+        "id": "one_question_pov",
+        "name": "🔥 If You Could Ask One Question (100K)",
+        "hook_rule": "Pose an unforgettable thought experiment ('Agar Mahadev aaj tumhare saamne hote... toh pehla sawaal kya poochte?') that sparks instant comments.",
+        "tone": "intimate, thought-provoking",
+    },
+    {
         "id": "paradox_question",
         "name": "Paradox / Forbidden Question",
         "hook_rule": "Open with a sharp contradiction people never questioned (e.g., why nectar came only after poison).",
