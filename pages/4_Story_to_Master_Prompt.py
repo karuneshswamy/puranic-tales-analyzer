@@ -314,34 +314,32 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
     )
     from utils.ui_theme import render_copy_button
 
-    c_god, c_prob = st.columns([1.0, 1.4])
-    with c_god:
-        tm_deity = st.selectbox("Focus God (One per Reel)", DEITY_OPTIONS, index=0, key="tm_deity")
-    with c_prob:
-        tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
-    tm_emotion = st.selectbox("Emotional Micro-Story (Connect with Audience)", EMOTION_STORY_OPTIONS, index=0, key="tm_emotion")
-    tm_custom = ""
-    if tm_topic == "Custom Topic...":
-        tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
-    tm_dur = st.slider("Target Duration (seconds)", min_value=20, max_value=35, value=24, step=1, key="tm_dur")
-    tm_fast_hook = st.checkbox(
-        "Fast-Hook Mode (<=2s opener, Mantra #1 by 3s + CapCut/IG SFX cues)",
-        value=True,
-        key="tm_fast_hook",
-    )
-
+    tm_deity = st.selectbox("Focus God", DEITY_OPTIONS, index=0, key="tm_deity")
     tm_gem_key = ""
     try:
         tm_gem_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
     except Exception:
         pass
-    tm_use_ai = st.checkbox(
-        "Unlimited AI Mode via Gemini (falls back to built-in 10-God Bank)",
-        value=bool(tm_gem_key),
-        key="tm_use_ai",
-    )
 
-    if st.button("Generate 3-Mantra Package", type="primary", use_container_width=True, key="tm_gen_btn"):
+    with st.expander("Advanced Options (Auto-configured for viral reels)", expanded=False):
+        tm_topic = st.selectbox("Audience Problem", PRESET_TOPICS, index=0, key="tm_topic")
+        tm_emotion = st.selectbox("Emotional Micro-Story", EMOTION_STORY_OPTIONS, index=0, key="tm_emotion")
+        tm_custom = ""
+        if tm_topic == "Custom Topic...":
+            tm_custom = st.text_input("Custom Topic", placeholder="e.g., Exam Stress & Confidence", key="tm_custom")
+        tm_dur = st.slider("Target Duration (seconds)", min_value=20, max_value=35, value=24, step=1, key="tm_dur")
+        tm_fast_hook = st.checkbox(
+            "Fast-Hook Mode (<=2s opener, Mantra #1 by 3s + CapCut/IG SFX cues)",
+            value=True,
+            key="tm_fast_hook",
+        )
+        tm_use_ai = st.checkbox(
+            "Use Gemini AI (auto-falls back to built-in bank)",
+            value=bool(tm_gem_key),
+            key="tm_use_ai",
+        )
+
+    if st.button("✨ Generate 3-Mantra Reel", type="primary", use_container_width=True, key="tm_gen_btn"):
         from analyzer.story_picker import load_done_titles
         seen_tm = set(st.session_state.get("tm_seen_combos", [])) | set(load_done_titles())
         seen_probs = set(st.session_state.get("tm_seen_problems", []))
