@@ -153,11 +153,11 @@ def build_beat_mapping_block(mode: str, script_text: str) -> str:
     """Emit mode-locked VISUAL BEAT MAPPING action bullets (STORY vs MANTRA/NAAM)."""
     if mode == "MANTRA/NAAM":
         return (
-            "- **Distinct Camera Angle, Pose & Scene Change EVERY Beat (MANTRA/NAAM — NEVER Static):**\n"
-            "  * **Hook (`0.00s`–Beat 1 End):** Large backlit chest-up close-up (`1.22x`), rich Indigo/Plum or Sunset Crimson dusk backdrop + astrolabe halo, direct gaze + subtle nod (`±2°`), pulling smoothly to waist-up `3/4` angle (`1.06x`) on tease.\n"
-            "  * **Mantra #1 (`01/03`):** **Scene: Moonlit sacred temple/water silhouette** with low mist. Full-body (`1.00x`) on lotus pedestal + expanding golden water ripples; right palm rotates into *Abhaya mudra*, left arm lifts/holds signature prop.\n"
-            "  * **Mantra #2 (`02/03`):** **Scene: Elevated twilight cloud realm + distant mountains.** Turn deity into **`3/4` side profile** (`head ±14°`, angled shoulders, `1.12x` push-in), opposite arm performs signature gesture/prop action with wavy energy ribbons behind.\n"
-            "  * **Mantra #3 (`03/03`):** **Scene: Warm golden-amber sunrise horizon** (soft rays `<=0.16` + cascading petals/embers). Pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s) with radiant serene smile."
+            "- **100K+ Winner Divine-Face & Distinct-Pose Beat Map (MANTRA/NAAM — NEVER Static / NEVER Repeat Pose):**\n"
+            "  * **Hook (`0.00s`–Beat 1 End — Extreme *Darshan* Face Close-Up):** Large luminous divine face (`0.85–0.90x`, `+60–70px` crown-safe, hide top pill), Royal Indigo/Plum sky + rotating astrolabe halo, soulful direct eye contact + subtle nod (`±2.5°`), pulling smoothly on tease.\n"
+            "  * **Mantra #1 (`01/03` — Serene *Abhaya* Blessing Pose):** **Mood: Sacred Forest Teal (`#0F3540 → #2E6F6D`)** over moonlit rippled water & lotus. Calm front-facing divine face, gentle half-smile, right palm raised into feathered `#F5D061` *Abhaya mudra* triggering expanding golden ripples.\n"
+            "  * **Mantra #2 (`02/03` — Dramatic `3/4` Side-Profile Face + Active Prop):** **Mood: Twilight Rose-Plum / Sunset Crimson** in drifting clouds & mountains. Smooth `3/4` head & shoulder turn (`±14°`, `1.14x` close push-in), focused protective gaze, opposite hand extending/raising signature prop with 8–10 flowing wavy hair ribbons.\n"
+            "  * **Mantra #3 (`03/03` — Radiant Sunrise Power Pose):** **Mood: Warm Amber → Pale-Gold Sunrise (`#C9782F → #F5D061 → #FCE5A8`)** (soft rays `<=0.16` + cascading petals). Pull back (`1.02x`), open heroic shoulders facing forward, gentle upward chin lift (`-2°`), warm radiant smile & blessing hand(s)."
         )
     return (
         "- **Distinct Physical Action Per Beat (STORY Arc):**\n"

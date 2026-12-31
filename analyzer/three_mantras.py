@@ -585,17 +585,18 @@ def generate_three_mantra_package(
     hook_words = " ".join(hook_en.upper().split()[:4])
 
     beat_plan = (
-        f"# 3 Mantras — {god} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS | {'FAST-HOOK' if fast_hook else 'STANDARD'})\n"
-        f"- Focus Deity: **`[{god.upper()}]` ONLY** (consistent face, crown, halo & palette — **change camera angle, pose & scene EVERY beat**, never static!).\n"
+        f"# 100K+ Winner Mantra Beat Map — {god_en} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS | {'FAST-HOOK' if fast_hook else 'STANDARD'})\n"
+        f"- Focus Deity: **`[{god.upper()}]` ONLY** — prioritize **BREATHTAKING DIVINE FACES** + **3 completely different poses, expressions, camera angles & mood color ramps** across Mantras #1/#2/#3 (NEVER reuse the same standing pose!).\n"
         f"- Audio Texture Cues (add in CapCut/IG): `0.00s` soft temple bell (`-14 dB`) | `0.00–{dur:.1f}s` Tanpura/Om ambient bed (`-24 dB`) | `{t_b2:.1f}s` / `{t_b3:.1f}s` / `{t_b4:.1f}s` airy whoosh (`-18 dB`).\n"
-        f"- Layout Locks: Top-safe hook `x=540px, y=260–380px` (`52–60px` bold, 1 `#F5D061` trigger word: `{hook_trigger}`) | "
-        f"Clear center stage `y=420–1260px` | Lower-safe boxless captions `x=540px, y=1300–1380px` | Watermark `x=895px, y=1465px`.\n"
-        f"- `0.0–0.8s` (Hook — Instant Close-Up): Large backlit chest-up `{god}` close-up (`1.22x`), Cosmic Navy starfield + astrolabe halo, direct soulful gaze, hook `100%` opacity on Frame 0.\n"
-        f"- `0.8–{t_b2:.1f}s` (Early Pattern Interrupt): Quick subtle zoom-in + halo pulse at **`0.8s`** (`1.06x` `3/4` angle) to lock attention before swipe decision.\n"
-        f"- `{t_b2:.1f}–{t_b3:.1f}s` (01/03 — Moonlit Temple + Blessing Pose): Drop Mantra #1 by `~3s`! Full-body on lotus pedestal + **expanding golden water ripples**; right hand rotates into *Abhaya mudra* (feathered `#F5D061` aura).\n"
-        f"- `{t_b3:.1f}–{t_b4:.1f}s` (02/03 — `3/4` Profile + Cloud Realm Scene): **Switch scene** to twilight cloud deck + distant mountains; `{god}` turns **`3/4` side profile** (`head ±14°`, `1.12x` push-in), opposite arm performs signature prop action with flowing wavy ribbons behind.\n"
-        f"- `{t_b4:.1f}–{t_save:.1f}s` (03/03 — Sunrise Horizon + Open Blessing Pose): **Switch scene** to warm **golden-amber sunrise horizon** (soft rays `<=0.16` + **cascading golden petals/embers**); pull back (`1.02x`), face forward, open chest/shoulders & raise blessing hand(s).\n"
-        f"- `{t_save:.1f}–{dur:.1f}s` (Saveable Payoff Card + Outro CTA): Dim glowing scene to **`opacity: 0.28–0.32`** over `0.20s` FIRST (warm halo still visible), reveal translucent 3-row card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked `COMMENT: {chant}` above & `SHARE & FOLLOW` below."
+        f"- Layout Locks: Top-safe hook `x=540px, y=240–320px` (`52–60px` bold, 1 `#F5D061` trigger word: `{hook_trigger}`) | "
+        f"Crown clearance `0.85–0.90x`, `+60–70px` shift (`y>=380px`), **hide top pill on tight close-ups** | "
+        f"Lower-safe boxless captions `x=540px, y=1300–1380px` over deeper scrim (`y=1240–1500px`) | Watermark `x=895px, y=1465px`.\n"
+        f"- `0.0–0.8s` [HOOK — EXTREME *DARSHAN* FACE CLOSE-UP]: Large luminous backlit `{god_en}` face filling center stage (`0.88x`, `+65px` crown-safe), **Royal Indigo → Deep Plum** sky + rotating astrolabe halo, soulful lotus-almond eye contact (blink once), gentle breathing + hook `100%` opacity on Frame 0.\n"
+        f"- `0.8–{t_b2:.1f}s` [PATTERN INTERRUPT]: Smooth subtle lean-in + golden halo pulse at **`0.8s`** (`1.06x`, slight head tilt `±2.5°`) to stop the swipe before `1.5s`.\n"
+        f"- `{t_b2:.1f}–{t_b3:.1f}s` [01/03 — `{m1_en}` | SERENE *ABHAYA* BLESSING POSE]: **Mood: Sacred Forest Teal (`#0F3540 → #2E6F6D`)** over moonlit rippled water & pink-gold lotus. **Waist-up/Full-body front view**, calm compassionate half-smile, right palm raised gently into feathered `#F5D061` *Abhaya mudra* triggering expanding golden ripples.\n"
+        f"- `{t_b3:.1f}–{t_b4:.1f}s` [02/03 — `{m2_en}` | DRAMATIC `3/4` SIDE-PROFILE FACE + ACTIVE PROP]: **Mood: Twilight Rose-Plum / Sunset Crimson** amidst drifting mountain clouds. **Smooth `3/4` face & shoulder turn (`±14°`, `1.14x` close push-in)** showing sculpted profile jawline, focused protective gaze, opposite hand extending/raising signature prop while 8–10 wavy hair ribbons flow behind.\n"
+        f"- `{t_b4:.1f}–{t_save:.1f}s` [03/03 — `{m3_en}` | RADIANT SUNRISE POWER POSE + GLOWING SMILE]: **Mood: Warm Amber → Pale-Gold Sunrise (`#C9782F → #F5D061 → #FCE5A8`)** (soft rays `<=0.16` + cascading petals). **Tight-to-mid pull-back (`1.02x`)**, open heroic shoulders facing forward, gentle upward chin lift (`-2°`), warm radiant smile + blessing hand(s).\n"
+        f"- `{t_save:.1f}–{dur:.1f}s` [SAVE CARD + STACKED OUTRO CTA]: Dim glowing divine halo smoothly to **`opacity: 0.28–0.32`** over `0.20s` FIRST, reveal translucent 3-row Save Card (`1. {m1_en}` / `2. {m2_en}` / `3. {m3_en}`) above particles (captions hidden) + stacked **`COMMENT: {chant}`** above & **`SHARE & FOLLOW`** below."
     )
 
     return {
