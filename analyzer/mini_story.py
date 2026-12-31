@@ -358,31 +358,46 @@ def generate_mini_story_gemini(
             pass
 
         resp = None
+        errors_seen: list[str] = []
         for m in candidates:
             try:
                 resp = client.models.generate_content(
                     model=m,
                     contents=prompt,
                     config=types.GenerateContentConfig(
-                        temperature=1.05,
-                        top_p=0.95,
+                        temperature=1.0,
                         response_mime_type="application/json",
                     ),
                 )
                 if resp and (resp.text or "").strip():
                     _LAST_GEMINI_ERROR = ""
                     break
-            except Exception as exc:
-                _LAST_GEMINI_ERROR = str(exc).splitlines()[0][:120]
-                resp = None
-                continue
+            except Exception as exc1:
+                msg1 = str(exc1).splitlines()[0][:100]
+                if "429" in msg1 or "RESOURCE_EXHAUSTED" in msg1:
+                    errors_seen.append(f"{m}: 429 quota")
+                    continue
+                # Retry same model without strict JSON config (some models reject response_mime_type)
+                try:
+                    resp = client.models.generate_content(model=m, contents=prompt)
+                    if resp and (resp.text or "").strip():
+                        _LAST_GEMINI_ERROR = ""
+                        break
+                except Exception as exc2:
+                    errors_seen.append(f"{m}: {str(exc2).splitlines()[0][:80]}")
+                    resp = None
+                    continue
 
         if resp is None:
+            _LAST_GEMINI_ERROR = " | ".join(errors_seen[:3]) or "No Gemini model responded"
             return None
 
         raw = (resp.text or "").strip().strip("`")
         if raw.lower().startswith("json"):
             raw = raw[4:].strip()
+        s_idx, e_idx = raw.find("{"), raw.rfind("}")
+        if s_idx != -1 and e_idx > s_idx:
+            raw = raw[s_idx : e_idx + 1]
         parsed = json.loads(raw)
 
         items: list[dict[str, Any]] = []

@@ -260,6 +260,8 @@ def _list_available_gemini_models(client: Any) -> list[str]:
                 continue
             short_name = name.replace("models/", "")
             low = short_name.lower()
+            if any(skip in low for skip in ("tts", "image", "audio", "embedding", "imagen", "veo", "robotics", "computer-use")):
+                continue
             if "flash" in low:
                 flash_models.append(short_name)
             elif "gemini" in low:
