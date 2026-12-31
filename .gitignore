@@ -10,3 +10,5 @@ output/reels/
 outputs/voiceovers/
 .DS_Store
 Thumbs.db
+
+data/last_generated_cache.json

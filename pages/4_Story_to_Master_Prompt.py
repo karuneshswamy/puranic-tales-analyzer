@@ -42,6 +42,50 @@ def _get_gemini_key() -> str:
     except Exception:
         return os.getenv("GEMINI_API_KEY", "").strip()
 
+
+_CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "last_generated_cache.json")
+_PERSIST_KEYS = (
+    "ms_package",
+    "ms_selected_opt",
+    "tm_package",
+    "ns_current_story",
+    "p4_story_script",
+    "p4_reel_title",
+    "p4_beat_plan",
+)
+
+
+def _restore_persisted_stories() -> None:
+    if st.session_state.get("_p4_cache_loaded"):
+        return
+    st.session_state["_p4_cache_loaded"] = True
+    if not os.path.exists(_CACHE_PATH):
+        return
+    try:
+        import json
+        with open(_CACHE_PATH, encoding="utf-8") as fh:
+            saved = json.load(fh)
+        if isinstance(saved, dict):
+            for k in _PERSIST_KEYS:
+                if k in saved and saved[k] not in (None, "") and k not in st.session_state:
+                    st.session_state[k] = saved[k]
+    except Exception:
+        pass
+
+
+def _save_persisted_stories() -> None:
+    try:
+        import json
+        os.makedirs(os.path.dirname(_CACHE_PATH), exist_ok=True)
+        payload = {k: st.session_state.get(k) for k in _PERSIST_KEYS if k in st.session_state}
+        with open(_CACHE_PATH, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+_restore_persisted_stories()
+
 st.markdown(
     """
     <div class="pt-hero">
@@ -105,6 +149,7 @@ if _p4_view == "Mini Story (25–40s Viral)":
         st.session_state["ms_package"] = pkg_ms
         st.session_state["ms_selected_opt"] = 0
         st.session_state["ms_opt_radio"] = 0
+        _save_persisted_stories()
 
     ms_pkg = st.session_state.get("ms_package")
     if ms_pkg:
@@ -144,6 +189,7 @@ if _p4_view == "Mini Story (25–40s Viral)":
             st.session_state["p4_reel_title"] = ms_pkg["title"]
             st.session_state["p4_beat_plan"] = ms_pkg["beat_plan"]
             st.session_state["p4_pending_view"] = "Story → Master Prompt"
+            _save_persisted_stories()
             st.rerun()
 
         st.markdown(
@@ -233,6 +279,7 @@ if _p4_view == "New Story (No Repeats)":
             seen_list.append(str(picked.get("title", "")))
             st.session_state["ns_seen_session"] = seen_list
             st.session_state["ns_current_story"] = picked
+            _save_persisted_stories()
         else:
             st.warning("Everything in this filter is marked Done! Pick another type/epic or unmark one below.")
 
@@ -274,6 +321,7 @@ if _p4_view == "New Story (No Repeats)":
                 st.session_state["p4_story_script"] = cur_script
                 st.session_state["p4_reel_title"] = cur_title
                 st.session_state["p4_beat_plan"] = build_100k_storyboard(cur_title, cur_script, cur_style or "Cold-Open Action Scene", _est)
+                _save_persisted_stories()
                 st.session_state["p4_pending_view"] = "Story → Master Prompt"
                 st.rerun()
 
@@ -379,6 +427,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
         st.session_state["tm_seen_problems"] = list(seen_probs)
         st.session_state["tm_used_deities"] = used_gods
         st.session_state["tm_package"] = new_pkg
+        _save_persisted_stories()
 
     pkg = st.session_state.get("tm_package")
     if pkg:
@@ -392,6 +441,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
             st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])
             st.session_state["p4_beat_plan"] = pkg["beat_plan"]
             st.session_state["p4_pending_view"] = "Story → Master Prompt"
+            _save_persisted_stories()
             st.rerun()
 
         st.markdown(
