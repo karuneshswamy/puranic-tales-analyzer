@@ -8,6 +8,7 @@ import os
 import random
 from typing import Any
 
+from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK, pick_psychology_trigger
 from analyzer.storyboard_100k import build_100k_storyboard
 from analyzer.story_styles import STORY_STYLES
 from analyzer.three_mantras import DEITY_OPTIONS, _respect
@@ -178,6 +179,7 @@ def generate_mini_story_gemini(
     avoid = ", ".join(list(seen_titles or set())[-40:]) or "None yet"
     day_ctx = datetime.datetime.now().strftime("%A, %B %d, %Y")
     nonce = _RNG.randint(100000, 999999)
+    psych = pick_psychology_trigger()
     idea_line = f"User Idea / Theme: {custom_idea.strip()}" if custom_idea.strip() else "Pick a fresh, lesser-known, emotionally gripping Puranic moment or modern-life parallel."
 
     try:
@@ -188,6 +190,8 @@ def generate_mini_story_gemini(
             f"Write ONE completely unique, scroll-stopping {dur}s Instagram Reel MINI STORY for @puranic._tales centered on {god_en} ({god_hi}).\n"
             f"Context: {day_ctx} | Seed #{nonce}\n"
             f"Style: {chosen_style['name']} — {chosen_style['hook_rule']} (Tone: {chosen_style['tone']})\n"
+            f"Target Emotional Nerve: {psych['name']} — {psych['feeling']}\n"
+            f"{PSYCHOLOGY_RULES_BLOCK}\n"
             f"{idea_line}\n"
             f"NEVER repeat these already-done stories: {avoid}\n"
             "Strict Quality Rules:\n"
@@ -196,7 +200,7 @@ def generate_mini_story_gemini(
             "- Line 1 MUST hook in <= 2.0s (under 12 words, ZERO slow intro).\n"
             "- 60-90 words total for high completion (>90% rewatch rate).\n"
             "- Spell '@puranic._tales' as 'puranic tales' in spoken text.\n"
-            f"- End with a personal DM-share trigger + 'Comment: {chant}.'\n"
+            f"- End with a specific DM-share trigger ('{psych['share_cue']}') or lingering mirror question + 'Comment: {chant}.'\n"
             "Return STRICT JSON with keys: title (4-7 words), hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )

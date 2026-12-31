@@ -598,6 +598,7 @@ def generate_three_mantra_gemini(
     emo_key, emo_en, _, share_en, _ = _choose_emotion(emotion, topic)
     try:
         from google import genai
+        from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK
 
         client = genai.Client(api_key=key)
         emo_instruction = (
@@ -616,6 +617,7 @@ def generate_three_mantra_gemini(
             f"Context: {day_ctx} | Freshness Seed: #{nonce}\n"
             f"ALWAYS address the deity with deep devotional respect (e.g. '{god_en}' / '{god_hi}', NEVER a bare casual name).\n"
             f"{emo_instruction}\n"
+            f"{PSYCHOLOGY_RULES_BLOCK}\n"
             f"Audience Problem: {label}\n"
             f"Do NOT repeat these previous mantra sets: {avoid}\n"
             "Write natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"

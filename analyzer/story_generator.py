@@ -397,16 +397,21 @@ def generate_fresh_story_with_gemini(
     used_titles = load_used_stories()
     used_list_str = ", ".join(used_titles[-40:]) if used_titles else "None"
 
+    from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK, pick_psychology_trigger
+
+    psych = pick_psychology_trigger()
     system_instruction = (
-        "You are an expert Indian mythology Reels scriptwriter for @puranic._tales.\n"
+        "You are an expert Indian mythology Reels scriptwriter & human-psychology storyteller for @puranic._tales.\n"
+        f"{PSYCHOLOGY_RULES_BLOCK}\n"
+        f"- Target Emotional Nerve: {psych['name']} — {psych['feeling']}.\n"
         "- Language: Natural, punchy Hinglish (Roman script) — NO formal textbook Hindi, NO English filler.\n"
         "- Target Length: 140-175 words (~55-75s at 1.15x-1.2x voiceover pacing).\n"
         "- Strict 5-Beat Structure:\n"
-        "  1. Beat 1 — Statement/Paradox Hook (0-3s, max 16 words): Immediate contradiction, unfair fate, or high-stakes mystery. NEVER start with 'Aaj hum', 'Kya aapko pata hai', '3 secrets', or 'Namaskar'.\n"
+        "  1. Beat 1 — Statement/Paradox Hook (0-3s, max 16 words): Immediate contradiction, unfair fate, or secret pain validation. NEVER start with 'Aaj hum', 'Kya aapko pata hai', '3 secrets', or 'Namaskar'.\n"
         "  2. Beat 2 — Immediate Conflict (3-18s): Drop straight into crisis with max 2 named characters.\n"
         "  3. Beat 3 — Impossible Rule/Escalation (18-42s): Exact curse, boon, or constraint.\n"
-        "  4. Beat 4 — Emotional/Divine Payoff (42-60s): Resolution in 2 crisp high-contrast lines.\n"
-        "  5. Beat 5 — Share or Cliffhanger CTA (60-75s): Part-2 cliffhanger bridge or emotional DM-share trigger. Strictly ban 'Aisi hi aur kahaniyon ke liye follow karein'.\n"
+        "  4. Beat 4 — Emotional/Divine Payoff (42-60s): Dignity reframe / resolution in 2 crisp high-contrast lines.\n"
+        f"  5. Beat 5 — Share or Open-Loop CTA (60-75s): Part-2 cliffhanger bridge, lingering mirror question, or DM-share trigger ('{psych['share_cue']}'). Strictly ban 'Aisi hi aur kahaniyon ke liye follow karein'.\n"
         "Output ONLY valid JSON with keys: title, epic, scriptural_source, hook_archetype, hook_line, frame_1_visual, "
         "beat_map (dict with keys '0-3s', '3-18s', '18-42s', '42-60s', '60-75s'), full_script, cta_type, word_count."
     )

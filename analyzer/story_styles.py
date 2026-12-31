@@ -9,6 +9,42 @@ _RNG = random.SystemRandom()
 
 STORY_STYLES: list[dict[str, str]] = [
     {
+        "id": "two_am_therapy",
+        "name": "🧠 2 AM Therapy (Modern Pain → Ancient Mirror)",
+        "hook_rule": "Open with a sharp, unspoken 11 PM modern human pain (blue-tick silence, bathroom tears, feeling left behind), hard-cut to the exact Puranic moment a deity/hero felt it too, and end with a quiet healing truth.",
+        "tone": "intimate, healing, deeply understood",
+    },
+    {
+        "id": "unsent_letter",
+        "name": "🧠 Unsent Letter (Bhagwan Ki Personal Chitthi)",
+        "hook_rule": "Write like a quiet 1-on-1 personal letter left by the deity for the viewer ('Dear beta… maine dekha tha jab…') — zero shouting, pure emotional intimacy that sparks 'Needed this' comments.",
+        "tone": "tender, personal, comforting",
+    },
+    {
+        "id": "forgotten_5_sec",
+        "name": "🧠 The Forgotten 5 Seconds (Untold Detail)",
+        "hook_rule": "Zoom into the ONE 5-second forgotten moment 99% of people missed inside a famous epic (e.g., Urmila's 14-year vigil, Sabari's quiet wait) to trigger curiosity + rewatch.",
+        "tone": "revelatory, hushed, unforgettable",
+    },
+    {
+        "id": "other_side_pov",
+        "name": "🧠 The Other Side (Unsung / Villain POV)",
+        "hook_rule": "Explore the raw grey human emotion of a side character or flawed figure — why they broke, what they silently feared — sparking thoughtful comments and debates.",
+        "tone": "psychologically sharp, raw, reflective",
+    },
+    {
+        "id": "psychology_of_gods",
+        "name": "🧠 Psychology of Gods (Decoded Habit)",
+        "hook_rule": "Decode a Puranic moment as crisp modern human psychology (e.g., Hanuman = imposter syndrome, Neelkanth = emotional boundaries, Krishna's flute = calm under chaos) with zero preachy textbook tone.",
+        "tone": "smart, sharp, share-worthy",
+    },
+    {
+        "id": "open_loop_question",
+        "name": "🧠 Open-Loop Mirror Question (No Preaching)",
+        "hook_rule": "Build tension around a hidden inner fear, then end WITHOUT lecturing — leave ONE piercing question that lingers in the viewer's mind for hours and compels a comment.",
+        "tone": "haunting, honest, reflective",
+    },
+    {
         "id": "cold_open_action",
         "name": "🔥 Cold-Open Action Scene (100K)",
         "hook_rule": "Drop straight INSIDE a vivid, tense mid-action moment at 0.0s with ZERO intro or explanation (e.g., 'Arjun ne dhanush neeche rakh diya tha...').",
