@@ -159,7 +159,7 @@ if _p4_view == "New Story (No Repeats)":
     with c_stat:
         st.metric("Unused Left", f"{remaining} / {total_bank}")
 
-    ns_style_choice = st.selectbox("Storytelling Style (14 Scroll-Stopping Formats)", STYLE_NAMES, index=0, key="ns_style_choice")
+    ns_style_choice = st.selectbox("Storytelling Style (6 Human-Psychology Formats)", STYLE_NAMES, index=0, key="ns_style_choice")
 
     gem_key = ""
     try:
