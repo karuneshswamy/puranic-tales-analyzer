@@ -141,11 +141,11 @@ def build_section0_mode_rules(mode: str, script_text: str) -> str:
             "  * Beat 3 (`02/03`): Smooth `3/4` side-profile shift (`1.08x` push-in + `translateX ±14px`) + wavy sine ribbons parting clouds. Trigger wipe (`<=0.55` gold peak opacity) and swap to Pill 2 cleanly at Beat 3 start (no early haze wash).\n"
             "  * Beat 4 (`03/03`): Pull back (`1.02x`) + sunrise god-rays + cascading petals/embers + Pill 3.\n"
             "- **Feathered Palm Aura:** Abhaya mudra glow MUST be a soft feathered radial `#F5D061` gradient (`blur 18px`, `opacity 0.25–0.55`). Ban solid yellow circles.\n"
-            f"- **Save Card & Stacked Outro CTA:** (1) Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
+            f"- **Save Card & Stacked Outro CTA:** (1) Dim deity layer to `opacity: 0.28–0.32` over `0.20s` FIRST before revealing the 3-row numbered Save Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
         )
     return (
         "- **Story-Arc Stage Discipline:** Use dynamic story-derived top pills (`y=310–370px`, centered `x=540px`) aligned to narrative beats (`Hook / Setup -> Build / Conflict -> Climax -> Payoff`). Do NOT emit numbered mantra boilerplate.\n"
-        f"- **Payoff Card & Stacked Outro CTA:** (1) Dim background to `opacity: 0.22` over `0.20s` FIRST before revealing Payoff Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
+        f"- **Payoff Card & Stacked Outro CTA:** (1) Dim background to `opacity: 0.28–0.32` over `0.20s` FIRST before revealing Payoff Card border + text together. (2) Higher `z-index` than particles/motes. (3) Stack `{comment_label}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
     )
 
 
@@ -164,7 +164,7 @@ def build_beat_mapping_block(mode: str, script_text: str) -> str:
         "  * **Hook / Setup (`0–28%`):** Chest-up lean-in (`1.18x → 1.02x`), expressive brow/head tilt matched to Sec 7 conflict, and crisp opening prop/environment reveal.\n"
         "  * **Build / Conflict (`28–55%`):** Switch camera angle to `3/4` profile (`translateX ±14px`, `1.08x` push-in), shift staging set, and animate character-to-character eyelines/gestures dynamically.\n"
         "  * **Climax (`55–76%`):** High-contrast rim flare / vertical slit wipe (`<=0.55` gold peak opacity) with decisive articulated arm/prop action aligned strictly to the SRT peak line.\n"
-        "  * **Payoff (`76–100%`):** Pull back (`1.02x`), warm pale-gold lighting arc + sunrise god-rays/dust drift, then dim hero to `opacity: 0.22` before revealing the Payoff Card and stacked CTA."
+        "  * **Payoff (`76–100%`):** Pull back (`1.02x`), warm pale-gold lighting arc + sunrise god-rays/dust drift, then dim hero to `opacity: 0.28–0.32` before revealing the Payoff Card and stacked CTA."
     )
 
 
@@ -192,7 +192,7 @@ def build_reel_mode_block(
             f"- **Duration & Frames (MANTRA/NAAM):** `{dur_s}` (`{frames}` frames @ 30 FPS). Target 26–34s tight utility pacing (1 punchy benefit line per name/mantra); allow `0.4–0.6s` breath pauses.\n"
             "- **Frame 0 Opener (0.0s — MANTRA/NAAM):** Chest-up rim-lit deity face with almond white sclera eye contact (ban blank, bedroom, window, and slow mist openers). Upper-safe 2-line hook at `x=540px, y=280–360px` (`100%` opacity on Frame 0); shift deity down `+50px` if crown/topknot enters `y<380px`.\n"
             "- **Numbered Mantra Pills & Actions:** Emit `1. [NAME]`, `2. [NAME]`, `3. [NAME]` top pills (`y=310–370px`, centered `x=540px`) paired with *Abhaya mudra* blessing actions and feathered `#F5D061` palm aura (`blur 18px`, `opacity 0.25–0.55`).\n"
-            f"- **Save Card & Stacked Outro CTA:** Dim deity layer to `opacity: 0.22` over `0.20s` FIRST before revealing the 3-row numbered Save Card (higher `z-index` than particles/motes). Stack `{comment_pill}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
+            f"- **Save Card & Stacked Outro CTA:** Dim deity layer to `opacity: 0.28–0.32` over `0.20s` FIRST before revealing the 3-row numbered Save Card (higher `z-index` than particles/motes). Stack `{comment_pill}` cleanly ABOVE it and `SHARE & FOLLOW` pill below."
         )
 
     manifest = extract_story_manifest(script_text, mode)
@@ -224,7 +224,7 @@ def build_reel_mode_block(
         "- **Frame 0 Hook (0.0s — STORY):** Direct high-contrast conflict OR calm heroic deity (no fade-in, no mist reveal); trigger first visual shift at `1.2–1.5s`.\n"
         "- **Narrative Arc & Dynamic Stage Pills:** `Hook / Setup (0–28%) → Build / Conflict (28–55%) → Climax (55–76%) → Payoff (76–100%)`. Derive concise stage pills strictly from the story beats (no numbered mantra boilerplate).\n"
         "- **Saveable Payoff Card (STORY):** Anchored on post-climax takeaway/resolution beat (`~72–90%`, aligned to exact SRT line): "
-        f"dim background to `opacity: 0.22` over `0.20s` first, hold 1.8–2.2s, slow halo rotation + dust drift + `{takeaway}`.\n"
+        f"dim background to `opacity: 0.28–0.32` over `0.20s` first, hold 1.8–2.2s, slow halo rotation + dust drift + `{takeaway}`.\n"
         + outro_line
     )
 
@@ -315,7 +315,7 @@ def build_character_and_prop_block(
 
     blocks = [
         "### PRE-RENDER SCRIPT DERIVATION CONTRACT",
-        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (dim deity to `opacity: 0.22` over `0.20s` first, higher `z-index` than particles, sacred emblem + 3–6w UPPERCASE Hinglish takeaway before DUR-2.5s), and (f) stacked Outro CTA (auto-extracted spoken CTA above, `SHARE & FOLLOW` below — avoid triple `@puranic._tales`).",
+        "- Before writing HTML/SVG, read Sec 7 end-to-end and lock ALL missing items not already seeded below: (a) concise 3–6w Title, (b) every named character, unnamed acting/speaking kinship role (e.g., patni/maa/pita), animal/bird, and grouped crowd (with height ratio 0.80x–1.20x & facial-hair lock), (c) any form/appearance or emotion transitions (keep almond white sclera on deities), (d) every held, transferred, or key set-piece prop (owner + palm/ground anchor + beat action/handoff/dissolve) plus major set shifts (e.g., hut->palace), (e) Saveable Payoff Card (dim deity to `opacity: 0.28–0.32` over `0.20s` first, higher `z-index` than particles, sacred emblem + 3–6w UPPERCASE Hinglish takeaway before DUR-2.5s), and (f) stacked Outro CTA (auto-extracted spoken CTA above, `SHARE & FOLLOW` below — avoid triple `@puranic._tales`).",
         "- Print a compact 1-line locked manifest before rendering.",
         "\n### Active Characters & Scale Ratios",
         "- *Baseline Rule:* Default face is baseline ONLY; match beat emotion/form from Sec 7 while keeping almond white sclera on deities.",

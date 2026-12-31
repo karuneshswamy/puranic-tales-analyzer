@@ -104,6 +104,6 @@ def build_100k_storyboard(
         f"5. **`{t4:.1f}–{t5:.1f}s` [SHOT 5 — GOLDEN SUNRISE CLIMAX & PAYOFF]:**\n"
         f"   - **Switch set** to warm **golden-amber sunrise horizon** (soft feathered rays `<=0.16` + cascading petals/embers); focal `#F5D061` glow pulse on crown/tilak/prop tip on the key payoff line.\n"
         f"6. **`{t5:.1f}–{dur:.1f}s` [SHOT 6 — SAVE CARD + LOOP MATCH-CUT]:**\n"
-        f"   - Dim glowing scene smoothly to **`0.28–0.35`** (warm halo alive behind card), reveal clean centered payoff card + stacked CTA (hide running captions).\n"
+        f"   - Dim glowing scene smoothly to **`0.28–0.32`** (warm halo alive behind card), reveal clean centered payoff card + stacked CTA (hide running captions).\n"
         f"   - At `{loop_t:.1f}–{dur:.1f}s`, ease back toward the backlit halo silhouette of Frame `0.0s` for a seamless Instagram replay loop."
     )

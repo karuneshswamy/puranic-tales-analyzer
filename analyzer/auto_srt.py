@@ -226,6 +226,7 @@ def enforce_srt_invariants(cues: list[dict[str, Any]], audio_dur: float | None =
             (c.get("text") or "")
             .replace("\u200b", "")
             .replace("\ufeff", "")
+            .replace("\u2026", "...")
             .replace("\u2014", " ")
             .replace("\u2013", " ")
             .replace("\u2018", "'")
