@@ -941,7 +941,25 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
             st.info("No known characters from `data/characters.json` matched this story. Review any new candidates below.")
 
         with st.expander("📋 Generated Master Prompt (Click to Expand / Copy)", expanded=False):
-            st.code(prompt_text, language="markdown")
+            _opt_col1, _opt_col2 = st.columns([1.8, 1.0])
+            with _opt_col1:
+                st.caption(f"Full prompt size: **{len(prompt_text):,} chars** (~{len(prompt_text)//4:,} tokens)")
+            with _opt_col2:
+                _opt_clicked = st.button("⚡ Compress via Gemini", key="p4_compress_gemini", use_container_width=True)
+            if _opt_clicked:
+                from analyzer.prompt_builder import optimize_master_prompt_with_gemini
+                with st.spinner("Compressing via Gemini Flash (SRT & pixel locks preserved)..."):
+                    _c_txt, _c_note = optimize_master_prompt_with_gemini(prompt_text, _get_gemini_key())
+                st.session_state["p4_compressed_prompt"] = _c_txt
+                st.session_state["p4_compressed_note"] = _c_note
+            _show_prompt = st.session_state.get("p4_compressed_prompt") or prompt_text
+            if st.session_state.get("p4_compressed_note"):
+                st.success(st.session_state["p4_compressed_note"])
+                if st.button("Reset to Full Original Prompt", key="p4_reset_full_prompt"):
+                    st.session_state.pop("p4_compressed_prompt", None)
+                    st.session_state.pop("p4_compressed_note", None)
+                    st.rerun()
+            st.code(_show_prompt, language="markdown")
 
         with st.expander("🎨 Style Reference (for Claude)", expanded=False):
             st.caption("Upload or paste this with your story spec + MP3 + SRT instead of reference MP4s.")

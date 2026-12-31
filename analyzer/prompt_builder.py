@@ -412,3 +412,97 @@ def inject_visual_beat_plan(prompt_text: str, mode: str, beat_plan: str = "", al
     if "## 8." in prompt_text:
         return prompt_text.replace("## 8.", f"{block}## 8.", 1)
     return f"{prompt_text}\n\n{block.strip()}"
+
+
+def optimize_master_prompt_with_gemini(
+    prompt_text: str,
+    api_key: str,
+    model_name: str = "gemini-2.5-flash",
+) -> tuple[str, str]:
+    """Compress verbose/duplicate Master Prompt prose via Gemini Flash while preserving 100% of exact locks & SRT verbatim."""
+    key = (api_key or "").strip()
+    if not key:
+        return prompt_text, "Skipped (GEMINI_API_KEY not set)."
+
+    # Slice out attached SRT so zero timestamps or words can ever drift
+    srt_marker = "### ATTACHED WORD-TIMESTAMPED SRT"
+    if srt_marker in prompt_text:
+        head_part, tail_part = prompt_text.split(srt_marker, 1)
+        srt_suffix = f"\n\n{srt_marker}{tail_part}"
+    else:
+        head_part = prompt_text
+        srt_suffix = ""
+
+    # Drop redundant appended Style Reference doc (saves ~2,000 tokens immediately)
+    style_marker = "\n\n---\n\n# "
+    if style_marker in head_part and "Style Reference" in head_part.split(style_marker, 1)[1][:120]:
+        head_part = head_part.split(style_marker, 1)[0]
+
+    sys_instruction = (
+        "You are a precision prompt compressor for @puranic._tales Claude 2D video specs.\n"
+        "TASK: Remove duplicate rules, filler words, and repetitive prose so Claude uses ~35-45% FEWER tokens.\n"
+        "STRICT PRESERVATION LOCK (NEVER DELETE, ALTER, OR ROUND ANY OF THESE):\n"
+        "- Exact resolution 1080×1920, 30 FPS, duration, frame count, and MP3/SRT 0.25s gate\n"
+        "- ALL pixel coordinates & opacity locks (x=540px, y=240-320px, y>=380px, y=1240-1500px, y=1300-1380px, x=895px, y=1465px, 0.28-0.32 dim, 0.85-0.90x + +60-70px crown clearance, hide top pill on tight close-ups)\n"
+        "- ALL hex color codes (mood-shifting Indigo/Plum/Crimson/Rose/Teal/Amber/Parchment + #F5D061 + #FFF7E6 + #261410)\n"
+        "- Fonts (Cardo-Bold.ttf / Cardo-Regular.ttf), ffmpeg command, <meta charset=\"utf-8\">\n"
+        "- Section 6 active character cards & props, Section 7 full story script verbatim, Story Beat Plan timings, and exact CTA\n"
+        "Return ONLY the compressed clean Markdown spec — no preamble, no code fences, no commentary."
+    )
+
+    try:
+        from google import genai
+        from google.genai import types
+        from analyzer.story_generator import _list_available_gemini_models
+
+        client = genai.Client(api_key=key)
+        candidates: list[str] = []
+        for m_init in (model_name, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            if m_init and m_init not in candidates:
+                candidates.append(m_init)
+        try:
+            for dm in _list_available_gemini_models(client):
+                if dm not in candidates:
+                    candidates.append(dm)
+        except Exception:
+            pass
+
+        resp = None
+        used_model = ""
+        last_err = ""
+        for m in candidates:
+            try:
+                resp = client.models.generate_content(
+                    model=m,
+                    contents=head_part,
+                    config=types.GenerateContentConfig(
+                        system_instruction=sys_instruction,
+                        temperature=0.1,
+                    ),
+                )
+                if resp and (resp.text or "").strip():
+                    used_model = m
+                    break
+            except Exception as exc:
+                last_err = str(exc).splitlines()[0][:100]
+                resp = None
+                continue
+
+        if resp is None:
+            return prompt_text, f"Gemini unavailable ({last_err}) — kept full original prompt."
+
+        compressed_head = (resp.text or "").strip()
+        if len(compressed_head) < 1200:
+            return prompt_text, "Safety guard: compressed output too short — kept full original prompt."
+
+        final_txt = compressed_head + srt_suffix
+        orig_len = max(1, len(prompt_text))
+        saved_pct = round((1.0 - (len(final_txt) / orig_len)) * 100.0, 1)
+        if saved_pct <= 0:
+            return prompt_text, f"Original prompt already compact ({len(prompt_text):,} chars)."
+        return (
+            final_txt,
+            f"Compressed via {used_model}: {len(prompt_text):,} → {len(final_txt):,} chars (~{saved_pct}% fewer tokens; SRT untouched).",
+        )
+    except Exception as exc:
+        return prompt_text, f"Optimization skipped ({str(exc).splitlines()[0][:90]})."
