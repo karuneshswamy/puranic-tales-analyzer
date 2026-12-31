@@ -753,15 +753,29 @@ def generate_three_mantra_gemini(
             raw = raw[4:].strip()
         data = json.loads(raw)
         if isinstance(data, dict) and data.get("hinglish_script") and data.get("tts_script_hindi"):
+            t_save = round(dur - 2.6, 1)
+            t_b2 = round(dur * (0.14 if fast_hook else 0.25), 1)
+            t_b3 = round(dur * (0.41 if fast_hook else 0.48), 1)
+            t_b4 = round(dur * (0.67 if fast_hook else 0.70), 1)
+            locked_beat_plan = (
+                f"# 100K+ Winner Mantra Beat Map — {god_en} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS)\n"
+                f"- Focus Deity: **`[{god.upper()}]` ONLY** — prioritize **BREATHTAKING DIVINE FACES** + **3 completely different poses, expressions, camera angles & mood color ramps**.\n"
+                f"- `0.0–0.8s` [HOOK — EXTREME *DARSHAN* FACE CLOSE-UP]: Large luminous backlit `{god_en}` face (`0.85–0.90x`, `+60–70px` crown-safe, **top pill hidden**), **Royal Indigo → Deep Plum** sky + rotating astrolabe halo, direct soulful gaze & blink.\n"
+                f"- `0.8–{t_b2:.1f}s` [PATTERN INTERRUPT]: Subtle lean-in + golden halo pulse (`1.06x`, head tilt `±2.5°`).\n"
+                f"- `{t_b2:.1f}–{t_b3:.1f}s` [01/03 — SERENE *ABHAYA* BLESSING POSE]: **Mood: Sacred Forest Teal (`#0F3540 → #2E6F6D`)** over moonlit rippled water & lotus; calm front-facing face, gentle half-smile, right palm raised into feathered `#F5D061` *Abhaya mudra* + golden ripples.\n"
+                f"- `{t_b3:.1f}–{t_b4:.1f}s` [02/03 — DRAMATIC `3/4` SIDE-PROFILE FACE + ACTIVE PROP]: **Mood: Twilight Rose-Plum / Sunset Crimson** in drifting clouds & mountains; smooth `±14°` `3/4` turn (`1.14x` close push-in), focused protective gaze, opposite hand extending signature prop + 8–10 wavy hair ribbons.\n"
+                f"- `{t_b4:.1f}–{t_save:.1f}s` [03/03 — RADIANT SUNRISE POWER POSE]: **Mood: Warm Amber → Pale-Gold Sunrise (`#C9782F → #F5D061 → #FCE5A8`)** + cascading petals; open heroic shoulders facing forward (`1.02x`), upward chin lift (`-2°`), warm radiant smile & blessing hand(s).\n"
+                f"- `{t_save:.1f}–{dur:.1f}s` [SAVE CARD + STACKED OUTRO CTA]: Dim halo smoothly to **`opacity: 0.28–0.32`**, reveal translucent 3-row Save Card above particles (captions hidden) + stacked **`COMMENT: {chant}`** above & **`SHARE & FOLLOW`** below."
+            )
             return {
                 "topic": str(data.get("topic") or data.get("title") or label[:50]),
                 "deity": god,
                 "combo_key": f"{god}::ai::{data.get('title', nonce)}",
-                "title": str(data.get("title") or f"{god} Ke 3 Mantra: {label}"),
+                "title": str(data.get("title") or f"{god_en} Ke 3 Mantra: {label}"),
                 "duration_sec": str(dur),
                 "hinglish_script": str(data["hinglish_script"]).strip(),
                 "tts_script_hindi": str(data["tts_script_hindi"]).strip(),
-                "beat_plan": str(data.get("beat_plan") or "").strip(),
+                "beat_plan": locked_beat_plan,
                 "source": "gemini_ai",
             }
     except Exception as exc:

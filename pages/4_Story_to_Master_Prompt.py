@@ -486,6 +486,7 @@ if _p4_view == "3 Mantras (25–35s Viral Mode)":
             st.session_state["p4_story_script"] = pkg["hinglish_script"]
             st.session_state["p4_reel_title"] = pkg.get("title", pkg["topic"])
             st.session_state["p4_beat_plan"] = pkg["beat_plan"]
+            st.session_state["p4_include_beat_plan"] = True
             st.session_state["p4_pending_view"] = "Story → Master Prompt"
             _save_persisted_stories()
             st.rerun()
