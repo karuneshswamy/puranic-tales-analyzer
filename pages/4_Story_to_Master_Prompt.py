@@ -52,6 +52,9 @@ _PERSIST_KEYS = (
     "p4_story_script",
     "p4_reel_title",
     "p4_beat_plan",
+    "p4_generated_prompt",
+    "p4_compressed_prompt",
+    "p4_compressed_note",
 )
 
 
@@ -940,58 +943,71 @@ if st.button("🚀 Generate Master Prompt", type="primary"):
         else:
             st.info("No known characters from `data/characters.json` matched this story. Review any new candidates below.")
 
-        with st.expander("📋 Generated Master Prompt (Click to Expand / Copy)", expanded=False):
-            _opt_col1, _opt_col2 = st.columns([1.8, 1.0])
-            with _opt_col1:
-                st.caption(f"Full prompt size: **{len(prompt_text):,} chars** (~{len(prompt_text)//4:,} tokens)")
-            with _opt_col2:
-                _opt_clicked = st.button("⚡ Compress via Gemini", key="p4_compress_gemini", use_container_width=True)
-            if _opt_clicked:
-                from analyzer.prompt_builder import optimize_master_prompt_with_gemini
-                with st.spinner("Compressing via Gemini Flash (SRT & pixel locks preserved)..."):
-                    _c_txt, _c_note = optimize_master_prompt_with_gemini(prompt_text, _get_gemini_key())
-                st.session_state["p4_compressed_prompt"] = _c_txt
-                st.session_state["p4_compressed_note"] = _c_note
-            _show_prompt = st.session_state.get("p4_compressed_prompt") or prompt_text
-            if st.session_state.get("p4_compressed_note"):
-                st.success(st.session_state["p4_compressed_note"])
-                if st.button("Reset to Full Original Prompt", key="p4_reset_full_prompt"):
-                    st.session_state.pop("p4_compressed_prompt", None)
-                    st.session_state.pop("p4_compressed_note", None)
-                    st.rerun()
-            st.code(_show_prompt, language="markdown")
-
-        with st.expander("🎨 Style Reference (for Claude)", expanded=False):
-            st.caption("Upload or paste this with your story spec + MP3 + SRT instead of reference MP4s.")
-            _style_ref_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                "data",
-                "puranic_tales_style_reference.md",
-            )
-            try:
-                with open(_style_ref_path, "r", encoding="utf-8") as _sf:
-                    _style_ref_text = _sf.read()
-                st.code(_style_ref_text, language="markdown")
-                st.download_button(
-                    "Download .md",
-                    data=_style_ref_text.encode("utf-8"),
-                    file_name="puranic_tales_style_reference.md",
-                    mime="text/markdown",
-                )
-            except FileNotFoundError:
-                st.warning("Style reference file not found at data/puranic_tales_style_reference.md.")
-        st.download_button(
-            label="📥 Download master_prompt_ready.txt",
-            data=prompt_text,
-            file_name="master_prompt_ready.txt",
-            mime="text/plain",
-        )
-
+        st.session_state["p4_generated_prompt"] = prompt_text
+        st.session_state.pop("p4_compressed_prompt", None)
+        st.session_state.pop("p4_compressed_note", None)
         st.session_state["p4_publish_kit"] = build_instagram_publish_kit(
             clean_title,
             cleaned_script,
             [c["name"] for c in known_chars],
         )
+        _save_persisted_stories()
+
+if st.session_state.get("p4_generated_prompt"):
+    _full_prompt = st.session_state["p4_generated_prompt"]
+    _exp_open = bool(st.session_state.get("p4_compressed_note"))
+    with st.expander("📋 Generated Master Prompt (Click to Expand / Copy)", expanded=_exp_open):
+        _opt_col1, _opt_col2 = st.columns([1.8, 1.0])
+        with _opt_col1:
+            st.caption(f"Full prompt size: **{len(_full_prompt):,} chars** (~{len(_full_prompt)//4:,} tokens)")
+        with _opt_col2:
+            _opt_clicked = st.button("⚡ Compress via Gemini", key="p4_compress_gemini", use_container_width=True)
+        if _opt_clicked:
+            from analyzer.prompt_builder import optimize_master_prompt_with_gemini
+            with st.spinner("Compressing via Gemini Flash (SRT & pixel locks preserved)..."):
+                _c_txt, _c_note = optimize_master_prompt_with_gemini(_full_prompt, _get_gemini_key())
+            st.session_state["p4_compressed_prompt"] = _c_txt
+            st.session_state["p4_compressed_note"] = _c_note
+            _save_persisted_stories()
+            st.rerun()
+        _show_prompt = st.session_state.get("p4_compressed_prompt") or _full_prompt
+        if st.session_state.get("p4_compressed_note"):
+            st.success(st.session_state["p4_compressed_note"])
+            if st.button("Reset to Full Original Prompt", key="p4_reset_full_prompt"):
+                st.session_state.pop("p4_compressed_prompt", None)
+                st.session_state.pop("p4_compressed_note", None)
+                _save_persisted_stories()
+                st.rerun()
+        st.code(_show_prompt, language="markdown")
+
+    st.download_button(
+        label="📥 Download master_prompt_ready.txt",
+        data=st.session_state.get("p4_compressed_prompt") or _full_prompt,
+        file_name="master_prompt_ready.txt",
+        mime="text/plain",
+        key="p4_dl_master_prompt",
+    )
+
+    with st.expander("🎨 Style Reference (for Claude)", expanded=False):
+        st.caption("Upload or paste this with your story spec + MP3 + SRT instead of reference MP4s.")
+        _style_ref_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data",
+            "puranic_tales_style_reference.md",
+        )
+        try:
+            with open(_style_ref_path, "r", encoding="utf-8") as _sf:
+                _style_ref_text = _sf.read()
+            st.code(_style_ref_text, language="markdown")
+            st.download_button(
+                "Download .md",
+                data=_style_ref_text.encode("utf-8"),
+                file_name="puranic_tales_style_reference.md",
+                mime="text/markdown",
+                key="p4_dl_style_ref",
+            )
+        except FileNotFoundError:
+            st.warning("Style reference file not found at data/puranic_tales_style_reference.md.")
 
 if st.session_state.get("p4_publish_kit"):
     kit = st.session_state["p4_publish_kit"]
