@@ -335,13 +335,14 @@ def generate_mini_story_gemini(
             f"NEVER repeat these already-done stories or similar plots: {avoid}\n"
             "Strict Quality Rules (for ALL 3 candidates):\n"
             "- ALWAYS address the deity with deep devotional respect.\n"
+            "- LANGUAGE LOCK FOR `hinglish_script`: Write 100% natural spoken **ROMAN HINGLISH** (Hindi sentences written in English/Latin letters — e.g., 'Sab aage nikal gaye aur tum wahi atke lag rahe ho? Par sach yeh hai ki...' — NEVER write pure English sentences like 'Everyone moved ahead while you felt stuck'!).\n"
             "- Natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
             "- Line 1 MUST hook in <= 2.0s (under 12 words, ZERO slow intro).\n"
             "- 60-90 words total for high completion (>90% rewatch rate).\n"
             "- Spell '@puranic._tales' as 'puranic tales' in spoken text.\n"
             f"- End each with a specific DM-share trigger or lingering mirror question + 'Comment: {chant}.'\n"
             "Return STRICT JSON with key 'candidates': a list of 3 objects, each having keys: "
-            "nerve (string), title (4-7 words), hinglish_script (no bracket tags), "
+            "nerve (string), title (4-7 words in Roman Hinglish), hinglish_script (100% Roman Hinglish, NO English paragraphs, NO Devanagari, NO bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )
         from analyzer.story_generator import _list_available_gemini_models

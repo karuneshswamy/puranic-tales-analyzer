@@ -171,16 +171,48 @@ def pick_multiple_triggers(count: int = 3, used_ids: list[str] | None = None) ->
     return _RNG.sample(pool, min(count, len(pool)))
 
 
+_HINGLISH_MARKERS = {
+    "hai", "hain", "tha", "the", "thi", "ho", "hota", "hoti", "nahi", "nahin",
+    "jab", "tab", "par", "aur", "mein", "se", "ka", "ki", "ke", "ko", "ne",
+    "kya", "kyun", "kisko", "jise", "jo", "woh", "yeh", "tum", "tumhara",
+    "tumhari", "tumhe", "apne", "apni", "apna", "khud", "sab", "sirf", "bas",
+    "bhi", "toh", "kar", "karo", "raha", "rahi", "gaya", "gayi", "dil", "mann",
+    "aaj", "raat", "waqt", "ghar", "log", "dost", "baat", "sach",
+}
+
+_ENGLISH_STOPWORDS = {
+    "the", "and", "that", "have", "with", "this", "from", "they", "would",
+    "there", "their", "what", "about", "which", "when", "make", "could",
+    "just", "into", "your", "been", "because", "through", "before", "after",
+    "while", "never", "always", "every", "someone", "everyone", "nothing",
+}
+
+
+def compute_hinglish_ratio(text: str) -> float:
+    """Return 0.0-1.0 confidence that text is natural Roman Hinglish (not pure English)."""
+    words = [w.strip(".,!?;:'\"()[]…—-") for w in (text or "").lower().split()]
+    words = [w for w in words if w.isalpha()]
+    if not words:
+        return 0.0
+    hi_hits = sum(1 for w in words if w in _HINGLISH_MARKERS)
+    en_hits = sum(1 for w in words if w in _ENGLISH_STOPWORDS)
+    total = hi_hits + en_hits
+    if total == 0:
+        return 0.5
+    return hi_hits / total
+
+
 def score_human_psychology(script: str, style_name: str = "") -> dict[str, object]:
-    """Score a story 0-100 across 5 real human-psychology retention dimensions."""
+    """Score a story 0-100 across 6 human-psychology & Roman Hinglish retention dimensions."""
     txt = (script or "").strip()
     low = txt.lower()
     lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
     first_line = lines[0] if lines else ""
     first_low = first_line.lower()
     first_words = len(first_line.split())
+    total_words = len(txt.split())
 
-    # 1. Unspoken Pain Resonance (0-25)
+    # 1. Unspoken Pain & Emotional Nerve Resonance (0-24)
     pain_hits = sum(
         1
         for kw in (
@@ -188,47 +220,65 @@ def score_human_psychology(script: str, style_name: str = "") -> dict[str, objec
             "akelapan", "galti", "maaf", "intezar", "intezaar", "waqt", "raftaar",
             "haar", "sapne", "parivar", "maa-baap", "pita", "dost", "chinta",
             "gussa", "pachtawa", "nazar", "peeche", "toot", "shikayat", "mehnat",
+            "kismat", "sabr", "sabar", "bheed", "dard", "aansu", "zimmedari",
+            "rishta", "rishte", "sukoon", "shanti", "akeli", "kamzor", "shakti",
         )
         if kw in low
     )
-    pain_score = min(25, 8 + pain_hits * 4)
+    pain_score = min(24, 6 + pain_hits * 4)
 
-    # 2. Curiosity Gap / Pattern-Break Opener (0-20)
+    # 2. Curiosity Gap / Pattern-Break Opener (0-18)
     bad_starts = ("ek samay", "aaj hum", "kya aapko pata", "namaskar", "hello", "dosto")
     if any(first_low.startswith(b) for b in bad_starts):
-        hook_score = 4
+        hook_score = 3
     else:
-        hook_score = 14 if 3 <= first_words <= 13 else 10
-        if any(ch in first_line for ch in ("?", "…", "...", "—", ":")):
+        hook_score = 12 if 3 <= first_words <= 13 else 8
+        if any(ch in first_line for ch in ("?", "...", "—", ":")):
             hook_score += 4
         if len(first_line) <= 78:
             hook_score += 2
-    hook_score = min(20, hook_score)
+    hook_score = min(18, hook_score)
 
-    # 3. Mirror Connection / Intimacy (0-20)
+    # 3. Mirror Connection & Emotional Contrast (0-20)
     intimacy_hits = sum(
         1 for kw in ("tum", "tumhare", "tumhari", "tumhe", "aap", "apne", "khud", "dil", "mann", "ghar")
         if kw in low
     )
-    mirror_score = min(20, 6 + intimacy_hits * 3)
+    contrast_hits = sum(
+        1 for kw in ("par ", "lekin", "magar", "phir bhi", "asli", "sach ", "sirf", "nahi —", "nahi,")
+        if kw in low
+    )
+    mirror_score = min(20, 4 + intimacy_hits * 2 + contrast_hits * 3)
 
-    # 4. Zero-Preaching / Anti-Cliché Hygiene (0-15)
+    # 4. Pacing & Zero-Cliché Hygiene (0-18)
     cliches = ("bathroom", "blue-tick", "blue tick", "seen-zone", "dear beta", "aisi hi aur kahaniyon")
     cliche_count = sum(1 for c in cliches if c in low)
-    hygiene_score = max(0, 15 - cliche_count * 6)
+    pacing_bonus = 6 if 48 <= total_words <= 105 else (3 if 35 <= total_words <= 130 else 0)
+    hygiene_score = max(0, 12 + pacing_bonus - cliche_count * 6)
 
     # 5. Share / Open-Loop Ending (0-20)
     tail = " ".join(lines[-2:]).lower() if lines else ""
-    ending_score = 4
+    ending_score = 3
     if any(k in tail for k in ("bhejo", "share")):
         ending_score += 7
     if "save" in tail:
         ending_score += 5
-    if "?" in tail or "socho" in tail or "pucho" in tail:
-        ending_score += 4
+    if any(k in tail for k in ("?", "socho", "pucho", "comment")):
+        ending_score += 5
     ending_score = min(20, ending_score)
 
-    total = pain_score + hook_score + mirror_score + hygiene_score + ending_score
+    raw_total = pain_score + hook_score + mirror_score + hygiene_score + ending_score
+
+    # Strict Roman Hinglish penalty (prevents pure English scripts from ranking #1!)
+    hi_ratio = compute_hinglish_ratio(txt)
+    if hi_ratio < 0.35:
+        lang_penalty = 30
+    elif hi_ratio < 0.55:
+        lang_penalty = 14
+    else:
+        lang_penalty = 0
+
+    total = max(0, min(100, raw_total - lang_penalty))
     if total >= 84:
         tier = "ELITE 100K+"
     elif total >= 70:
@@ -249,13 +299,15 @@ def score_human_psychology(script: str, style_name: str = "") -> dict[str, objec
     reason_map = {
         "pain": "Deep unspoken emotional nerve",
         "hook": "Sharp zero-intro curiosity opener",
-        "mirror": "Strong personal 'you' connection",
-        "hygiene": "Fresh, cliché-free storytelling",
+        "mirror": "Strong personal mirror & twist",
+        "hygiene": "Crisp 30s pacing & cliché-free",
         "ending": "High DM-share & open-loop ending",
     }
+    best_reason = "Pure English detected — lower rank" if lang_penalty >= 30 else reason_map[top_dim]
     return {
         "score": total,
         "tier": tier,
+        "hinglish_ratio": round(hi_ratio, 2),
         "breakdown": breakdown,
-        "best_reason": reason_map[top_dim],
+        "best_reason": best_reason,
     }
