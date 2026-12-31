@@ -8,7 +8,11 @@ import os
 import random
 from typing import Any
 
-from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK, pick_psychology_trigger
+from analyzer.psychology_engine import (
+    PSYCHOLOGY_RULES_BLOCK,
+    pick_opening_angle,
+    pick_psychology_trigger,
+)
 from analyzer.storyboard_100k import build_100k_storyboard
 from analyzer.story_styles import STORY_STYLES
 from analyzer.three_mantras import DEITY_OPTIONS, _respect
@@ -173,27 +177,35 @@ def generate_mini_story_gemini(
     if style_choice and style_choice != "Auto-Rotate (No Repeat)":
         chosen_style = next((s for s in STORY_STYLES if s["name"] == style_choice), STORY_STYLES[0])
     else:
-        top_100k = [s for s in STORY_STYLES if s["id"] not in used_s]
-        chosen_style = _RNG.choice(top_100k if top_100k else STORY_STYLES)
+        fresh_styles = [s for s in STORY_STYLES if s["id"] not in used_s and s["name"] not in used_s]
+        chosen_style = _RNG.choice(fresh_styles if fresh_styles else STORY_STYLES)
 
     avoid = ", ".join(list(seen_titles or set())[-40:]) or "None yet"
     day_ctx = datetime.datetime.now().strftime("%A, %B %d, %Y")
     nonce = _RNG.randint(100000, 999999)
     psych = pick_psychology_trigger()
-    idea_line = f"User Idea / Theme: {custom_idea.strip()}" if custom_idea.strip() else "Pick a fresh, lesser-known, emotionally gripping Puranic moment or modern-life parallel."
+    opening_angle = pick_opening_angle()
+    idea_line = (
+        f"User Idea / Theme: {custom_idea.strip()}"
+        if custom_idea.strip()
+        else "Pick a genuinely surprising, rarely-told Puranic episode, sage, minor character, or forgotten dialogue — NOT the top-5 mainstream stories."
+    )
 
+    last_err = ""
     try:
         from google import genai
+        from google.genai import types
 
         client = genai.Client(api_key=key)
         prompt = (
-            f"Write ONE completely unique, scroll-stopping {dur}s Instagram Reel MINI STORY for @puranic._tales centered on {god_en} ({god_hi}).\n"
+            f"Write ONE completely original, psychologically gripping {dur}s Instagram Reel MINI STORY for @puranic._tales centered on {god_en} ({god_hi}).\n"
             f"Context: {day_ctx} | Seed #{nonce}\n"
             f"Style: {chosen_style['name']} — {chosen_style['hook_rule']} (Tone: {chosen_style['tone']})\n"
             f"Target Emotional Nerve: {psych['name']} — {psych['feeling']}\n"
+            f"Mandatory Opening Angle: {opening_angle}\n"
             f"{PSYCHOLOGY_RULES_BLOCK}\n"
             f"{idea_line}\n"
-            f"NEVER repeat these already-done stories: {avoid}\n"
+            f"NEVER repeat these already-done stories or similar plots: {avoid}\n"
             "Strict Quality Rules:\n"
             "- ALWAYS address the deity with deep devotional respect.\n"
             "- Natural, grammatically complete spoken Hindi & Roman Hinglish (no clipped sentences missing 'hai'/'jaati hai').\n"
@@ -204,7 +216,33 @@ def generate_mini_story_gemini(
             "Return STRICT JSON with keys: title (4-7 words), hinglish_script (no bracket tags), "
             "tts_script_hindi (Devanagari Hindi with [urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent] tags and '...' pauses)."
         )
-        resp = client.models.generate_content(model=model_name, contents=prompt)
+        candidates = [model_name]
+        for fb in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+            if fb not in candidates:
+                candidates.append(fb)
+
+        resp = None
+        for m in candidates:
+            try:
+                resp = client.models.generate_content(
+                    model=m,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=1.05,
+                        top_p=0.95,
+                        response_mime_type="application/json",
+                    ),
+                )
+                if resp and (resp.text or "").strip():
+                    break
+            except Exception as exc:
+                last_err = str(exc).splitlines()[0][:100]
+                resp = None
+                continue
+
+        if resp is None:
+            return None
+
         raw = (resp.text or "").strip().strip("`")
         if raw.lower().startswith("json"):
             raw = raw[4:].strip()
@@ -216,6 +254,7 @@ def generate_mini_story_gemini(
             return {
                 "deity": god,
                 "style": chosen_style["name"],
+                "psych_trigger": psych["name"],
                 "title": title,
                 "duration_sec": str(dur),
                 "hinglish_script": script,

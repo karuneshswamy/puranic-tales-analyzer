@@ -397,13 +397,15 @@ def generate_fresh_story_with_gemini(
     used_titles = load_used_stories()
     used_list_str = ", ".join(used_titles[-40:]) if used_titles else "None"
 
-    from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK, pick_psychology_trigger
+    from analyzer.psychology_engine import PSYCHOLOGY_RULES_BLOCK, pick_opening_angle, pick_psychology_trigger
 
     psych = pick_psychology_trigger()
+    opening_angle = pick_opening_angle()
     system_instruction = (
         "You are an expert Indian mythology Reels scriptwriter & human-psychology storyteller for @puranic._tales.\n"
         f"{PSYCHOLOGY_RULES_BLOCK}\n"
         f"- Target Emotional Nerve: {psych['name']} — {psych['feeling']}.\n"
+        f"- Mandatory Opening Angle: {opening_angle}\n"
         "- Language: Natural, punchy Hinglish (Roman script) — NO formal textbook Hindi, NO English filler.\n"
         "- Target Length: 140-175 words (~55-75s at 1.15x-1.2x voiceover pacing).\n"
         "- Strict 5-Beat Structure:\n"

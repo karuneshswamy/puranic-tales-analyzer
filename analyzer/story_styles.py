@@ -11,37 +11,37 @@ STORY_STYLES: list[dict[str, str]] = [
     {
         "id": "two_am_therapy",
         "name": "🧠 2 AM Therapy (Modern Pain → Ancient Mirror)",
-        "hook_rule": "Open with a sharp, unspoken 11 PM modern human pain (blue-tick silence, bathroom tears, feeling left behind), hard-cut to the exact Puranic moment a deity/hero felt it too, and end with a quiet healing truth.",
+        "hook_rule": "Open with ONE hyper-specific unspoken real-life feeling (NOT cliché phone/bathroom tropes), hard-cut to a fresh lesser-known Puranic parallel, and end with one quiet healing reframe.",
         "tone": "intimate, healing, deeply understood",
     },
     {
         "id": "unsent_letter",
         "name": "🧠 Unsent Letter (Bhagwan Ki Personal Chitthi)",
-        "hook_rule": "Write like a quiet 1-on-1 personal letter left by the deity for the viewer ('Dear beta… maine dekha tha jab…') — zero shouting, pure emotional intimacy that sparks 'Needed this' comments.",
+        "hook_rule": "Write like a quiet 1-on-1 personal message left by the deity for the viewer — warm, specific, grounded in the exact emotional nerve, avoiding generic phrases like 'Dear beta'.",
         "tone": "tender, personal, comforting",
     },
     {
         "id": "forgotten_5_sec",
         "name": "🧠 The Forgotten 5 Seconds (Untold Detail)",
-        "hook_rule": "Zoom into the ONE 5-second forgotten moment 99% of people missed inside a famous epic (e.g., Urmila's 14-year vigil, Sabari's quiet wait) to trigger curiosity + rewatch.",
+        "hook_rule": "Zoom into a lesser-known 5-second overlooked moment inside an epic or Purana that 99% of viewers skipped, and reveal its deep human psychology.",
         "tone": "revelatory, hushed, unforgettable",
     },
     {
         "id": "other_side_pov",
         "name": "🧠 The Other Side (Unsung / Villain POV)",
-        "hook_rule": "Explore the raw grey human emotion of a side character or flawed figure — why they broke, what they silently feared — sparking thoughtful comments and debates.",
+        "hook_rule": "Step inside the mind of an overlooked side character or flawed figure from the Puranas — their quiet wound, fear, or hard choice — with zero cartoonish villain framing.",
         "tone": "psychologically sharp, raw, reflective",
     },
     {
         "id": "psychology_of_gods",
         "name": "🧠 Psychology of Gods (Decoded Habit)",
-        "hook_rule": "Decode a Puranic moment as crisp modern human psychology (e.g., Hanuman = imposter syndrome, Neelkanth = emotional boundaries, Krishna's flute = calm under chaos) with zero preachy textbook tone.",
+        "hook_rule": "Decode a fresh Puranic moment or divine symbol into crisp, surprising modern human psychology (boundaries, grief, ambition, restraint, forgiveness) without sounding preachy.",
         "tone": "smart, sharp, share-worthy",
     },
     {
         "id": "open_loop_question",
         "name": "🧠 Open-Loop Mirror Question (No Preaching)",
-        "hook_rule": "Build tension around a hidden inner fear, then end WITHOUT lecturing — leave ONE piercing question that lingers in the viewer's mind for hours and compels a comment.",
+        "hook_rule": "Tell a tight, tense micro-moment from the Puranas and end WITHOUT lecturing — leave ONE piercing question that exposes a hidden truth in the viewer's own life.",
         "tone": "haunting, honest, reflective",
     },
 ]
