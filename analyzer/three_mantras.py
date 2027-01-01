@@ -464,6 +464,11 @@ def _choose_emotion(selected: str, topic: str = "") -> tuple[str, str, str, str,
 
 
 _REALTIME_PROBLEMS: list[tuple[str, str, str, str]] = [
+    ("Ghar Se Nikalne Se Pehle", "Ghar se nikalne se pehle yeh 3 naam zaroor bolna!", "घर से निकलने से पहले ये 3 नाम ज़रूर बोलना!", "SURAKSHA"),
+    ("Padhai & Exam Se Pehle", "Padha hua bhool jaate ho? Exam se pehle yeh 3 mantra.", "पढ़ा हुआ भूल जाते हो? एग्जाम से पहले ये 3 मंत्र।", "EXAM"),
+    ("Subah 3 Baar Sunein", "Subah uthte hi sirf 3 baar sun lo yeh 3 mantra!", "सुबह उठते ही सिर्फ़ 3 बार सुन लो ये 3 मंत्र!", "SUBAH"),
+    ("Jal Chadhate Samay", "Surya Dev ko jal chadhate samay yeh 3 mantra bolo!", "सूर्य देव को जल चढ़ाते समय ये 3 मंत्र बोलो!", "SURYA"),
+    ("Nahate Samay 7-Sec Mantra", "Nahate samay sirf 7 second mein yeh 3 naam bol lo!", "नहाते समय सिर्फ़ 7 सेकंड में ये 3 नाम बोल लो!", "SHANTI"),
     ("Achanak Darr & Ghabrahat", "Achanak darr ya bechaini ho rahi hai?", "अचानक डर या बेचैनी हो रही है?", "DARR"),
     ("Bure Sapne & Negative Energy", "Raat ko bure sapne ya negative energy lagti hai?", "रात को बुरे सपने या नेगेटिव एनर्जी लगती है?", "RAKSHA"),
     ("Raat Ko Man Shant Na Ho", "Raat ko man shant nahi rehta?", "रात को मन शांत नहीं रहता?", "NEEND"),
@@ -694,6 +699,14 @@ def generate_three_mantra_gemini(
 
     god_en, god_hi = _respect(god)
     emo_key = "Instant Relief & Protection"
+    top50_hooks = [
+        f"'{god_en} ko maante ho? Toh yeh 3 mantra yaad kar lo.' (2.1M-like devotion qualifier)",
+        "'Sirf 3 baar suno — [clear daily benefit].' (1.2M & 670K repetition trigger)",
+        "'Ghar se nikalne se pehle / Sone se pehle / Padhai se pehle / Nahate samay...' (1M-share ritual time anchor)",
+        "'Sirf 7 second mein...' or '2 minute mein mann shant...' (fast-reward micro-ritual)",
+        f"'Agar yeh reel aap tak pahunchi hai, toh samjho {god_en} ne aapko chuna hai.' (94.5K-like chosen hook)",
+    ]
+    chosen_hook_pattern = _RNG.choice(top50_hooks)
     try:
         from google import genai
 
@@ -702,32 +715,19 @@ def generate_three_mantra_gemini(
             f"Create ONE punchy, high-save {dur}s viral '@puranic._tales' 3-MANTRAS UTILITY REEL focused ONLY on {god_en} ({god_hi}).\n"
             f"Context: {day_ctx} | Seed: #{nonce}\n"
             f"Daily Problem: {label}\n"
+            f"Use This Top-50 Viral Hook Pattern: {chosen_hook_pattern}\n"
             f"Do NOT repeat these previous sets: {avoid}\n\n"
-            "STRICTLY COPY THE PROVEN @puranic._tales 848K / 573K / 396K WINNING FORMAT (ZERO STORYTELLING, ZERO THERAPY LECTURES!):\n"
-            "Example 1 (848K views):\n"
-            "  'Raat ko man shant nahi rehta? Sone se pehle Shri Krishna Ji ke yeh 3 naam bolein.\n"
-            "  1. Achyutaya Namah — mann ki shanti ke liye.\n"
-            "  2. Anantaya Namah — gehri neend ke liye.\n"
-            "  3. Govindaya Namah — dar aur bechaini door karne ke liye.\n"
-            "  Save karo, raat ko kaam aayega. Comment: Radhe Radhe.'\n"
-            "Example 2 (573K views):\n"
-            "  'Achanak darr ya bechaini? Shri Kaal Bhairav Ji ke 3 chhote mantra.\n"
-            "  1. Om Kaal Bhairavaya Namah — ghabrahat turant shaant karne ke liye.\n"
-            "  2. Om Hreem Batukaya Aapaduddhaaranaya — mushkil pal mein suraksha ke liye.\n"
-            "  3. Jai Kaal Bhairav — himmat aur bharose ke liye.\n"
-            "  Save karo, mushkil pal mein kaam aayega. Us apne ko bhejo jiski fikar hai. Comment: Jai Kaal Bhairav.'\n"
-            "Example 3 (396K views):\n"
-            "  'Raat ko bure sapne aate hain ya ghar mein negative energy lagti hai? Maa Durga ke yeh 3 mantra yaad rakhiye.\n"
-            "  1. Om Dum Durgayei Namah — suraksha ke liye.\n"
-            "  2. Sarva Mangala Mangalye — mann ki shanti ke liye.\n"
-            "  3. Jai Mata Di — himmat aur vishwas ke liye.\n"
-            "  Save karo aur us apne ko bhejo jiski aapko fikar hai. Comment: Jai Mata Di.'\n\n"
+            "STRICTLY COPY THE PROVEN TOP-50 INSTAGRAM MANTRA META (108K–2.1M LIKES, ZERO STORYTELLING, ZERO THERAPY LECTURES!):\n"
+            "Example A (2.1M likes, 485K shares): 'Hanuman Ji ko maante ho? Toh yeh mantra yaad kar lo... Exam ho ya ruka kaam... Us dost ko bhejo jiska exam aa raha hai!'\n"
+            "Example B (1M likes, 1M shares): 'Ghar se nikalne se pehle zaroor sunein Mahadev ka yeh chamatkari mantra!'\n"
+            "Example C (851K views / 108K likes): 'Raat ko man shant nahi rehta? Sone se pehle Shri Krishna Ji ke yeh 3 naam bolein.'\n"
+            "Example D (575K views): 'Achanak darr ya bechaini? Shri Kaal Bhairav Ji ke 3 chhote mantra.'\n\n"
             "HARD RULES:\n"
             f"- ALWAYS address the deity with respect: '{god_en}' / '{god_hi}'.\n"
-            "- TOTAL LENGTH: 45–60 words max (fast, crisp, high-rewatch utility!).\n"
-            "- Line 1 = direct 4–10 word pain-point question + 3 mantras/names promise. NO Puranic backstory! NO 'Puranic tales se seekho'! NO therapy/guilt lectures!\n"
+            "- TOTAL LENGTH: 45–60 words max (fast 18–24s rewatch loop!).\n"
+            "- Line 1 = crisp 4–10 word desi Hinglish hook (NO English jargon like Panic/Overthinking, NO backstory, NO therapy lectures!).\n"
             f"- Exactly 3 short authentic chantable mantras/names of {god_en}, EACH with a 3–6 word concrete benefit ('...ke liye').\n"
-            f"- End with: 'Save karo, mushkil pal mein kaam aayega. Us apne ko bhejo jiski fikar hai. Comment: {chant.title()}.'\n"
+            f"- Use a SPECIFIC-PERSON share CTA (e.g. 'Us dost ko bhejo jiska exam aa raha hai' / 'Us apne ko bhejo jiski fikar hai') + 'Save karo, kaam aayega. Comment: {chant.title()}.'\n"
             "- `hinglish_script`: 100% Roman Hinglish (no Devanagari, no bracket tags).\n"
             "- `tts_script_hindi`: STRICTLY 100% DEVANAGARI HINDI outside [bracket] emotion tags ([urgent, intriguing], [calm, steady], [firm, powerful], [warm, reverent]).\n"
             "Return STRICT JSON with keys: topic (short 3-5w problem name), title (e.g. 'Shri Kaal Bhairav Ji Ke 3 Mantra: Achanak Darr'), "

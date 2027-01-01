@@ -857,7 +857,9 @@ def build_instagram_publish_kit(
             for t in t_list:
                 if t not in tags:
                     tags.append(t)
-    hashtags_str = " ".join(t if t.startswith("#") else f"#{t.lstrip('#')}" for t in tags[:12] if t.strip())
+    clean_tags = [t if t.startswith("#") else f"#{t.lstrip('#')}" for t in tags[:12] if t.strip()]
+    # 2026-2027 Instagram meta: 5 #hashtags + remaining plain-text SEO keywords
+    hashtags_str = " ".join(clean_tags[:5] + [t.lstrip("#") for t in clean_tags[5:]])
 
     m_cta = re.search(r"comment mein likhein\s*[:\-–]\s*(.+)", script_text or "", re.IGNORECASE)
     if m_cta:
