@@ -313,6 +313,55 @@ if _p4_view == "🔥 Viral Playbook":
         unsafe_allow_html=True,
     )
     render_copy_button(_vp_ideas, label="Copy 10 Viral Ideas")
+
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>6. 7 Viral Storytelling Archetypes (27+ IG Reels • 58K–5.7M Likes)</h4>'
+        '<div style="color:#F4F4F5;font-size:0.88rem;line-height:1.68;">'
+        '<b>1. Moral Dilemma / Karmic Twist Fable</b> <i>(2.6M–3.3M likes • Highest comments + shares)</i><br>'
+        '• Ex: <code>@kushkreatesyt</code> (Barbarik/Krishna, 2.6M likes, 161K shares) • <code>@kavimotion4</code> (Rama’s ring, 3.3M likes, 337K shares)<br>'
+        '• Style: Bright 2D cartoon or shadow-puppetry • Torn-paper yellow/white headline pills • Ends with a debate question (<i>"Sahi kiya ya galat?"</i>)<br><br>'
+        '<b>2. Untold "Why Did X Happen?" Backstory</b> <i>(265K–1.3M likes • Save + Authority Magnet)</i><br>'
+        '• Ex: <code>@kaal.aur.karma</code> (Yudhishthir & dog, 1.3M likes, 218K shares) • <code>@divinestoriesstudio</code> (Sampati, 539K) • <code>@almost.relevant7</code> (Parshuram Pt 2, 383K)<br>'
+        '• Style: Moody 2D painterly or felt-cutout • Word-by-word gold active highlight • Adds <b>SOURCE</b> (Parva/Adhyaya) in caption for trust!<br><br>'
+        '<b>3. Epic Climax / "What If" Spectacle</b> <i>(77K–5.7M likes • Highest raw reach)</i><br>'
+        '• Ex: <code>@ray.creativee</code> (Draupadi prayer, 5.7M) • <code>@rachnakaar.cgi</code> (Viraat Roop, 2.7M) • <code>@yaksha.ai</code> (Krishna vow-break, 524K)<br>'
+        '• Style: Letterboxed 16:9 or full-bleed cinematic + <i>Hai Katha Sangram Ki</i> BGM • Zero clutter text<br><br>'
+        '<b>4. Deity POV / Emotional Confession</b> <i>(58.6K–1.6M likes • High DM-share)</i><br>'
+        '• Ex: <code>@thelostpuranas</code> (<i>"Keshav, main Gita bhool gaya hoon"</i>, 58.6K) • <code>@driven.beast</code> (1.6M likes)<br>'
+        '• Style: Extreme close-up eye/portrait • Reflective ambient flute/piano<br><br>'
+        '<b>5. Dark Afterlife & Forbidden Lore (Garud Puran)</b> <i>(509K likes • 144K shares)</i><br>'
+        '• Ex: <code>@shlokrahasya</code> (<i>"Marne ke baad aatma ke 16 nagar!"</i>, 509K) • <code>@puranlok.official</code> (Ep 19/23 series)<br>'
+        '• Style: Dark maroon radial starburst + 2D puppetry + top pill badge (<code>रोचक कथा • गरुड़ पुराण</code>) + gold active word<br><br>'
+        '<b>6. Counter-Intuitive Philosophy / Myth-Buster</b> <i>(27.4K+ likes • High save/share)</i><br>'
+        '• Ex: <code>@vfx_nishant</code> (<i>"Bhagwan ko kisi cheez ki kami nahi… phir roz puja kyun?"</i>, 8,465 shares)<br>'
+        '• Style: Soft pastel devotional 2D illustration + gold diamond pill<br><br>'
+        '<b>7. Serialized Daily Challenge (Day X/365 • 1/700)</b> <i>(44% share-to-like ratio!)</i><br>'
+        '• Ex: <code>@hyeakhil</code> (<i>"Day 1/365 of Bhagavad Gita"</i>, 94.3K likes, <b>41.9K shares</b>) • <code>@shubh.tithi_</code> (21-day Sankalp)<br>'
+        '• Style: Minimal editorial poster • CTA: <i>"Comment mein likho DIN 1"</i>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    _vp_story_hooks = (
+        "1. [HERO] ne [shocking sacrifice] kyun kiya? (Untold 'Why' — 1.3M likes)\n"
+        "2. [DEITY] ne maanga [precious thing] — Diya ya Nahi? (Binary Cliffhanger — 2.6M likes)\n"
+        "3. [FAMOUS CHAR] ka [unknown relation] kaun tha? Jiske saath [fate]... (Hidden Fact — 539K likes)\n"
+        "4. [GRANTH] ke [Number] [hidden/shocking secrets]! (Forbidden Lore — 509K likes)\n"
+        "5. What if [DEITY A] was in [EPIC B]? / [DEITY] breaking His own vow! (Crossover/Climax — 524K–5.7M)\n"
+        "6. [DEITY]... main [sacred lesson] bhool gaya hoon. (Emotional POV — 58.6K–1.6M)\n"
+        "7. Day 1/365 of [TEXT] / Episode 19/23 (Serialized Habit — 44% share-to-like!)"
+    )
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>7. 7 Viral Storytelling Hook Templates + Best CTA & Source Rule</h4>'
+        f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.86rem;line-height:1.62;">{_vp_story_hooks}</div>'
+        '<div style="color:#F5D061;font-size:0.84rem;margin-top:10px;line-height:1.55;">'
+        '• <b>Pro Tip — Cite the Source:</b> Add <i>SOURCE: Mahabharata / Garud Puran, Adhyaya X</i> in captions for instant trust.<br>'
+        '• <b>Best Audio Pairing:</b> Epic war/climax → <i>Hai Katha Sangram Ki</i> • Emotional/philosophy → Soft flute / acoustic instrumental.<br>'
+        '• <b>Best CTA by Archetype:</b> Dilemma → <i>"Sahi kiya ya galat?"</i> • Garud Puran → Tradition poll • Challenge → <i>"Comment: DIN 1"</i>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+    render_copy_button(_vp_story_hooks, label="📋 1-Tap Copy 7 Storytelling Hooks")
     st.stop()
 
 if _p4_view == "Claude 2-Chat Flow":
