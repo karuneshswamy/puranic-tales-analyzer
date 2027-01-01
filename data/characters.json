@@ -1168,5 +1168,60 @@
     "visual_spec": "Graceful divine goddess, warm ivory-gold matte skin, delicate red bindi, almond white sclera eyes, flowing dark wavy hair, subtle gold floral crown, muted rose-crimson and antique-gold silk saree drape.",
     "hand_notes": "Accurate 5-finger geometry, natural wrist/elbow pivot.",
     "image_ref": ""
+  },
+  {
+    "name": "Kaal Bhairav",
+    "aliases": [
+      "kaal bhairav",
+      "kal bhairav",
+      "bhairav",
+      "bhairava",
+      "batuk bhairav"
+    ],
+    "series": "Puranas / Shaiva",
+    "visual_spec": "Commanding majestic protector deity, deep twilight-obsidian / storm-slate matte skin sculpted with crisp warm pale-gold rim light, dignified fearless almond white sclera eyes, curved ivory tripundra with crimson third-eye dot, clean-shaven sculpted jaw, flowing midnight-dark hair locks beneath an ornate antique-gold crown. Muted crimson-and-gold silk drape, minimal rudraksha mala, antique-gold Trishul and Damaru held cleanly at relaxed side.",
+    "hand_notes": "Accurate 5-finger geometry, clear thumb placement, natural wrist/elbow pivot, Trishul anchored cleanly beside shoulder.",
+    "image_ref": ""
+  },
+  {
+    "name": "Jagannath",
+    "aliases": [
+      "jagannath",
+      "shri jagannath",
+      "lord jagannath",
+      "jagannatha"
+    ],
+    "series": "Puranas / Puri Tradition",
+    "visual_spec": "Iconic radiant Shri Jagannath Ji editorial form: luminous deep obsidian-indigo matte face, monumental symmetrical lotus-round eyes with crisp ivory sclera and deep dark irises radiating eternal compassion, graceful curved smile, bold vertical white-and-red Vaishnava tilak, ornate radiant sunburst antique-gold crown adorned with marigold & crimson floral accents, layered pearl & marigold garlands over muted saffron-crimson silk drapes, warm golden concentric halo behind head.",
+    "hand_notes": "Iconic sacred stylized posture aligned with classical Puri Jagannath iconography.",
+    "image_ref": ""
+  },
+  {
+    "name": "Shani Dev",
+    "aliases": [
+      "shani",
+      "shani dev",
+      "shanidev",
+      "shani maharaj",
+      "chhayaputra"
+    ],
+    "series": "Puranas / Navagraha",
+    "visual_spec": "Commanding cosmic judge of karma, deep midnight-navy / twilight-slate matte skin sculpted with crisp pale-gold and cool moonlight rim highlights, impartial calm piercing almond white sclera eyes, subtle horizontal ash-gold tilak, clean-shaven noble jaw, flowing midnight-dark locks and sharp dark iron-and-antique-gold crown. Deep charcoal-navy silk dhoti with gold border, sleek ceremonial iron-and-gold danda staff held vertically at right side, subtle tilted golden Saturn planetary ring woven into halo.",
+    "hand_notes": "Accurate 5-finger geometry, relaxed vertical grip on ceremonial staff.",
+    "image_ref": ""
+  },
+  {
+    "name": "Gayatri",
+    "aliases": [
+      "gayatri",
+      "maa gayatri",
+      "gayatri maa",
+      "gayatri devi",
+      "savitri"
+    ],
+    "series": "Vedas / Puranas",
+    "visual_spec": "Radiant Vedic goddess of golden light, luminous warm ivory-gold matte skin, serene symmetrical classical Indian face, soulful almond white sclera eyes with subtle golden catchlights, delicate red bindi, flowing midnight-dark wavy hair, ornate antique-gold temple crown framed by a radiant sunburst golden halo. Pristine muted ivory-crimson & antique-gold silk saree with airy flowing pallu, delicate lotus and gold jewelry.",
+    "hand_notes": "Accurate 5-finger geometry, graceful raised Abhaya mudra and lotus hold.",
+    "image_ref": ""
   }
 ]
