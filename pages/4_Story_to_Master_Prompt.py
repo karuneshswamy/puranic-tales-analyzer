@@ -205,6 +205,34 @@ if _p4_view == "🔥 Viral Playbook":
         )
         render_copy_button(_vp_pkg["beat_plan"], label="Copy Beat Map")
 
+        _vp_lines = [l.strip() for l in _vp_pkg.get("hinglish_script", "").splitlines() if l.strip()]
+        _vp_hook = _vp_lines[0] if _vp_lines else _vp_pkg.get("title", "")
+        _vp_god_raw = (_vp_pkg.get("deity", "") or "").split("(", 1)[0].strip()
+        _vp_god_slug = "".join(ch for ch in _vp_god_raw if ch.isalnum()) or "Bhakti"
+        _vp_topic = (_vp_pkg.get("topic", "") or _vp_pkg.get("title", "")).strip()
+        _vp_tags_5 = [
+            f"#{_vp_god_slug}",
+            "#MantraReels",
+            "#PuranicTales",
+            "#SanatanDharma",
+            "#BhaktiReels",
+        ]
+        _vp_seo_kw = f"{_vp_god_raw} mantra, {_vp_topic}, daily mantra, powerful Hindu mantra, Hindi bhakti reels, Puranic Tales"
+        _vp_ig_caption = (
+            f"{_vp_hook}\n\n"
+            f"Save kar lo taaki zaroorat ke waqt turant yaad aaye aur us dost ya family member ko bhejo jise iski zaroorat hai.\n"
+            f"Daily 3-Mantra Reels ke liye @puranic._tales ko follow karein.\n\n"
+            f"{' '.join(_vp_tags_5)}\n"
+            f"{_vp_seo_kw}"
+        )
+        _vp_ig_html = _vp_ig_caption.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        st.markdown(
+            '<div class="pt-report-card"><h4>4. Ready-to-Post Instagram Caption (5 #Hashtags + SEO Keywords)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.9rem;line-height:1.6;">{_vp_ig_html}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(_vp_ig_caption, label="Copy Caption & Hashtags")
+
     st.markdown("---")
     st.caption("Reference: Extracted from **Top 50 Viral Instagram Mantra Reels (`61K–3.1M likes`)** + your **48 `@puranic._tales` Reels (`140K–851K`)**.")
 
