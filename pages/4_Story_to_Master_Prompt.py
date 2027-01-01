@@ -105,11 +105,89 @@ if "p4_pending_view" in st.session_state:
 
 _p4_view = st.radio(
     "Workspace Mode",
-    ["Story → Master Prompt", "Mini Story (25–40s Viral)", "3 Mantras (25–35s Viral Mode)", "New Story (No Repeats)", "Claude 2-Chat Flow"],
+    [
+        "Story → Master Prompt",
+        "Mini Story (25–40s Viral)",
+        "3 Mantras (25–35s Viral Mode)",
+        "New Story (No Repeats)",
+        "🔥 Viral Playbook",
+        "Claude 2-Chat Flow",
+    ],
     horizontal=True,
     label_visibility="collapsed",
     key="p4_workspace_view",
 )
+
+if _p4_view == "🔥 Viral Playbook":
+    from utils.ui_theme import render_copy_button
+
+    st.caption("Extracted from **Top 50 Viral Instagram Mantra Reels (`61K–3.1M likes`)** + your **48 `@puranic._tales` Reels (`140K–851K`)**.")
+
+    st.markdown(
+        '<div class="pt-report-card"><h4>1. Your Proven Growth Formula (80 / 20 Rule)</h4>'
+        '<div style="color:#F4F4F5;font-size:0.9rem;line-height:1.65;">'
+        '• <b>80% Reels → 3 Mantras / 3 Naam Utility</b> (<i>851K Krishna • 575K Kaal Bhairav • 397K Durga • 280K Mahadev • 198K Kali • 140K Jagannath</i>)<br>'
+        '• <b>20% Reels → Stories</b> (max 1 in 5 — ONLY when tied to 1 strong Mantra/Remedy)<br>'
+        '• <b>Top-Reach Gods:</b> Kaal Bhairav, Jagannath, Krishna, Durga, Hanuman, Shiva, Rama, Narasimha, Kali, Ganesha, Lakshmi, Shani'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>2. Exact 3-Zone Poster Cover Blueprint (cover_9x16.png)</h4>'
+        '<div style="color:#F4F4F5;font-size:0.9rem;line-height:1.65;">'
+        '• <b>TOP ZONE:</b> Giant bold 2–4 word desi pain hook (<code>NAZAR LAG RAHI HAI?</code>, <code>ACHANAK DARR?</code>, <code>GUSSA SHANT</code>)<br>'
+        '• <b>CENTER ZONE:</b> Bright symmetrical glowing deity face + ornate halo (NO dark muddy shadows!)<br>'
+        '• <b>BOTTOM ZONE:</b> Giant bold <code>[GOD] KE 3 MANTRA / 3 NAAM</code> promise (missing on 1.8K flops!)<br>'
+        '• <b>Safe Crop:</b> Keep face + text inside <code>y=420–1450px</code> for Instagram grid preview'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>3. 5 Proven Top-50 Viral Hook Templates</h4>'
+        '<div style="color:#F4F4F5;font-size:0.9rem;line-height:1.65;">'
+        '1. <code>[GOD] Ji ko maante ho? Toh yeh 3 mantra yaad kar lo.</code> <i>(2.1M likes pattern)</i><br>'
+        '2. <code>Sirf 3 baar suno — [daily benefit].</code> <i>(1.2M & 670K likes pattern)</i><br>'
+        '3. <code>Ghar se nikalne se pehle yeh 3 naam zaroor bolna!</code> <i>(1M shares pattern)</i><br>'
+        '4. <code>Padha hua bhool jaate ho? Exam se pehle yeh 3 mantra.</code> <i>(138K likes / 123K shares)</i><br>'
+        '5. <code>Raat ko man shant nahi rehta? Sone se pehle [GOD] ke 3 naam.</code> <i>(851K views — YOUR #1!)</i>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>4. Break Trial Reel 1.3K Plateau Checklist</h4>'
+        '<div style="color:#F4F4F5;font-size:0.9rem;line-height:1.65;">'
+        '• <b>Skip Rate (0–3s):</b> Target <b>&lt; 40%</b> (Bright Frame 0 face + simple desi hook, NO English jargon like Panic/Overthinking)<br>'
+        '• <b>Share Rate:</b> Target <b>&gt;= 4%</b> (Use specific dost CTA: <i>"Us dost ko bhejo jiska exam aa raha hai"</i>)<br>'
+        '• <b>Save Rate:</b> Target <b>&gt;= 3%</b> (Use time-anchors: <i>sone se pehle / subah / ghar se nikalne se pehle</i>)<br>'
+        '• <b>Follow Pill:</b> <code>FOLLOW @puranic._tales • DAILY REELS</code><br>'
+        '• <b>Hashtags (2026–2027 Meta):</b> <b>5 #hashtags</b> + plain-text SEO keywords<br>'
+        '• <b>Best Posting Times:</b> Night <b>8:30–10:00 PM</b> & Morning <b>6:30–8:00 AM</b>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    _vp_ideas = (
+        "1. BURE SAPNE AA RAHE? | HANUMAN JI KE 3 NAAM | 9:00 PM\n"
+        "2. PAISA TIK NAHI RAHA? | MAA LAKSHMI KE 3 MANTRA | 7:00 AM\n"
+        "3. AKELE SAFAR KAR RAHE? | KAAL BHAIRAV KE 3 NAAM | 8:30 PM\n"
+        "4. PADHAI MEIN FOCUS NAHI? | MAA SARASWATI KE 3 MANTRA | 6:30 AM\n"
+        "5. RUKA HUA KAAM? | GANPATI JI KE 3 NAAM | 7:30 AM\n"
+        "6. DIL BHAARI LAG RAHA? | SHRI JAGANNATH KE 3 NAAM | 9:30 PM\n"
+        "7. KISI KI NAZAR LAGI? | NARASIMHA DEV KE 3 MANTRA | 8:30 PM\n"
+        "8. SUBAH UTHNE SE PEHLE | SURYA DEV KE 3 NAAM | 6:30 AM\n"
+        "9. SHANI KI SADE SAATI? | SHANI DEV KE 3 MANTRA | 8:00 PM\n"
+        "10. GHAR MEIN KALESH? | SHRI RAM KE 3 NAAM | 9:00 PM"
+    )
+    st.markdown(
+        '<div class="pt-report-card" style="margin-top:12px;"><h4>5. Next 10 Ready-to-Post High-Reach Ideas</h4>'
+        f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.86rem;line-height:1.6;">{_vp_ideas}</div></div>',
+        unsafe_allow_html=True,
+    )
+    render_copy_button(_vp_ideas, label="Copy 10 Viral Ideas")
+    st.stop()
 
 if _p4_view == "Claude 2-Chat Flow":
     from utils.ui_theme import render_copy_button
