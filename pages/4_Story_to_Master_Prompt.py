@@ -55,6 +55,7 @@ _PERSIST_KEYS = (
     "p4_generated_prompt",
     "p4_compressed_prompt",
     "p4_compressed_note",
+    "vp_package",
 )
 
 
@@ -119,9 +120,93 @@ _p4_view = st.radio(
 )
 
 if _p4_view == "🔥 Viral Playbook":
+    from analyzer.story_picker import load_done_titles, mark_story_done
+    from analyzer.three_mantras import (
+        DEITY_OPTIONS,
+        generate_three_mantra_gemini,
+        generate_three_mantra_package,
+        get_last_three_mantra_error,
+        load_used_mantras,
+        save_used_mantra,
+    )
     from utils.ui_theme import render_copy_button
 
-    st.caption("Extracted from **Top 50 Viral Instagram Mantra Reels (`61K–3.1M likes`)** + your **48 `@puranic._tales` Reels (`140K–851K`)**.")
+    st.caption("Generate **unlimited, non-repeating Reels** directly in the **Top-50 Viral (`140K–3.1M`)** format — saved permanently in `used_mantras.json`.")
+
+    vp_deity = st.selectbox("Focus God (Top-Reach Auto-Rotate)", DEITY_OPTIONS, index=0, key="vp_deity")
+    vp_gem_key = _get_gemini_key()
+
+    if st.button("🚀 Generate Viral Reel (Unlimited • No Repeat)", type="primary", use_container_width=True, key="vp_gen_btn"):
+        _vp_hist = load_used_mantras()
+        _vp_seen = set(st.session_state.get("vp_seen_combos", [])) | set(_vp_hist["combos"]) | set(load_done_titles())
+        _vp_probs = set(st.session_state.get("vp_seen_problems", [])) | set(_vp_hist["problems"])
+        _vp_gods = list(st.session_state.get("vp_used_deities", []) or _vp_hist["deities"])
+        vp_pkg_new = None
+        if vp_gem_key:
+            vp_pkg_new = generate_three_mantra_gemini(
+                "Auto (Gemini Picks Daily Problem)", "", 22, vp_gem_key,
+                deity=vp_deity, used_deities=_vp_gods, seen_combos=_vp_seen,
+                emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
+            )
+        if vp_pkg_new is None:
+            _vp_err = get_last_three_mantra_error()
+            if vp_gem_key and _vp_err:
+                st.caption(f"Gemini fallback used ({_vp_err})")
+            vp_pkg_new = generate_three_mantra_package(
+                "Auto (Gemini Picks Daily Problem)", "", 22,
+                seen_combos=_vp_seen, deity=vp_deity, used_deities=_vp_gods,
+                emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
+            )
+        _vp_seen.add(vp_pkg_new["combo_key"])
+        _vp_probs.add(vp_pkg_new.get("topic", ""))
+        if vp_pkg_new["deity"] in _vp_gods:
+            _vp_gods = []
+        _vp_gods.append(vp_pkg_new["deity"])
+        st.session_state["vp_seen_combos"] = list(_vp_seen)
+        st.session_state["vp_seen_problems"] = list(_vp_probs)
+        st.session_state["vp_used_deities"] = _vp_gods
+        st.session_state["vp_package"] = vp_pkg_new
+        save_used_mantra(vp_pkg_new["combo_key"], vp_pkg_new.get("topic", ""), vp_pkg_new.get("deity", ""))
+        _save_persisted_stories()
+
+    _vp_pkg = st.session_state.get("vp_package")
+    if _vp_pkg:
+        _vp_src = "Gemini AI" if _vp_pkg.get("source") == "gemini_ai" else "Built-in Bank"
+        _vp_hist_cnt = len(load_used_mantras()["combos"])
+        st.caption(f"Focus Deity: **{_vp_pkg.get('deity', '')}** • {_vp_pkg.get('title', '')} • _{_vp_src}_ • History saved: **{_vp_hist_cnt}** (never repeats)")
+        if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="vp_send_all"):
+            mark_story_done(_vp_pkg.get("combo_key", _vp_pkg.get("title", _vp_pkg["topic"])))
+            st.session_state["p4_story_script"] = _vp_pkg["hinglish_script"]
+            st.session_state["p4_reel_title"] = _vp_pkg.get("title", _vp_pkg["topic"])
+            st.session_state["p4_beat_plan"] = _vp_pkg["beat_plan"]
+            st.session_state["p4_include_beat_plan"] = True
+            st.session_state["p4_pending_view"] = "Story → Master Prompt"
+            _save_persisted_stories()
+            st.rerun()
+
+        st.markdown(
+            f'<div class="pt-report-card"><h4>1. Clean Script in Hinglish ({_vp_pkg["duration_sec"]}s — Top-50 Format)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{_vp_pkg["hinglish_script"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(_vp_pkg["hinglish_script"], label="Copy Hinglish Script")
+
+        st.markdown(
+            '<div class="pt-report-card"><h4>2. TTS Script + ElevenLabs v3 (Devanagari Hindi)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{_vp_pkg["tts_script_hindi"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(_vp_pkg["tts_script_hindi"], label="Copy Hindi TTS Script")
+
+        st.markdown(
+            f'<div class="pt-report-card"><h4>3. 100K+ Winner Beat Map &amp; Cover Blueprint ({_vp_pkg["duration_sec"]}s)</h4>'
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.86rem;line-height:1.55;">{_vp_pkg["beat_plan"]}</div></div>',
+            unsafe_allow_html=True,
+        )
+        render_copy_button(_vp_pkg["beat_plan"], label="Copy Beat Map")
+
+    st.markdown("---")
+    st.caption("Reference: Extracted from **Top 50 Viral Instagram Mantra Reels (`61K–3.1M likes`)** + your **48 `@puranic._tales` Reels (`140K–851K`)**.")
 
     st.markdown(
         '<div class="pt-report-card"><h4>1. Your Proven Growth Formula (80 / 20 Rule)</h4>'
