@@ -103,32 +103,68 @@ def render_kpi_card(label: str, value: str, delta: str = "", tone: str = "good")
 
 
 def render_copy_button(text: str, label: str = "Copy Report") -> None:
-    """Render a lightweight client-side Copy button matching the dark-editorial theme."""
+    """Render a reliable mobile-friendly 1-tap Copy button matching the dark-editorial theme."""
     payload = json.dumps(text)
+    safe_label = html.escape(label) if "html" in globals() else label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    btn_id = f"ptCopy_{abs(hash((label, text[:32]))) % 10_000_000}"
     components.html(
         f"""
-        <div style="margin:0;padding:0;background:transparent;">
-          <button id="ptCopyBtn"
-            style="font-family:Inter,-apple-system,sans-serif;font-size:13px;font-weight:600;
-                   padding:7px 14px;border-radius:8px;cursor:pointer;
-                   background:#10141D;color:#F5D061;
-                   border:1px solid rgba(245,208,97,0.32);transition:opacity 0.18s ease;">
-            {label}
+        <div style="margin:2px 0 10px 0;padding:0;background:transparent;">
+          <button id="{btn_id}" type="button"
+            style="width:100%;font-family:Inter,-apple-system,sans-serif;font-size:13.5px;font-weight:700;
+                   padding:10px 16px;border-radius:10px;cursor:pointer;
+                   background:#151B28;color:#F5D061;
+                   border:1px solid rgba(245,208,97,0.42);transition:all 0.16s ease;">
+            {safe_label}
           </button>
         </div>
         <script>
-          const btn = document.getElementById('ptCopyBtn');
-          btn.addEventListener('click', async () => {{
-            try {{
-              await navigator.clipboard.writeText({payload});
-              btn.textContent = 'Copied';
-              setTimeout(() => btn.textContent = {json.dumps(label)}, 1600);
-            }} catch (e) {{
-              btn.textContent = 'Copy failed';
-              setTimeout(() => btn.textContent = {json.dumps(label)}, 1600);
+          (function() {{
+            const btn = document.getElementById({json.dumps(btn_id)});
+            const txt = {payload};
+            const orig = {json.dumps(label)};
+            function fallbackCopy(val) {{
+              const ta = document.createElement('textarea');
+              ta.value = val;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.top = '-9999px';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              ta.setSelectionRange(0, val.length);
+              let ok = false;
+              try {{ ok = document.execCommand('copy'); }} catch (e) {{ ok = false; }}
+              document.body.removeChild(ta);
+              return ok;
             }}
-          }});
+            function flash(msg, bg, fg) {{
+              btn.textContent = msg;
+              btn.style.background = bg;
+              btn.style.color = fg;
+              setTimeout(() => {{
+                btn.textContent = orig;
+                btn.style.background = '#151B28';
+                btn.style.color = '#F5D061';
+              }}, 1700);
+            }}
+            btn.addEventListener('click', async () => {{
+              try {{
+                if (navigator.clipboard && window.isSecureContext) {{
+                  await navigator.clipboard.writeText(txt);
+                  flash('Copied! Ready to paste', '#1F3A2A', '#7EF0A3');
+                  return;
+                }}
+              }} catch (e) {{}}
+              if (fallbackCopy(txt)) {{
+                flash('Copied! Ready to paste', '#1F3A2A', '#7EF0A3');
+              }} else {{
+                flash('Long-press text to copy', '#3A1F24', '#FF9AA2');
+              }}
+            }});
+          }})();
         </script>
         """,
-        height=44,
+        height=54,
     )
