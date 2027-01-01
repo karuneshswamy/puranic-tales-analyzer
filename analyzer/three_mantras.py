@@ -62,6 +62,7 @@ PRESET_TOPICS: list[str] = [
 DEITY_OPTIONS: list[str] = [
     "Auto-Rotate (All Gods)",
     "Kaal Bhairav",
+    "Jagannath",
     "Krishna",
     "Durga",
     "Hanuman",
@@ -300,6 +301,16 @@ _DEITY_MANTRAS: dict[str, dict[str, object]] = {
             ("Jai Kaal Bhairav", "जय काल भैरव", "akele safar aur raat ke waqt atoot himmat deta hai", "अकेले सफ़र और रात के वक़्त अटूट हिम्मत देता है"),
         ],
     },
+    "Jagannath": {
+        "chant": "JAI JAGANNATH",
+        "chant_hi": "जय जगन्नाथ",
+        "mantras": [
+            ("Om Jagannathaya Namah", "ॐ जगन्नाथाय नमः", "akelapan aur dil ka bhaari-pan door karta hai", "अकेलापन और दिल का भारीपन दूर करता है"),
+            ("Nilachalaya Namah", "नीलाचलाय नमः", "ruke hue kaam aur bhagya mein sthirta laata hai", "रुके हुए काम और भाग्य में स्थिरता लाता है"),
+            ("Patitapavanaya Namah", "पतितपावनाय नमः", "purani galtiyon ke bojh se mann halka karta hai", "पुरानी ग़लतियों के बोझ से मन हल्का करता है"),
+            ("Jai Jagannath", "जय जगन्नाथ", "har mushkil pal mein sahara aur shaanti deta hai", "हर मुश्किल पल में सहारा और शांति देता है"),
+        ],
+    },
 }
 
 _HOOK_VARIANTS: dict[str, list[tuple[str, str, str]]] = {
@@ -373,6 +384,7 @@ _RESPECT_NAME: dict[str, tuple[str, str]] = {
     "Kuber": ("Kuber Dev", "कुबेर देव"),
     "Gayatri": ("Maa Gayatri", "माँ गायत्री"),
     "Kaal Bhairav": ("Shri Kaal Bhairav Ji", "श्री काल भैरव जी"),
+    "Jagannath": ("Shri Jagannath Ji", "श्री जगन्नाथ जी"),
 }
 
 
@@ -667,7 +679,7 @@ def generate_three_mantra_gemini(
 
     # Weight Auto-Rotate toward proven high-reach protector/sleep/peace deities
     top_reach_gods = [
-        "Kaal Bhairav", "Krishna", "Durga", "Hanuman", "Shiva",
+        "Kaal Bhairav", "Jagannath", "Krishna", "Durga", "Hanuman", "Shiva",
         "Rama", "Narasimha", "Kali", "Ganesha", "Lakshmi", "Shani",
     ]
     if deity and deity != "Auto-Rotate (All Gods)":
