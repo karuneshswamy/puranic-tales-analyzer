@@ -270,6 +270,181 @@ _VIRAL_STORY_BANK: list[dict[str, str]] = [
         ),
         "cta_word": "DIN 1",
     },
+    {
+        "title": "Jab Yamraj Bhi Hanuman Ji Ke Aage Chup Ho Gaye",
+        "deity": "Hanuman",
+        "archetype": "Moral Dilemma / Karmic Twist (2.6M–3.3M)",
+        "source_ref": "Uttara Kanda (Regional / Folk Ramayana Tradition)",
+        "hinglish_script": (
+            "Mrityu bhi Shri Ram tak nahi pahunch paayi — kyunki darwaze par Hanuman Ji khade the.\n"
+            "Jab Shri Ram ka dharti par samay poora hua, toh Kala Dev ko andar aane se darr lag raha tha.\n"
+            "Tab Shri Ram ne jaan-bujh kar apni anguthi farsh ki ek darar mein gira di aur Hanuman Ji se use laane ko kaha.\n"
+            "Hanuman Ji sookshma roop lekar Patal Lok pahunche, jahan unhe anguthiyon ka ek poora pahaad mila.\n"
+            "Vasuki Naag muskuraye — har yug mein ek Ram aate hain, unki anguthi girti hai, aur ek Hanuman use dhoondhne aate hain.\n"
+            "Ussi pal samay ne apna kaam kiya — par bhakti amar ho gayi.\n"
+            "Batao: kya yeh Ram Ji ki sabse gehri leela thi? Comment mein likhein: Jai Shri Ram!"
+        ),
+        "tts_script_hindi": (
+            "मृत्यु भी श्री राम तक नहीं पहुँच पाई — क्योंकि दरवाज़े पर हनुमान जी खड़े थे।\n"
+            "जब श्री राम का धरती पर समय पूरा हुआ, तो काल देव को अंदर आने से डर लग रहा था।\n"
+            "तब श्री राम ने जान-बूझकर अपनी अंगूठी फ़र्श की एक दरार में गिरा दी और हनुमान जी से उसे लाने को कहा।\n"
+            "हनुमान जी सूक्ष्म रूप लेकर पाताल लोक पहुँचे, जहाँ उन्हें अंगूठियों का एक पूरा पहाड़ मिला।\n"
+            "वासुकी नाग मुस्कुराए — हर युग में एक राम आते हैं, उनकी अंगूठी गिरती है, और एक हनुमान उसे ढूँढ़ने आते हैं।\n"
+            "उसी पल समय ने अपना काम किया — पर भक्ति अमर हो गई।\n"
+            "बताओ: क्या यह राम जी की सबसे गहरी लीला थी? कमेंट में लिखें: जय श्री राम!"
+        ),
+        "cta_word": "Jai Shri Ram",
+    },
+    {
+        "title": "Karna Ka Antim Sanskar Krishna Ki Hatheli Par Kyun Hua?",
+        "deity": "Krishna",
+        "archetype": "Untold 'Why' Backstory + Source (265K–1.3M)",
+        "source_ref": "Folk Mahabharata Tradition (Daanveer Karna)",
+        "hinglish_script": (
+            "Jis Karna ko poori zindagi kisi ne apnaya nahi, uski chita Bhagwan ki hatheli par kyun jali?\n"
+            "Yuddh ke baad jab Shri Krishna ne Karna se uski antim iccha poochi, toh woh bola — mujhe sirf aisi jagah jalana jahan koi paap na hua ho.\n"
+            "Bhagwan ne dharti ke kone-kone mein dekha, par aisi koi jagah nahi mili jo shuddh aur nishpaap ho.\n"
+            "Tab swayam Shri Krishna ne Karna ko apni hatheli par rakha aur uska antim sanskar karwaya.\n"
+            "Duniya ne Karna ko sirf jaat aur galti se tola, par Bhagwan ne uske daan aur dil ko dekha.\n"
+            "Jab sab aapka saath chhod dein, tab yaad rakhna — sahi insaaf upar wala karta hai.\n"
+            "Comment mein likhein: Jai Shri Krishna!"
+        ),
+        "tts_script_hindi": (
+            "जिस कर्ण को पूरी ज़िंदगी किसी ने अपनाया नहीं, उसकी चिता भगवान की हथेली पर क्यों जली?\n"
+            "युद्ध के बाद जब श्री कृष्ण ने कर्ण से उसकी अंतिम इच्छा पूछी, तो वह बोला — मुझे सिर्फ़ ऐसी जगह जलाना जहाँ कोई पाप न हुआ हो।\n"
+            "भगवान ने धरती के कोने-कोने में देखा, पर ऐसी कोई जगह नहीं मिली जो शुद्ध और निष्पाप हो।\n"
+            "तब स्वयं श्री कृष्ण ने कर्ण को अपनी हथेली पर रखा और उसका अंतिम संस्कार करवाया।\n"
+            "दुनिया ने कर्ण को सिर्फ़ जात और ग़लती से तौला, पर भगवान ने उसके दान और दिल को देखा।\n"
+            "जब सब आपका साथ छोड़ दें, तब याद रखना — सही इंसाफ़ ऊपर वाला करता है।\n"
+            "कमेंट में लिखें: जय श्री कृष्ण!"
+        ),
+        "cta_word": "Jai Shri Krishna",
+    },
+    {
+        "title": "Narasimha Avatar Ka Rahasya: Na Din Na Raat",
+        "deity": "Narasimha",
+        "archetype": "Epic Climax / 'What If' Spectacle (77K–5.7M)",
+        "source_ref": "Srimad Bhagavatam: Canto 7, Chapter 8",
+        "hinglish_script": (
+            "Hiranyakashipu ne socha — maine bhagwan se bhi bachne ka vardaan le liya!\n"
+            "Na din mein marunga na raat mein, na ghar ke andar na bahar, na insaan se na jaanwar se, na astra se na shastra se.\n"
+            "Par jab usne chhote se Prahlad se poochha — kahan hai tera Bhagwan?\n"
+            "Tab sandhya ke samay, darwaze ki dehleez par, patthar ke khambhe se swayam Shri Narasimha Dev pragat hue.\n"
+            "Aadha manushya, aadha singh — apni jangh par rakh kar, apne nakhon se unhone ahankar ka ant kar diya.\n"
+            "Yaad rakhna: jahan vishwas sacha hota hai, wahan har vardaan chhota pad jaata hai.\n"
+            "Comment mein likhein: Jai Shri Narasimha!"
+        ),
+        "tts_script_hindi": (
+            "हिरण्यकशिपु ने सोचा — मैंने भगवान से भी बचने का वरदान ले लिया!\n"
+            "न दिन में मरूँगा न रात में, न घर के अंदर न बाहर, न इंसान से न जानवर से, न अस्त्र से न शस्त्र से।\n"
+            "पर जब उसने छोटे से प्रह्लाद से पूछा — कहाँ है तेरा भगवान?\n"
+            "तब संध्या के समय, दरवाज़े की दहलीज़ पर, पत्थर के खंभे से स्वयं श्री नृसिंह देव प्रकट हुए।\n"
+            "आधा मनुष्य, आधा सिंह — अपनी जाँघ पर रख कर, अपने नाखूनों से उन्होंने अहंकार का अंत कर दिया।\n"
+            "याद रखना: जहाँ विश्वास सच्चा होता है, वहाँ हर वरदान छोटा पड़ जाता है।\n"
+            "कमेंट में लिखें: जय श्री नृसिंह!"
+        ),
+        "cta_word": "Jai Shri Narasimha",
+    },
+    {
+        "title": "Mahadev... Mera Mann Itna Ashant Kyun Hai?",
+        "deity": "Shiva",
+        "archetype": "Deity POV / Emotional Confession (58K–1.6M)",
+        "source_ref": "Shiva Purana (Vairagya & Dhyana Tradition)",
+        "hinglish_script": (
+            "Mahadev... sab kuch hone ke baad bhi mera mann itna ashant kyun hai?\n"
+            "Jab aapka dhyan bhatakta hai, tab aap sochte ho ki zindagi mein kuch kami hai.\n"
+            "Par zara Kailash par baithe Shiva ko dekho — unke paas na sona hai, na mahal, na koi shohrat.\n"
+            "Phir bhi unke chehre par poori duniya ki sabse gehri shanti hai.\n"
+            "Kyunki shanti kisi cheez ke milne se nahi, balki bewajah ki daud rokne se aati hai.\n"
+            "Aaj bas teen gehri saansein lo aur bol do — Har Har Mahadev.\n"
+            "Us insaan ko bhejo jo aaj chupchaap bahut stress utha raha hai."
+        ),
+        "tts_script_hindi": (
+            "महादेव... सब कुछ होने के बाद भी मेरा मन इतना अशांत क्यों है?\n"
+            "जब आपका ध्यान भटकता है, तब आप सोचते हो कि ज़िंदगी में कुछ कमी है।\n"
+            "पर ज़रा कैलाश पर बैठे शिव को देखो — उनके पास न सोना है, न महल, न कोई शोहरत।\n"
+            "फिर भी उनके चेहरे पर पूरी दुनिया की सबसे गहरी शांति है।\n"
+            "क्योंकि शांति किसी चीज़ के मिलने से नहीं, बल्कि बेवजह की दौड़ रोकने से आती है।\n"
+            "आज बस तीन गहरी साँसें लो और बोल दो — हर हर महादेव।\n"
+            "उस इंसान को भेजो जो आज चुपचाप बहुत तनाव उठा रहा है।"
+        ),
+        "cta_word": "Har Har Mahadev",
+    },
+    {
+        "title": "Garud Puran: Mrityu Se Pehle Aatma Ko Kya Dikhta Hai?",
+        "deity": "Vishnu",
+        "archetype": "Dark Afterlife / Garud Puran Lore (509K)",
+        "source_ref": "Garuda Purana: Preta Kalpa, Adhyaya 1",
+        "hinglish_script": (
+            "Garud Puran ke anusaar, insaan ke antim palon mein kya hota hai?\n"
+            "Antim samay mein aawaaz dheemi pad jaati hai, par kano se sunne aur yaadon ka silsila chalta rehta hai.\n"
+            "Tab insaan ko apni poori zindagi ek chhote se darpan ki tarah ek pal mein dikhai deti hai.\n"
+            "Jo log ahankar mein jeete hain unhe pachhtaawa hota hai, aur jo daya aur dharma se jeete hain unka mann shaant rehta hai.\n"
+            "Mrityu humein darane ke liye nahi, balki har din sacchai se jeene ki yaad dilane ke liye hai.\n"
+            "Isliye jo bhi pyaar aur maafi deni hai — aaj de do, kal kisne dekha.\n"
+            "Kya aapke ghar mein kabhi Garud Puran suna ya padha gaya hai? Comment mein batayein!"
+        ),
+        "tts_script_hindi": (
+            "गरुड़ पुराण के अनुसार, इंसान के अंतिम पलों में क्या होता है?\n"
+            "अंतिम समय में आवाज़ धीमी पड़ जाती है, पर कानों से सुनने और यादों का सिलसिला चलता रहता है।\n"
+            "तब इंसान को अपनी पूरी ज़िंदगी एक छोटे से दर्पण की तरह एक पल में दिखाई देती है।\n"
+            "जो लोग अहंकार में जीते हैं उन्हें पछतावा होता है, और जो दया और धर्म से जीते हैं उनका मन शांत रहता है।\n"
+            "मृत्यु हमें डराने के लिए नहीं, बल्कि हर दिन सच्चाई से जीने की याद दिलाने के लिए है।\n"
+            "इसलिए जो भी प्यार और माफ़ी देनी है — आज दे दो, कल किसने देखा।\n"
+            "क्या आपके घर में कभी गरुड़ पुराण सुना या पढ़ा गया है? कमेंट में बताइए!"
+        ),
+        "cta_word": "Om Namo Bhagavate Vasudevaya",
+    },
+    {
+        "title": "Shiva Shamshan Mein Kyun Rehte Hain? Asli Sach",
+        "deity": "Shiva",
+        "archetype": "Counter-Intuitive Philosophy / Myth-Buster (27K+)",
+        "source_ref": "Shiva Purana / Advaita Vedanta Symbolism",
+        "hinglish_script": (
+            "Jahan duniya ke liye sab kuch khatam hota hai, wahin Mahadev kyun rehte hain?\n"
+            "Hum duniya mein naam, paisa aur rishte jodte rehte hain, par sabse bade sach — anityata — se darr jaate hain.\n"
+            "Shamshan mein bhasm laga kar baithe Shiva humein yahi sikhate hain: sab kuch ek din rakh ho jaana hai.\n"
+            "Na tera gussa sthayi hai, na tera dard, na tera aaj ka darr.\n"
+            "Jab tum is sach ko sweekar kar lete ho, toh zindagi ka sabse bada bojh halka ho jaata hai.\n"
+            "Bhasm sirf rakh nahi — woh har moh se azaadi ka prateek hai.\n"
+            "Save kar lo aur comment mein likho: Har Har Mahadev!"
+        ),
+        "tts_script_hindi": (
+            "जहाँ दुनिया के लिए सब कुछ ख़त्म होता है, वहीं महादेव क्यों रहते हैं?\n"
+            "हम दुनिया में नाम, पैसा और रिश्ते जोड़ते रहते हैं, पर सबसे बड़े सच — अनित्यता — से डर जाते हैं।\n"
+            "श्मशान में भस्म लगा कर बैठे शिव हमें यही सिखाते हैं: सब कुछ एक दिन राख हो जाना है।\n"
+            "न तेरा ग़ुस्सा स्थायी है, न तेरा दर्द, न तेरा आज का डर।\n"
+            "जब तुम इस सच को स्वीकार कर लेते हो, तो ज़िंदगी का सबसे बड़ा बोझ हल्का हो जाता है।\n"
+            "भस्म सिर्फ़ राख नहीं — वह हर मोह से आज़ादी का प्रतीक है।\n"
+            "सेव कर लो और कमेंट में लिखो: हर हर महादेव!"
+        ),
+        "cta_word": "Har Har Mahadev",
+    },
+    {
+        "title": "Day 2/365 of Bhagavad Gita: Mann Ko Kaabu Kaise Karein?",
+        "deity": "Krishna",
+        "archetype": "Serialized Daily Challenge (Day X/365)",
+        "source_ref": "Bhagavad Gita: Chapter 6, Shloka 35",
+        "hinglish_script": (
+            "Day 2 of 365 — Agar aapka mann ek jagah tikta nahi, toh Shri Krishna ka yeh jawab suno.\n"
+            "Arjun ne bhi yahi puchha tha: mann hawa se zyada chanchal hai, ise kaise rokein?\n"
+            "Krishna bole — yeh sach hai ki mann chanchal hai, par do cheezon se yeh bas mein aata hai.\n"
+            "Pehla: Abhyaas — roz thoda-thoda waapas aana. Doosra: Vairagya — bekaar ki chintaon ko chhod dena.\n"
+            "Ek din mein koi yogi nahi banta, par roz 5 minute ki shanti aapka poora saal badal degi.\n"
+            "Aaj ka sankalp: jab bhi dhyan bhatke, sirf ek baar waapas saans par aao.\n"
+            "Kal Day 3 ke liye comment mein likho: DIN 2!"
+        ),
+        "tts_script_hindi": (
+            "डे 2 ऑफ़ 365 — अगर आपका मन एक जगह टिकता नहीं, तो श्री कृष्ण का यह जवाब सुनो।\n"
+            "अर्जुन ने भी यही पूछा था: मन हवा से ज़्यादा चंचल है, इसे कैसे रोकें?\n"
+            "कृष्ण बोले — यह सच है कि मन चंचल है, पर दो चीज़ों से यह बस में आता है।\n"
+            "पहला: अभ्यास — रोज़ थोड़ा-थोड़ा वापस आना। दूसरा: वैराग्य — बेकार की चिंताओं को छोड़ देना।\n"
+            "एक दिन में कोई योगी नहीं बनता, पर रोज़ 5 मिनट की शांति आपका पूरा साल बदल देगी।\n"
+            "आज का संकल्प: जब भी ध्यान भटके, सिर्फ़ एक बार वापस साँस पर आओ।\n"
+            "कल डे 3 के लिए कमेंट में लिखो: दिन 2!"
+        ),
+        "cta_word": "DIN 2",
+    },
 ]
 
 
@@ -367,10 +542,13 @@ def generate_viral_story_package(
     seen = seen_keys or set()
     chosen_arch = _pick_archetype(archetype, used_archetypes)
     candidates = [s for s in _VIRAL_STORY_BANK if s["title"] not in seen and f"story::{s['title']}" not in seen]
-    if archetype != VIRAL_ARCHETYPE_AUTO:
-        arch_cands = [s for s in candidates if s["archetype"] == archetype]
-        if arch_cands:
-            candidates = arch_cands
+    arch_cands = [s for s in candidates if s["archetype"] == chosen_arch]
+    if arch_cands:
+        candidates = arch_cands
+    elif archetype != VIRAL_ARCHETYPE_AUTO:
+        fallback_arch = [s for s in _VIRAL_STORY_BANK if s["archetype"] == archetype]
+        if fallback_arch:
+            candidates = fallback_arch
     if deity and not deity.startswith("Auto"):
         god_word = deity.split("(", 1)[0].strip().lower()
         god_cands = [s for s in candidates if god_word in s["deity"].lower()]
