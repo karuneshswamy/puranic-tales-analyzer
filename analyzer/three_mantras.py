@@ -502,6 +502,28 @@ def _pick_realtime_problem(seen_problems: set[str] | None = None) -> tuple[str, 
     return _RNG.choice(fresh if fresh else _REALTIME_PROBLEMS)
 
 
+def _get_ig_audio_suggestion(god_en: str) -> str:
+    """Return a real, popular Instagram-available devotional audio match for the deity."""
+    low = (god_en or "").lower()
+    if any(k in low for k in ("krishna", "radha", "jagannath")):
+        return "Krishna Flute Peaceful OR Achyutam Keshavam (Lofi/Flute) — search 'Krishna flute peaceful' (10–14% under VO)"
+    if any(k in low for k in ("shiva", "mahadev", "kaal bhairav", "bhairav")):
+        return "Namo Namo (Instrumental/Flute) OR Om Namah Shivaya (Deep Chant) — search 'Mahadev flute ambient' (12–15% under VO)"
+    if any(k in low for k in ("durga", "kali", "parvati")):
+        return "Aigiri Nandini (Slow/Instrumental) OR Durga Mantra Chant — search 'Aigiri Nandini lofi' (12–15% under VO)"
+    if any(k in low for k in ("hanuman",)):
+        return "Hanuman Chalisa (Lofi/Flute) OR Bajrang Baan Instrumental — search 'Hanuman Chalisa lofi' (12–15% under VO)"
+    if any(k in low for k in ("ram", "sita")):
+        return "Ram Siya Ram (Flute/Instrumental) OR Shree Ram Dhun — search 'Ram Siya Ram flute' (10–14% under VO)"
+    if any(k in low for k in ("ganesh", "ganpati")):
+        return "Deva Shree Ganesha (Instrumental/Lofi) OR Vakratunda Mahakaya — search 'Ganesh mantra lofi' (10–14% under VO)"
+    if any(k in low for k in ("vishnu", "narasimha", "dhanvantari", "lakshmi", "kuber")):
+        return "Shree Hari Stotram (Slow/Instrumental) OR Om Namo Bhagavate — search 'Vishnu flute mantra' (10–14% under VO)"
+    if any(k in low for k in ("shani", "surya")):
+        return "Om Suryaya / Shani Mantra Chant (Deep Ambient) — search 'deep temple tanpura om' (10–14% under VO)"
+    return "Tanpura + Bansuri Morning OR Gayatri Mantra (Lofi/Instrumental) — search 'peaceful mantra flute' (10–14% under VO)"
+
+
 def generate_three_mantra_package(
     topic: str,
     custom_topic: str = "",
@@ -605,9 +627,10 @@ def generate_three_mantra_package(
         f"# 100K+ Winner Mantra Beat Map — {god_en} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS | {'FAST-HOOK' if fast_hook else 'STANDARD'})\n"
         f"- Focus Deity: **`[{god.upper()}]` ONLY** — prioritize **BREATHTAKING DIVINE FACES** + **3 completely different poses, expressions, camera angles & mood color ramps** across Mantras #1/#2/#3 (NEVER reuse the same standing pose!).\n"
         f"- Audio Texture Cues (add in CapCut/IG): `0.00s` soft temple bell (`-14 dB`) | `0.00–{dur:.1f}s` Tanpura/Om ambient bed (`-24 dB`) | `{t_b2:.1f}s` / `{t_b3:.1f}s` / `{t_b4:.1f}s` airy whoosh (`-18 dB`).\n"
+        f"- 🎵 Instagram Audio Suggestion: {_get_ig_audio_suggestion(god_en)}\n"
         f"- Layout Locks: Top-safe hook `x=540px, y=240–320px` (`52–60px` bold, 1 `#F5D061` trigger word: `{hook_trigger}`) | "
         f"Crown clearance `0.85–0.90x`, `+60–70px` shift (`y>=380px`), **hide top pill on tight close-ups** | "
-        f"Lower-safe boxless captions `x=540px, y=1300–1380px` over deeper scrim (`y=1240–1500px`) | Watermark `x=895px, y=1465px`.\n"
+        f"Sleek translucent glass pill captions `x=540px, y=1350–1435px` over deeper scrim (`y=1220–1560px`) | Watermark `x=895px, y=1465px`.\n"
         f"- `0.0–0.8s` [HOOK — EXTREME *DARSHAN* FACE CLOSE-UP]: Large luminous backlit `{god_en}` face filling center stage (`0.88x`, `+65px` crown-safe), **Royal Indigo → Deep Plum** sky + rotating astrolabe halo, soulful lotus-almond eye contact (blink once), gentle breathing + hook `100%` opacity on Frame 0.\n"
         f"- `0.8–{t_b2:.1f}s` [PATTERN INTERRUPT]: Smooth subtle lean-in + golden halo pulse at **`0.8s`** (`1.06x`, slight head tilt `±2.5°`) to stop the swipe before `1.5s`.\n"
         f"- `{t_b2:.1f}–{t_b3:.1f}s` [01/03 — `{m1_en}` | SERENE *ABHAYA* BLESSING POSE]: **Mood: Sacred Forest Teal (`#0F3540 → #2E6F6D`)** over moonlit rippled water & pink-gold lotus. **Waist-up/Full-body front view**, calm compassionate half-smile, right palm raised gently into feathered `#F5D061` *Abhaya mudra* triggering expanding golden ripples.\n"
@@ -772,6 +795,7 @@ def generate_three_mantra_gemini(
             locked_beat_plan = (
                 f"# 100K+ Winner Mantra Beat Map — {god_en} (0.0–{dur:.1f}s | 1080×1920 @ 30 FPS)\n"
                 f"- Focus Deity: **`[{god.upper()}]` ONLY** — prioritize **BREATHTAKING DIVINE FACES** + **3 completely different poses, expressions, camera angles & mood color ramps**.\n"
+                f"- 🎵 Instagram Audio Suggestion: {_get_ig_audio_suggestion(god_en)}\n"
                 f"- `0.0–0.8s` [HOOK — EXTREME *DARSHAN* FACE CLOSE-UP]: Large luminous backlit `{god_en}` face (`0.85–0.90x`, `+60–70px` crown-safe, **top pill hidden**), **Royal Indigo → Deep Plum** sky + rotating astrolabe halo, direct soulful gaze & blink.\n"
                 f"- `0.8–{t_b2:.1f}s` [PATTERN INTERRUPT]: Subtle lean-in + golden halo pulse (`1.06x`, head tilt `±2.5°`).\n"
                 f"- `{t_b2:.1f}–{t_b3:.1f}s` [01/03 — SERENE *ABHAYA* BLESSING POSE]: **Mood: Sacred Forest Teal (`#0F3540 → #2E6F6D`)** over moonlit rippled water & lotus; calm front-facing face, gentle half-smile, right palm raised into feathered `#F5D061` *Abhaya mudra* + golden ripples.\n"

@@ -30,42 +30,49 @@ _ARCHETYPE_META: dict[str, dict[str, str]] = {
         "visual": "Bright 2D hand-painted/shadow-puppetry style. Top yellow torn-paper headline pill + bottom white contrast pill. Expressive close-ups.",
         "cta": "End with a moral debate question ('Batao: Sahi kiya ya galat? Comment mein likhein!').",
         "audio": "Emotional orchestral / flute tension build",
+        "ig_audio": "Hai Katha Sangram Ki (Orchestral/Instrumental) OR Krishna Flute Sad — search 'Mahabharat theme flute' (keep at 12–15% under VO)",
     },
     "Untold 'Why' Backstory + Source (265K–1.3M)": {
         "hook_rule": "Frame a lesser-known character or moment as a 'Why?' or 'Kaun tha?' mystery ('[Hero] ne [shocking choice] kyun kiya?').",
         "visual": "Moody painterly 2D or stitched-felt cutout aesthetic. Centered word-by-word gold active highlight. Grounded atmospheric depth.",
         "cta": "End with a reflective personal question + explicitly cite authentic SOURCE (Parva / Adhyaya / Kanda).",
         "audio": "Soft acoustic / reflective Indian instrumental",
+        "ig_audio": "Twin Strings - Sufiyana Sham (Instrumental) OR Bansuri Meditation — search 'Indian flute emotional' (keep at 10–14% under VO)",
     },
     "Epic Climax / 'What If' Spectacle (77K–5.7M)": {
         "hook_rule": "Open at peak drama: vow-breaking, cosmic reveal, or 'What if [Deity A] was in [Epic B]?' moment.",
         "visual": "High-contrast cinematic widescreen/vertical scale contrast. Glowing aura, macro eye-reflection shot, zero cluttered UI chrome.",
         "cta": "End with an awe-inspiring comment chant/question ('Comment mein likhein: Jai Shri [Deity]').",
         "audio": "Grand orchestral battle/devotional swell (Hai Katha Sangram Ki vibe)",
+        "ig_audio": "Hai Katha Sangram Ki (Star Plus Mahabharat) OR Aarambh Hai Prachand (Instrumental) — search 'Hai Katha Sangram Ki' (keep at 15–18% under VO)",
     },
     "Deity POV / Emotional Confession (58K–1.6M)": {
         "hook_rule": "Open in raw first-person vulnerability addressing the deity directly ('[Deity]... main [sacred truth] bhool gaya hoon.').",
         "visual": "Intimate macro close-up (tears, glowing reflection inside iris, luminous Abhay mudra). Soft ambient dusk-to-gold color arc.",
         "cta": "End with a specific-person share CTA ('Us insaan ko bhejo jise aaj is shanti ki zaroorat hai.').",
         "audio": "Slow ambient flute / soft piano",
+        "ig_audio": "Achyutam Keshavam (Slowed/Lofi Flute) OR Krishna Flute Peaceful — search 'Krishna flute lofi' (keep at 10–12% under VO)",
     },
     "Dark Afterlife / Garud Puran Lore (509K)": {
         "hook_rule": "Use a numbered forbidden/unseen lore hook ('[Granth] ke [Number] [shocking secrets]!' — e.g., 16 nagar, 9 dwar, 13th day).",
         "visual": "Dark maroon radial starburst + 2D articulated puppet figures + top pill badge ('Rochak Katha • Garud Puran') + bright gold active word.",
         "cta": "End with a tradition/family poll question ('Kya aapke ghar mein yeh hota hai? Comment mein batayein!').",
         "audio": "Deep temple drone + subtle bell echo",
+        "ig_audio": "Om Namah Shivaya (Deep Chanting/Drone) OR Shiv Tandav (Slow Ambient) — search 'temple om drone ambient' (keep at 12–15% under VO)",
     },
     "Counter-Intuitive Philosophy / Myth-Buster (27K+)": {
         "hook_rule": "Challenge a ritual everyone does blindly ('Bhagwan ko kisi cheez ki kami nahi... phir roz puja kyun?').",
         "visual": "Soft pastel devotional 2D illustration on radiant sky/lotus backdrop with top dark-gold diamond pill.",
         "cta": "End with a save reminder + follow nudge ('Save kar lo taaki jab bhi mann bhatke, yaad rahe.').",
         "audio": "Warm calm bansuri / tanpura",
+        "ig_audio": "Namo Namo (Instrumental / Flute) OR Tanpura + Bansuri Peaceful — search 'bansuri peaceful morning' (keep at 10–14% under VO)",
     },
     "Serialized Daily Challenge (Day X/365)": {
         "hook_rule": "Frame as a habit/episode anchor ('Day 1/365 of [Text]' or 'Episode 1 — [21-day Sankalp]').",
         "visual": "Minimalist editorial poster layout, crisp white/cream canvas or temple arch, calm lotus/feather peek, clean subtitle spacing.",
         "cta": "End with commitment keyword CTA ('Aaj se shuru kar rahe ho? Comment mein likho: DIN 1').",
         "audio": "Peaceful morning flute instrumental",
+        "ig_audio": "Krishna Flute Morning (Hariprasad Chaurasia style) OR Om Dhun Instrumental — search 'morning krishna flute' (keep at 10–12% under VO)",
     },
 }
 
@@ -495,10 +502,15 @@ def _build_story_beat_plan(title: str, deity: str, archetype: str, source_ref: s
     t1 = round(dur * 0.22, 1)
     t2 = round(dur * 0.55, 1)
     t3 = round(dur * 0.84, 1)
+    ig_audio = meta.get(
+        "ig_audio",
+        "Hai Katha Sangram Ki (Instrumental) OR Krishna Flute Peaceful — keep at 12–15% under VO",
+    )
     return (
         f"VIRAL STORY BEAT PLAN — {archetype} ({dur}s)\n"
         f"Visual Packaging: {meta['visual']}\n"
         f"Audio Vibe: {meta['audio']}\n"
+        f"🎵 Instagram Audio Suggestion: {ig_audio}\n"
         f"Source Credit: {source_ref}\n\n"
         f"- 0.0–1.5s [SCROLL-STOP FRAME 0]: Bright luminous focal subject ({deity}) + crisp 2-line upper hook matching '{title}' (100% opacity, full crown clearance y>=380px).\n"
         f"- 1.5–{t1}s [SET-UP]: Establish the tension/paradox with smooth push-in (1.00x→1.07x) and atmospheric cloud/mist layers.\n"
