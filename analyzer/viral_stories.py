@@ -1,0 +1,513 @@
+"""Unlimited, non-repeating Viral Storytelling Reel generator based on Top-27+ Instagram Reels study."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import random
+import re
+import time
+from typing import Any
+
+USED_VIRAL_STORIES_PATH = pathlib.Path(__file__).resolve().parent.parent / "data" / "used_viral_stories.json"
+
+VIRAL_ARCHETYPE_AUTO = "Auto (Best Viral Archetype Rotate)"
+
+VIRAL_ARCHETYPES: list[str] = [
+    VIRAL_ARCHETYPE_AUTO,
+    "Moral Dilemma / Karmic Twist (2.6M–3.3M)",
+    "Untold 'Why' Backstory + Source (265K–1.3M)",
+    "Epic Climax / 'What If' Spectacle (77K–5.7M)",
+    "Deity POV / Emotional Confession (58K–1.6M)",
+    "Dark Afterlife / Garud Puran Lore (509K)",
+    "Counter-Intuitive Philosophy / Myth-Buster (27K+)",
+    "Serialized Daily Challenge (Day X/365)",
+]
+
+_ARCHETYPE_META: dict[str, dict[str, str]] = {
+    "Moral Dilemma / Karmic Twist (2.6M–3.3M)": {
+        "hook_rule": "Open with an impossible sacrifice or binary cliffhanger ('[Deity] ne maanga [precious thing] — Diya ya Nahi?').",
+        "visual": "Bright 2D hand-painted/shadow-puppetry style. Top yellow torn-paper headline pill + bottom white contrast pill. Expressive close-ups.",
+        "cta": "End with a moral debate question ('Batao: Sahi kiya ya galat? Comment mein likhein!').",
+        "audio": "Emotional orchestral / flute tension build",
+    },
+    "Untold 'Why' Backstory + Source (265K–1.3M)": {
+        "hook_rule": "Frame a lesser-known character or moment as a 'Why?' or 'Kaun tha?' mystery ('[Hero] ne [shocking choice] kyun kiya?').",
+        "visual": "Moody painterly 2D or stitched-felt cutout aesthetic. Centered word-by-word gold active highlight. Grounded atmospheric depth.",
+        "cta": "End with a reflective personal question + explicitly cite authentic SOURCE (Parva / Adhyaya / Kanda).",
+        "audio": "Soft acoustic / reflective Indian instrumental",
+    },
+    "Epic Climax / 'What If' Spectacle (77K–5.7M)": {
+        "hook_rule": "Open at peak drama: vow-breaking, cosmic reveal, or 'What if [Deity A] was in [Epic B]?' moment.",
+        "visual": "High-contrast cinematic widescreen/vertical scale contrast. Glowing aura, macro eye-reflection shot, zero cluttered UI chrome.",
+        "cta": "End with an awe-inspiring comment chant/question ('Comment mein likhein: Jai Shri ...').",
+        "audio": "Grand orchestral battle/devotional swell (Hai Katha Sangram Ki vibe)",
+    },
+    "Deity POV / Emotional Confession (58K–1.6M)": {
+        "hook_rule": "Open in raw first-person vulnerability addressing the deity directly ('[Deity]... main [sacred truth] bhool gaya hoon.').",
+        "visual": "Intimate macro close-up (tears, glowing reflection inside iris, luminous Abhay mudra). Soft ambient dusk-to-gold color arc.",
+        "cta": "End with a specific-person share CTA ('Us insaan ko bhejo jise aaj is shanti ki zaroorat hai.').",
+        "audio": "Slow ambient flute / soft piano",
+    },
+    "Dark Afterlife / Garud Puran Lore (509K)": {
+        "hook_rule": "Use a numbered forbidden/unseen lore hook ('[Granth] ke [Number] [shocking secrets]!' — e.g., 16 nagar, 9 dwar, 13th day).",
+        "visual": "Dark maroon radial starburst + 2D articulated puppet figures + top pill badge ('Rochak Katha • Garud Puran') + bright gold active word.",
+        "cta": "End with a tradition/family poll question ('Kya aapke ghar mein yeh hota hai? Comment mein batayein!').",
+        "audio": "Deep temple drone + subtle bell echo",
+    },
+    "Counter-Intuitive Philosophy / Myth-Buster (27K+)": {
+        "hook_rule": "Challenge a ritual everyone does blindly ('Bhagwan ko kisi cheez ki kami nahi... phir roz puja kyun?').",
+        "visual": "Soft pastel devotional 2D illustration on radiant sky/lotus backdrop with top dark-gold diamond pill.",
+        "cta": "End with a save reminder + follow nudge ('Save kar lo taaki jab bhi mann bhatke, yaad rahe.').",
+        "audio": "Warm calm bansuri / tanpura",
+    },
+    "Serialized Daily Challenge (Day X/365)": {
+        "hook_rule": "Frame as a habit/episode anchor ('Day 1/365 of [Text]' or 'Episode 1 — [21-day Sankalp]').",
+        "visual": "Minimalist editorial poster layout, crisp white/cream canvas or temple arch, calm lotus/feather peek, clean subtitle spacing.",
+        "cta": "End with commitment keyword CTA ('Aaj se shuru kar rahe ho? Comment mein likho: DIN 1').",
+        "audio": "Peaceful morning flute instrumental",
+    },
+}
+
+_VIRAL_STORY_BANK: list[dict[str, str]] = [
+    {
+        "title": "Barbarik Ka Sheesh Daan: Sahi Tha Ya Galat?",
+        "deity": "Krishna",
+        "archetype": "Moral Dilemma / Karmic Twist (2.6M–3.3M)",
+        "source_ref": "Skanda Purana (Kaumarika Khanda) / Folk Mahabharata",
+        "hinglish_script": (
+            "Mahabharat yuddh se pehle Shri Krishna ne Barbarik se uska sheesh maang liya... diya ya nahi?\n"
+            "Barbarik ke paas sirf teen baan the jo ek pal mein poora yuddh khatam kar sakte the.\n"
+            "Par uska vachan tha — woh hamesha haarne wale ki taraf se ladega.\n"
+            "Agar woh kauravon ki taraf se ladta, toh dharma haar jaata.\n"
+            "Isliye yuddh rokne ke liye Shri Krishna ne Brahmin bankar uska sheesh daan maang liya.\n"
+            "Barbarik ne bina ek sawaal kiye apna sar arpit kar diya — aur aaj duniya unhe Khatu Shyam ke roop mein poojti hai.\n"
+            "Batao: Kya yeh sacrifice sahi tha? Comment mein apni raay likho!"
+        ),
+        "tts_script_hindi": (
+            "महाभारत युद्ध से पहले श्री कृष्ण ने बर्बरीक से उसका शीश माँग लिया... दिया या नहीं?\n"
+            "बर्बरीक के पास सिर्फ़ तीन बाण थे जो एक पल में पूरा युद्ध ख़त्म कर सकते थे।\n"
+            "पर उसका वचन था — वह हमेशा हारने वाले की तरफ़ से लड़ेगा।\n"
+            "अगर वह कौरवों की तरफ़ से लड़ता, तो धर्म हार जाता।\n"
+            "इसलिए युद्ध रोकने के लिए श्री कृष्ण ने ब्राह्मण बनकर उसका शीश दान माँग लिया।\n"
+            "बर्बरीक ने बिना एक सवाल किए अपना सर अर्पित कर दिया — और आज दुनिया उन्हें खाटू श्याम के रूप में पूजती है।\n"
+            "बताओ: क्या यह बलिदान सही था? कमेंट में अपनी राय लिखो!"
+        ),
+        "cta_word": "Jai Khatu Shyam",
+    },
+    {
+        "title": "Yudhishthir Ne Kutte Ke Liye Swarg Kyun Thukraya?",
+        "deity": "Yudhishthir",
+        "archetype": "Untold 'Why' Backstory + Source (265K–1.3M)",
+        "source_ref": "Mahabharata: Mahaprasthanika Parva, Book 17",
+        "hinglish_script": (
+            "Yudhishthir ne ek kutte ke liye swarg ka darwaza kyun thukra diya?\n"
+            "Himalaya ki barf mein ek-ek karke Draupadi aur chaaron bhai girte gaye.\n"
+            "Aakhir mein Yudhishthir ke saath sirf ek bejubaan kutta bacha.\n"
+            "Jab Indra Dev rath lekar aaye, unhone kaha — tum swarg aa sakte ho, par yeh kutta nahi.\n"
+            "Yudhishthir ne turant mana kar diya: jo mera saath akhiri saans tak de, use chhod kar main swarg bhi nahi lunga.\n"
+            "Tabhi woh kutta swayam Dharma Dev mein badal gaya — unhone bas Yudhishthir ki wafadari ki pariksha li thi.\n"
+            "Aapki zindagi mein woh kaun hai jo aakhir tak saath chalega? Comment mein naam ya Jai Dharma Dev likho."
+        ),
+        "tts_script_hindi": (
+            "युधिष्ठिर ने एक कुत्ते के लिए स्वर्ग का दरवाज़ा क्यों ठुकरा दिया?\n"
+            "हिमालय की बर्फ़ में एक-एक करके द्रौपदी और चारों भाई गिरते गए।\n"
+            "आख़िर में युधिष्ठिर के साथ सिर्फ़ एक बेज़ुबान कुत्ता बचा।\n"
+            "जब इंद्र देव रथ लेकर आए, उन्होंने कहा — तुम स्वर्ग आ सकते हो, पर यह कुत्ता नहीं।\n"
+            "युधिष्ठिर ने तुरंत मना कर दिया: जो मेरा साथ आख़िरी साँस तक दे, उसे छोड़ कर मैं स्वर्ग भी नहीं लूँगा।\n"
+            "तभी वह कुत्ता स्वयं धर्म देव में बदल गया — उन्होंने बस युधिष्ठिर की वफ़ादारी की परीक्षा ली थी।\n"
+            "आपकी ज़िंदगी में वह कौन है जो आख़िर तक साथ चलेगा? कमेंट में नाम या जय धर्म देव लिखो।"
+        ),
+        "cta_word": "Jai Dharma Dev",
+    },
+    {
+        "title": "Jatayu Ka Bhai Sampati: Suraj Ne Pankh Kyun Jalaye?",
+        "deity": "Rama",
+        "archetype": "Untold 'Why' Backstory + Source (265K–1.3M)",
+        "source_ref": "Valmiki Ramayana: Kishkindha Kanda, Sarga 58",
+        "hinglish_script": (
+            "Jatayu ka bhai kaun tha, jiske pankh swayam Suraj ne jala diye?\n"
+            "Jawaani mein dono bhaiyon ne Suraj tak udne ki shart lagayi.\n"
+            "Jab Jatayu Suraj ki tej garmi se jalne laga, tab bade bhai Sampati ne apne pankh phaila kar use dhaanp liya.\n"
+            "Chhota bhai bach gaya, par Sampati ke dono pankh hamesha ke liye rakh ho gaye.\n"
+            "Saalon baad, jab Sita Mata ki khoj mein vanar sena haar chuki thi, tabhi andhe-laachar Sampati ne apni tez nazron se Lanka ki disha batayi.\n"
+            "Ek sache bhai ke tyaag ne hi Shri Ram ko Sita tak pahunchaya.\n"
+            "Us bhai ya behen ko bhejo jo hamesha aapke liye dhaal ban kar khada raha!"
+        ),
+        "tts_script_hindi": (
+            "जटायु का भाई कौन था, जिसके पंख स्वयं सूरज ने जला दिए?\n"
+            "जवानी में दोनों भाइयों ने सूरज तक उड़ने की शर्त लगाई।\n"
+            "जब जटायु सूरज की तेज़ गर्मी से जलने लगा, तब बड़े भाई सम्पाती ने अपने पंख फैला कर उसे ढाँप लिया।\n"
+            "छोटा भाई बच गया, पर सम्पाती के दोनों पंख हमेशा के लिए राख हो गए।\n"
+            "सालों बाद, जब सीता माता की खोज में वानर सेना हार चुकी थी, तभी असहाय सम्पाती ने अपनी तेज़ नज़रों से लंका की दिशा बताई।\n"
+            "एक सच्चे भाई के त्याग ने ही श्री राम को सीता तक पहुँचाया।\n"
+            "उस भाई या बहन को भेजो जो हमेशा आपके लिए ढाल बन कर खड़ा रहा!"
+        ),
+        "cta_word": "Jai Shri Ram",
+    },
+    {
+        "title": "Jab Shri Krishna Ne Tod Di Apni Sabse Badi Pratigya",
+        "deity": "Krishna",
+        "archetype": "Epic Climax / 'What If' Spectacle (77K–5.7M)",
+        "source_ref": "Mahabharata: Bhishma Parva, Adhyaya 59",
+        "hinglish_script": (
+            "Shri Krishna ne apni hi kasam kyun tod di?\n"
+            "Kurukshetra ke maidan mein Krishna ne vachan liya tha — main yuddh mein shastra nahi uthaunga.\n"
+            "Par jab Bhishma Pitamah ke baanon ne Arjun ko lahu-luhan kar diya, aur Arjun ek pal ke liye hichkichaye...\n"
+            "Tab bhakt ki raksha ke liye Bhagwan ko apni pratigya yaad nahi rahi.\n"
+            "Toota hua rath ka pahiya Sudarshan Chakra ki tarah uthakar woh Bhishma ki taraf daud pade.\n"
+            "Us din Krishna ne duniya ko sikhaya — mere vachan se bhi bada mere bhakt ka bharosa hai.\n"
+            "Bhagwan par vishwas hai toh comment mein likho: Jai Shri Krishna!"
+        ),
+        "tts_script_hindi": (
+            "श्री कृष्ण ने अपनी ही क़सम क्यों तोड़ दी?\n"
+            "कुरुक्षेत्र के मैदान में कृष्ण ने वचन लिया था — मैं युद्ध में शस्त्र नहीं उठाऊँगा।\n"
+            "पर जब भीष्म पितामह के बाणों ने अर्जुन को लहूलुहान कर दिया, और अर्जुन एक पल के लिए हिचकिचाए...\n"
+            "तब भक्त की रक्षा के लिए भगवान को अपनी प्रतिज्ञा याद नहीं रही।\n"
+            "टूटा हुआ रथ का पहिया सुदर्शन चक्र की तरह उठाकर वे भीष्म की तरफ़ दौड़ पड़े।\n"
+            "उस दिन कृष्ण ने दुनिया को सिखाया — मेरे वचन से भी बड़ा मेरे भक्त का भरोसा है।\n"
+            "भगवान पर विश्वास है तो कमेंट में लिखो: जय श्री कृष्ण!"
+        ),
+        "cta_word": "Jai Shri Krishna",
+    },
+    {
+        "title": "Keshav... Main Gita Bhool Gaya Hoon",
+        "deity": "Krishna",
+        "archetype": "Deity POV / Emotional Confession (58K–1.6M)",
+        "source_ref": "Mahabharata: Ashvamedhika Parva (Anugita), Book 14",
+        "hinglish_script": (
+            "Keshav... main Gita bhool gaya hoon.\n"
+            "Yuddh khatam hone ke baad ek din Arjun ne dheemi aawaaz mein Krishna se yeh kaha.\n"
+            "Jis gyaan ke liye Bhagwan ne apna Viraat Roop dikhaya, Arjun ko laga woh shabd uske mann se phisal gaye hain.\n"
+            "Krishna muskuraye aur bole — chinta mat kar, Parth. Jab mann darr mein hota hai, tab har gyaan bhool jaata hai.\n"
+            "Zindagi mein hum bhi sab jaante hue bhi musibat ke waqt toot jaate hain.\n"
+            "Tab khud ko koso mat — bas ek pal ruk kar apni saans ko shaant karo aur phir se utho.\n"
+            "Us dost ko bhejo jo aaj sab samajhte hue bhi andar se thaka hua hai."
+        ),
+        "tts_script_hindi": (
+            "केशव... मैं गीता भूल गया हूँ।\n"
+            "युद्ध ख़त्म होने के बाद एक दिन अर्जुन ने धीमी आवाज़ में कृष्ण से यह कहा।\n"
+            "जिस ज्ञान के लिए भगवान ने अपना विराट रूप दिखाया, अर्जुन को लगा वे शब्द उसके मन से फिसल गए हैं।\n"
+            "कृष्ण मुस्कुराए और बोले — चिंता मत कर, पार्थ। जब मन डर में होता है, तब हर ज्ञान भूल जाता है।\n"
+            "ज़िंदगी में हम भी सब जानते हुए भी मुसीबत के वक़्त टूट जाते हैं।\n"
+            "तब ख़ुद को कोसो मत — बस एक पल रुक कर अपनी साँस को शांत करो और फिर से उठो।\n"
+            "उस दोस्त को भेजो जो आज सब समझते हुए भी अंदर से थका हुआ है।"
+        ),
+        "cta_word": "Radhe Radhe",
+    },
+    {
+        "title": "Marne Ke Baad Aatma Ke 16 Nagar: Garud Puran Rahasya",
+        "deity": "Vishnu",
+        "archetype": "Dark Afterlife / Garud Puran Lore (509K)",
+        "source_ref": "Garuda Purana: Preta Kalpa (Saroddhara), Adhyaya 2",
+        "hinglish_script": (
+            "Marne ke baad aatma kin 16 nagaron se guzarti hai?\n"
+            "Garud Puran ke anusaar, mrityu ke 13 din baad aatma ek saal ki lambi yatra par nikalti hai.\n"
+            "Is raaste mein uske ache aur bure karmon ka hisaab 16 alag-alag nagaron mein hota hai.\n"
+            "Sabse pehla nagar hai Yamya, jahan jhoot aur ahankar ko chhupaya nahi ja sakta.\n"
+            "Koi sona-chandi ya naam-shohrat wahan kaam nahi aata — sirf aapke daan, daya aur sacchai saath chalti hai.\n"
+            "Isliye Garud Puran darrane ke liye nahi, balki aaj ka jeevan sudharne ke liye likha gaya hai.\n"
+            "Kya aapke ghar mein masik shradh ya daan hota hai? Comment mein batayein!"
+        ),
+        "tts_script_hindi": (
+            "मरने के बाद आत्मा किन 16 नगरों से गुज़रती है?\n"
+            "गरुड़ पुराण के अनुसार, मृत्यु के 13 दिन बाद आत्मा एक साल की लंबी यात्रा पर निकलती है।\n"
+            "इस रास्ते में उसके अच्छे और बुरे कर्मों का हिसाब 16 अलग-अलग नगरों में होता है।\n"
+            "सबसे पहला नगर है याम्य, जहाँ झूठ और अहंकार को छुपाया नहीं जा सकता।\n"
+            "कोई सोना-चाँदी या नाम-शोहरत वहाँ काम नहीं आता — सिर्फ़ आपके दान, दया और सच्चाई साथ चलती है।\n"
+            "इसलिए गरुड़ पुराण डराने के लिए नहीं, बल्कि आज का जीवन सुधारने के लिए लिखा गया है।\n"
+            "क्या आपके घर में मासिक श्राद्ध या दान होता है? कमेंट में बताइए!"
+        ),
+        "cta_word": "Om Namo Narayanaya",
+    },
+    {
+        "title": "Bhagwan Ko Kisi Cheez Ki Kami Nahi... Phir Roz Puja Kyun?",
+        "deity": "Vishnu",
+        "archetype": "Counter-Intuitive Philosophy / Myth-Buster (27K+)",
+        "source_ref": "Bhagavad Gita: Chapter 9, Shloka 26",
+        "hinglish_script": (
+            "Bhagwan ko kisi cheez ki kami nahi... phir hum roz puja kyun karte hain?\n"
+            "Kya ek diya jalane se suraj ki roshni badhti hai? Nahi.\n"
+            "Kya ek phool chadhane se srishti ke maalik ameer hote hain? Bilkul nahi.\n"
+            "Asal mein Gita ke nauvein adhyaya mein Krishna kehte hain — mujhe bas ek patta, phool ya prem bhara jal chahiye.\n"
+            "Puja Bhagwan ko khush karne ke liye nahi, balki apne bikhre hue mann ko shant aur ahankar se mukt karne ke liye hoti hai.\n"
+            "Jab aap haath jodte ho, tab aap duniya ko nahi — apni chintaon ko unke hawale kar dete ho.\n"
+            "Save kar lo taaki jab bhi mann bhatke, yeh sach yaad rahe!"
+        ),
+        "tts_script_hindi": (
+            "भगवान को किसी चीज़ की कमी नहीं... फिर हम रोज़ पूजा क्यों करते हैं?\n"
+            "क्या एक दिया जलाने से सूरज की रोशनी बढ़ती है? नहीं।\n"
+            "क्या एक फूल चढ़ाने से सृष्टि के मालिक अमीर होते हैं? बिल्कुल नहीं।\n"
+            "असल में गीता के नौवें अध्याय में कृष्ण कहते हैं — मुझे बस एक पत्ता, फूल या प्रेम भरा जल चाहिए।\n"
+            "पूजा भगवान को ख़ुश करने के लिए नहीं, बल्कि अपने बिखरे हुए मन को शांत और अहंकार से मुक्त करने के लिए होती है।\n"
+            "जब आप हाथ जोड़ते हो, तब आप दुनिया को नहीं — अपनी चिंताओं को उनके हवाले कर देते हो।\n"
+            "सेव कर लो ताकि जब भी मन भटके, यह सच याद रहे!"
+        ),
+        "cta_word": "Har Har Mahadev",
+    },
+    {
+        "title": "Day 1/365 of Bhagavad Gita: Karm Par Adhikaar",
+        "deity": "Krishna",
+        "archetype": "Serialized Daily Challenge (Day X/365)",
+        "source_ref": "Bhagavad Gita: Chapter 2, Shloka 47",
+        "hinglish_script": (
+            "Day 1 of 365 — Bhagavad Gita ka ek shloka jo aapka stress khatam kar dega.\n"
+            "Karmanye vadhikaraste ma phaleshu kadachana.\n"
+            "Hum din bhar isi baat se pareshan rehte hain — mera kya hoga, log kya kahenge, result aayega ya nahi.\n"
+            "Par Shri Krishna seedha kehte hain — sirf apna aaj ka kaam poori imaandari se karo.\n"
+            "Result ke baare mein zyada sochna aapke haath mein nahi, par aapki mehnat aapke haath mein hai.\n"
+            "Aaj sirf itna sankalp lo: main result ka bojh chhod kar apne kaam par focus karunga.\n"
+            "Agar kal Day 2 dekhna chahte ho, toh comment mein likho: DIN 1!"
+        ),
+        "tts_script_hindi": (
+            "डे 1 ऑफ़ 365 — भगवद गीता का एक श्लोक जो आपका तनाव ख़त्म कर देगा।\n"
+            "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\n"
+            "हम दिन भर इसी बात से परेशान रहते हैं — मेरा क्या होगा, लोग क्या कहेंगे, रिज़ल्ट आएगा या नहीं।\n"
+            "पर श्री कृष्ण सीधा कहते हैं — सिर्फ़ अपना आज का काम पूरी ईमानदारी से करो।\n"
+            "रिज़ल्ट के बारे में ज़्यादा सोचना आपके हाथ में नहीं, पर आपकी मेहनत आपके हाथ में है।\n"
+            "आज सिर्फ़ इतना संकल्प लो: मैं रिज़ल्ट का बोझ छोड़ कर अपने काम पर फ़ोकस करूँगा।\n"
+            "अगर कल डे 2 देखना चाहते हो, तो कमेंट में लिखो: दिन 1!"
+        ),
+        "cta_word": "DIN 1",
+    },
+]
+
+
+def load_used_viral_stories() -> dict[str, list[str]]:
+    if not USED_VIRAL_STORIES_PATH.exists():
+        return {"keys": [], "titles": [], "archetypes": []}
+    try:
+        data = json.loads(USED_VIRAL_STORIES_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {
+                "keys": list(data.get("keys", [])),
+                "titles": list(data.get("titles", [])),
+                "archetypes": list(data.get("archetypes", [])),
+            }
+    except Exception:
+        pass
+    return {"keys": [], "titles": [], "archetypes": []}
+
+
+def save_used_viral_story(story_key: str, title: str = "", archetype: str = "") -> None:
+    state = load_used_viral_stories()
+    if story_key and story_key not in state["keys"]:
+        state["keys"].append(story_key)
+    if title and title not in state["titles"]:
+        state["titles"].append(title)
+    if archetype:
+        if archetype in state["archetypes"]:
+            state["archetypes"] = []
+        state["archetypes"].append(archetype)
+    state["keys"] = state["keys"][-500:]
+    state["titles"] = state["titles"][-500:]
+    state["archetypes"] = state["archetypes"][-20:]
+    USED_VIRAL_STORIES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    USED_VIRAL_STORIES_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _pick_archetype(selected: str, used_archetypes: list[str] | None = None) -> str:
+    if selected and selected != VIRAL_ARCHETYPE_AUTO and selected in _ARCHETYPE_META:
+        return selected
+    pool = [a for a in _ARCHETYPE_META if a not in (used_archetypes or [])]
+    if not pool:
+        pool = list(_ARCHETYPE_META.keys())
+    return random.choice(pool)
+
+
+def _build_story_beat_plan(title: str, deity: str, archetype: str, source_ref: str, dur: int = 38) -> str:
+    meta = _ARCHETYPE_META.get(archetype, _ARCHETYPE_META["Untold 'Why' Backstory + Source (265K–1.3M)"])
+    t1 = round(dur * 0.22, 1)
+    t2 = round(dur * 0.55, 1)
+    t3 = round(dur * 0.84, 1)
+    return (
+        f"VIRAL STORY BEAT PLAN — {archetype} ({dur}s)\n"
+        f"Visual Packaging: {meta['visual']}\n"
+        f"Audio Vibe: {meta['audio']}\n"
+        f"Source Credit: {source_ref}\n\n"
+        f"- 0.0–1.5s [SCROLL-STOP FRAME 0]: Bright luminous focal subject ({deity}) + crisp 2-line upper hook matching '{title}' (100% opacity, full crown clearance y>=380px).\n"
+        f"- 1.5–{t1}s [SET-UP]: Establish the tension/paradox with smooth push-in (1.00x→1.07x) and atmospheric cloud/mist layers.\n"
+        f"- {t1}–{t2}s [CONFLICT / TURN]: Change angle/scale every 2.5–3.5s (3/4 profile, object-only close-up, epic scale contrast). Keep captions in sleek glass pill (y=1350–1435px).\n"
+        f"- {t2}–{t3}s [CLIMAX & TRUTH]: Shift color grading to radiant amber/gold, crisp rim-light flare, key emotional reveal.\n"
+        f"- {t3}–{dur}.0s [PAYOFF & CTA]: Dim background to 0.28–0.32 opacity over 0.20s, hide running captions, show Save/Share Card + SOURCE line + archetype CTA.\n"
+        f"- CTA Rule: {meta['cta']}"
+    )
+
+
+def _build_story_ig_caption(title: str, deity: str, script: str, source_ref: str, cta_word: str) -> str:
+    lines = [l.strip() for l in (script or "").splitlines() if l.strip()]
+    hook = lines[0] if lines else title
+    if len(hook) > 120:
+        hook = hook[:117].rstrip() + "..."
+    god_slug = "".join(ch for ch in (deity or "Bhakti") if ch.isalnum()) or "Bhakti"
+    tags = [f"#{god_slug}", "#PuranicTales", "#SanatanDharma", "#IndianMythology", "#HindiStorytelling"]
+    seo = f"{deity} story · {title} · untold Puranic stories · Mahabharata Ramayana facts · Puranic Tales"
+    return (
+        f"🙏 {hook}\n\n"
+        f"📖 Source: {source_ref}\n"
+        f"📌 Save kar lo taaki yeh ansuni kahani kabhi na bhoolo\n"
+        f"📤 Us dost ya family member ko bhejo jise yeh sunni chahiye\n"
+        f"💬 Comment mein likhein: {cta_word}\n\n"
+        f"✨ Roz aisi hi ansuni Puranic kahaniyon ke liye follow karein: @puranic._tales\n"
+        f"·\n"
+        f"·\n"
+        f"{' '.join(tags)}\n"
+        f"{seo}"
+    )
+
+
+def generate_viral_story_package(
+    archetype: str = VIRAL_ARCHETYPE_AUTO,
+    deity: str = "Auto",
+    seen_keys: set[str] | None = None,
+    used_archetypes: list[str] | None = None,
+    dur: int = 38,
+) -> dict[str, str]:
+    """Offline fallback bank covering all 7 viral Instagram storytelling archetypes."""
+    seen = seen_keys or set()
+    chosen_arch = _pick_archetype(archetype, used_archetypes)
+    candidates = [s for s in _VIRAL_STORY_BANK if s["title"] not in seen and f"story::{s['title']}" not in seen]
+    if archetype != VIRAL_ARCHETYPE_AUTO:
+        arch_cands = [s for s in candidates if s["archetype"] == archetype]
+        if arch_cands:
+            candidates = arch_cands
+    if deity and not deity.startswith("Auto"):
+        god_word = deity.split("(", 1)[0].strip().lower()
+        god_cands = [s for s in candidates if god_word in s["deity"].lower()]
+        if god_cands:
+            candidates = god_cands
+    if not candidates:
+        candidates = list(_VIRAL_STORY_BANK)
+    picked = random.choice(candidates)
+    key = f"story::{picked['title']}::{int(time.time()) % 10000}" if picked["title"] in seen else f"story::{picked['title']}"
+    return {
+        "kind": "story",
+        "topic": picked["title"],
+        "deity": picked["deity"],
+        "archetype": picked["archetype"],
+        "source_ref": picked["source_ref"],
+        "combo_key": key,
+        "title": picked["title"],
+        "duration_sec": str(dur),
+        "hinglish_script": picked["hinglish_script"],
+        "tts_script_hindi": picked["tts_script_hindi"],
+        "beat_plan": _build_story_beat_plan(picked["title"], picked["deity"], picked["archetype"], picked["source_ref"], dur),
+        "ig_caption": _build_story_ig_caption(
+            picked["title"], picked["deity"], picked["hinglish_script"], picked["source_ref"], picked["cta_word"]
+        ),
+        "source": "local_preset",
+    }
+
+
+_LAST_VIRAL_STORY_ERROR: str = ""
+
+
+def get_last_viral_story_error() -> str:
+    return _LAST_VIRAL_STORY_ERROR
+
+
+def generate_viral_story_gemini(
+    api_key: str,
+    archetype: str = VIRAL_ARCHETYPE_AUTO,
+    deity: str = "Auto",
+    seen_keys: set[str] | None = None,
+    seen_titles: set[str] | None = None,
+    used_archetypes: list[str] | None = None,
+    dur: int = 38,
+    model_name: str = "gemini-2.5-flash",
+) -> dict[str, Any] | None:
+    """Generate a brand-new, unique viral Puranic storytelling Reel via Gemini AI."""
+    global _LAST_VIRAL_STORY_ERROR
+    _LAST_VIRAL_STORY_ERROR = ""
+    key = (api_key or "").strip()
+    if not key:
+        _LAST_VIRAL_STORY_ERROR = "No Gemini API key configured."
+        return None
+
+    chosen_arch = _pick_archetype(archetype, used_archetypes)
+    meta = _ARCHETYPE_META[chosen_arch]
+    god_rule = (
+        f"Focus primarily on {deity.split('(', 1)[0].strip()}."
+        if deity and not deity.startswith("Auto")
+        else "Pick ANY authentic, less-overused Puranic/Mahabharat/Ramayan/Garud Puran/Upanishad figure (NOT only Krishna/Shiva every time)."
+    )
+    banned = sorted(list((seen_titles or set())))[-30:]
+    banned_str = ", ".join(banned) if banned else "none yet"
+    nonce = random.randint(1000, 99999)
+
+    prompt = (
+        f"You are writing ONE completely UNIQUE, high-retention {dur}s viral Instagram Reel for '@puranic._tales'.\n"
+        f"Storytelling Archetype: {chosen_arch}\n"
+        f"Deity / Figure Rule: {god_rule}\n"
+        f"Random Creativity Seed: #{nonce}\n"
+        f"BANNED PREVIOUS TITLES (NEVER repeat or closely paraphrase): {banned_str}\n\n"
+        f"STRICT VIRAL RULES (from Top-27+ Instagram Reels, 58K–5.7M likes):\n"
+        f"- Hook Rule: {meta['hook_rule']}\n"
+        f"- CTA Rule: {meta['cta']}\n"
+        f"- Script Length: ~85–110 spoken words ({dur}s brisk pace, 6–8 punchy short lines, 1 line per beat).\n"
+        f"- Grounded Scripture Accuracy: Cite the real Purana/Parva/Kanda/Adhyaya in 'source_ref'. Zero made-up fake quotes.\n"
+        f"- ZERO abstract therapy lectures. Tell a real gripping moment with a twist, sacrifice, paradox, or concrete human truth.\n"
+        f"- 'hinglish_script': 100% Roman Hinglish ONLY (zero Devanagari!). Simple emotional desi tone.\n"
+        f"- 'tts_script_hindi': 100% Devanagari Hindi ONLY (zero Roman letters!) matching the exact script line-for-line, respectful deity honorifics (जी/देव/माँ), and spell '@puranic._tales' as 'पुराणिक टेल्स'.\n"
+        f"- Return ONLY valid JSON with these exact keys:\n"
+        f'{{"title": "...", "deity": "...", "source_ref": "...", "cta_word": "...", "hinglish_script": "...", "tts_script_hindi": "..."}}'
+    )
+
+    try:
+        from google import genai
+        from analyzer.story_generator import _list_available_gemini_models
+
+        client = genai.Client(api_key=key)
+        candidates: list[str] = []
+        for m_init in (model_name, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            if m_init and m_init not in candidates:
+                candidates.append(m_init)
+        try:
+            for dm in _list_available_gemini_models(client):
+                if dm not in candidates:
+                    candidates.append(dm)
+        except Exception:
+            pass
+
+        last_err = ""
+        for m_name in candidates:
+            try:
+                resp = client.models.generate_content(model=m_name, contents=prompt)
+                raw = (getattr(resp, "text", "") or "").strip()
+                if not raw:
+                    continue
+                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE | re.DOTALL).strip()
+                m_obj = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+                if not m_obj:
+                    continue
+                data = json.loads(m_obj.group(0))
+                if not (data.get("hinglish_script") and data.get("tts_script_hindi")):
+                    continue
+                title = str(data.get("title") or f"{chosen_arch} Story #{nonce}").strip()
+                deity_out = str(data.get("deity") or "Krishna").strip()
+                src_ref = str(data.get("source_ref") or "Puranic Lore").strip()
+                cta_word = str(data.get("cta_word") or f"Jai {deity_out}").strip()
+                hs = str(data["hinglish_script"]).strip()
+                ts = str(data["tts_script_hindi"]).strip()
+                return {
+                    "kind": "story",
+                    "topic": title,
+                    "deity": deity_out,
+                    "archetype": chosen_arch,
+                    "source_ref": src_ref,
+                    "combo_key": f"story::ai::{title}",
+                    "title": title,
+                    "duration_sec": str(dur),
+                    "hinglish_script": hs,
+                    "tts_script_hindi": ts,
+                    "beat_plan": _build_story_beat_plan(title, deity_out, chosen_arch, src_ref, dur),
+                    "ig_caption": _build_story_ig_caption(title, deity_out, hs, src_ref, cta_word),
+                    "source": "gemini_ai",
+                }
+            except Exception as exc:
+                last_err = str(exc).splitlines()[0][:120]
+                continue
+        _LAST_VIRAL_STORY_ERROR = last_err or "All Gemini models failed."
+    except Exception as exc:
+        _LAST_VIRAL_STORY_ERROR = str(exc).splitlines()[0][:120]
+    return None

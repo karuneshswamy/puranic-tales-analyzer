@@ -129,51 +129,127 @@ if _p4_view == "🔥 Viral Playbook":
         load_used_mantras,
         save_used_mantra,
     )
+    from analyzer.viral_stories import (
+        VIRAL_ARCHETYPES,
+        generate_viral_story_gemini,
+        generate_viral_story_package,
+        get_last_viral_story_error,
+        load_used_viral_stories,
+        save_used_viral_story,
+    )
     from utils.ui_theme import render_copy_button
 
-    st.caption("Generate **unlimited, non-repeating Reels** directly in the **Top-50 Viral (`140K–3.1M`)** format — saved permanently in `used_mantras.json`.")
+    st.caption("Choose **3 Mantras** or **Viral Story** — unlimited, non-repeating Reels modeled on our **Top-50 Mantra & Top-27 Storytelling IG study**.")
 
-    vp_deity = st.selectbox("Focus God (Top-Reach Auto-Rotate)", DEITY_OPTIONS, index=0, key="vp_deity")
+    vp_kind = st.selectbox(
+        "What do you want to generate?",
+        [
+            "3 Mantras / 3 Naam (Saveable Utility • 140K–851K)",
+            "Viral Story (Top-27 IG Archetypes • 58K–5.7M)",
+        ],
+        index=0,
+        key="vp_content_type",
+    )
     vp_gem_key = _get_gemini_key()
 
-    if st.button("🚀 Generate Viral Reel (Unlimited • No Repeat)", type="primary", use_container_width=True, key="vp_gen_btn"):
-        _vp_hist = load_used_mantras()
-        _vp_seen = set(st.session_state.get("vp_seen_combos", [])) | set(_vp_hist["combos"]) | set(load_done_titles())
-        _vp_probs = set(st.session_state.get("vp_seen_problems", [])) | set(_vp_hist["problems"])
-        _vp_gods = list(st.session_state.get("vp_used_deities", []) or _vp_hist["deities"])
-        vp_pkg_new = None
-        if vp_gem_key:
-            vp_pkg_new = generate_three_mantra_gemini(
-                "Auto (Gemini Picks Daily Problem)", "", 22, vp_gem_key,
-                deity=vp_deity, used_deities=_vp_gods, seen_combos=_vp_seen,
-                emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
-            )
-        if vp_pkg_new is None:
-            _vp_err = get_last_three_mantra_error()
-            if vp_gem_key and _vp_err:
-                st.caption(f"Gemini fallback used ({_vp_err})")
-            vp_pkg_new = generate_three_mantra_package(
-                "Auto (Gemini Picks Daily Problem)", "", 22,
-                seen_combos=_vp_seen, deity=vp_deity, used_deities=_vp_gods,
-                emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
-            )
-        _vp_seen.add(vp_pkg_new["combo_key"])
-        _vp_probs.add(vp_pkg_new.get("topic", ""))
-        if vp_pkg_new["deity"] in _vp_gods:
-            _vp_gods = []
-        _vp_gods.append(vp_pkg_new["deity"])
-        st.session_state["vp_seen_combos"] = list(_vp_seen)
-        st.session_state["vp_seen_problems"] = list(_vp_probs)
-        st.session_state["vp_used_deities"] = _vp_gods
-        st.session_state["vp_package"] = vp_pkg_new
-        save_used_mantra(vp_pkg_new["combo_key"], vp_pkg_new.get("topic", ""), vp_pkg_new.get("deity", ""))
-        _save_persisted_stories()
+    if vp_kind.startswith("Viral Story"):
+        vp_c1, vp_c2 = st.columns(2)
+        with vp_c1:
+            vp_arch = st.selectbox("Storytelling Archetype", VIRAL_ARCHETYPES, index=0, key="vp_archetype")
+        with vp_c2:
+            vp_story_deity = st.selectbox("Focus God / Figure (Optional)", DEITY_OPTIONS, index=0, key="vp_story_deity")
+        if st.button("🚀 Generate Unique Viral Story (No Repeat)", type="primary", use_container_width=True, key="vp_gen_story_btn"):
+            _vs_hist = load_used_viral_stories()
+            _vs_seen_keys = set(st.session_state.get("vp_seen_story_keys", [])) | set(_vs_hist["keys"]) | set(load_done_titles())
+            _vs_seen_titles = set(st.session_state.get("vp_seen_story_titles", [])) | set(_vs_hist["titles"])
+            _vs_used_arch = list(st.session_state.get("vp_used_archetypes", []) or _vs_hist["archetypes"])
+            vp_story_new = None
+            if vp_gem_key:
+                vp_story_new = generate_viral_story_gemini(
+                    vp_gem_key,
+                    archetype=vp_arch,
+                    deity=vp_story_deity,
+                    seen_keys=_vs_seen_keys,
+                    seen_titles=_vs_seen_titles,
+                    used_archetypes=_vs_used_arch,
+                    dur=38,
+                )
+            if vp_story_new is None:
+                _vs_err = get_last_viral_story_error()
+                if vp_gem_key and _vs_err:
+                    st.caption(f"Gemini fallback used ({_vs_err})")
+                vp_story_new = generate_viral_story_package(
+                    archetype=vp_arch,
+                    deity=vp_story_deity,
+                    seen_keys=_vs_seen_keys | _vs_seen_titles,
+                    used_archetypes=_vs_used_arch,
+                    dur=38,
+                )
+            _vs_seen_keys.add(vp_story_new["combo_key"])
+            _vs_seen_titles.add(vp_story_new["title"])
+            if vp_story_new["archetype"] in _vs_used_arch:
+                _vs_used_arch = []
+            _vs_used_arch.append(vp_story_new["archetype"])
+            st.session_state["vp_seen_story_keys"] = list(_vs_seen_keys)
+            st.session_state["vp_seen_story_titles"] = list(_vs_seen_titles)
+            st.session_state["vp_used_archetypes"] = _vs_used_arch
+            st.session_state["vp_package"] = vp_story_new
+            save_used_viral_story(vp_story_new["combo_key"], vp_story_new["title"], vp_story_new["archetype"])
+            _save_persisted_stories()
+    else:
+        vp_deity = st.selectbox("Focus God (Top-Reach Auto-Rotate)", DEITY_OPTIONS, index=0, key="vp_deity")
+        if st.button("🚀 Generate Viral Mantra Reel (Unlimited • No Repeat)", type="primary", use_container_width=True, key="vp_gen_btn"):
+            _vp_hist = load_used_mantras()
+            _vp_seen = set(st.session_state.get("vp_seen_combos", [])) | set(_vp_hist["combos"]) | set(load_done_titles())
+            _vp_probs = set(st.session_state.get("vp_seen_problems", [])) | set(_vp_hist["problems"])
+            _vp_gods = list(st.session_state.get("vp_used_deities", []) or _vp_hist["deities"])
+            vp_pkg_new = None
+            if vp_gem_key:
+                vp_pkg_new = generate_three_mantra_gemini(
+                    "Auto (Gemini Picks Daily Problem)", "", 22, vp_gem_key,
+                    deity=vp_deity, used_deities=_vp_gods, seen_combos=_vp_seen,
+                    emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
+                )
+            if vp_pkg_new is None:
+                _vp_err = get_last_three_mantra_error()
+                if vp_gem_key and _vp_err:
+                    st.caption(f"Gemini fallback used ({_vp_err})")
+                vp_pkg_new = generate_three_mantra_package(
+                    "Auto (Gemini Picks Daily Problem)", "", 22,
+                    seen_combos=_vp_seen, deity=vp_deity, used_deities=_vp_gods,
+                    emotion="Auto (Match Problem + Gemini)", fast_hook=True, seen_problems=_vp_probs,
+                )
+            vp_pkg_new["kind"] = "mantra"
+            _vp_seen.add(vp_pkg_new["combo_key"])
+            _vp_probs.add(vp_pkg_new.get("topic", ""))
+            if vp_pkg_new["deity"] in _vp_gods:
+                _vp_gods = []
+            _vp_gods.append(vp_pkg_new["deity"])
+            st.session_state["vp_seen_combos"] = list(_vp_seen)
+            st.session_state["vp_seen_problems"] = list(_vp_probs)
+            st.session_state["vp_used_deities"] = _vp_gods
+            st.session_state["vp_package"] = vp_pkg_new
+            save_used_mantra(vp_pkg_new["combo_key"], vp_pkg_new.get("topic", ""), vp_pkg_new.get("deity", ""))
+            _save_persisted_stories()
 
     _vp_pkg = st.session_state.get("vp_package")
     if _vp_pkg:
         _vp_src = "Gemini AI" if _vp_pkg.get("source") == "gemini_ai" else "Built-in Bank"
-        _vp_hist_cnt = len(load_used_mantras()["combos"])
-        st.caption(f"Focus Deity: **{_vp_pkg.get('deity', '')}** • {_vp_pkg.get('title', '')} • _{_vp_src}_ • History saved: **{_vp_hist_cnt}** (never repeats)")
+        _vp_is_story = _vp_pkg.get("kind") == "story"
+        if _vp_is_story:
+            _vp_hist_cnt = len(load_used_viral_stories()["titles"])
+            _vp_meta = (
+                f"Type: **Viral Story** • Archetype: **{_vp_pkg.get('archetype', '')}** • "
+                f"Figure: **{_vp_pkg.get('deity', '')}** • Source: _{_vp_pkg.get('source_ref', '')}_ • "
+                f"_{_vp_src}_ • Saved: **{_vp_hist_cnt}** (never repeats)"
+            )
+        else:
+            _vp_hist_cnt = len(load_used_mantras()["combos"])
+            _vp_meta = (
+                f"Type: **3 Mantras** • Focus Deity: **{_vp_pkg.get('deity', '')}** • "
+                f"{_vp_pkg.get('title', '')} • _{_vp_src}_ • History saved: **{_vp_hist_cnt}** (never repeats)"
+            )
+        st.caption(_vp_meta)
         if st.button("Send All to Story → Master Prompt", type="primary", use_container_width=True, key="vp_send_all"):
             mark_story_done(_vp_pkg.get("combo_key", _vp_pkg.get("title", _vp_pkg["topic"])))
             st.session_state["p4_story_script"] = _vp_pkg["hinglish_script"]
@@ -205,38 +281,41 @@ if _p4_view == "🔥 Viral Playbook":
         )
         render_copy_button(_vp_pkg["beat_plan"], label="Copy Beat Map")
 
-        import re as _re_vp
-        _vp_raw_script = (_vp_pkg.get("hinglish_script", "") or "").strip()
-        _vp_lines = [l.strip() for l in _vp_raw_script.splitlines() if l.strip()]
-        _vp_hook_src = _vp_lines[0] if _vp_lines else (_vp_pkg.get("title", "") or "")
-        _vp_sent_match = _re_vp.split(r"(?<=[.!?])\s+", _vp_hook_src)
-        _vp_hook = (_vp_sent_match[0] if _vp_sent_match else _vp_hook_src).strip()
-        if len(_vp_hook) > 110:
-            _vp_hook = _vp_hook[:107].rstrip() + "..."
-        _vp_god_raw = (_vp_pkg.get("deity", "") or "").split("(", 1)[0].strip()
-        _vp_god_slug = "".join(ch for ch in _vp_god_raw if ch.isalnum()) or "Bhakti"
-        _vp_topic = (_vp_pkg.get("topic", "") or _vp_pkg.get("title", "")).strip()
-        _vp_cta_m = _re_vp.search(r"comment(?:\s+mein\s+likhein|\s+karein)?\s*[:\-–]\s*([^\n.!?]+)", _vp_raw_script, _re_vp.IGNORECASE)
-        _vp_comment_cta = _vp_cta_m.group(1).strip() if _vp_cta_m else f"Jai {_vp_god_raw}"
-        _vp_tags_5 = [
-            f"#{_vp_god_slug}",
-            "#MantraReels",
-            "#PuranicTales",
-            "#SanatanDharma",
-            "#BhaktiReels",
-        ]
-        _vp_seo_kw = f"{_vp_god_raw} mantra · {_vp_topic} · daily mantra · powerful Hindi mantra · Puranic Tales"
-        _vp_ig_caption = (
-            f"🙏 {_vp_hook}\n\n"
-            f"📌 Save kar lo taaki zaroorat ke waqt turant yaad aaye\n"
-            f"📤 Us dost ya family member ko bhejo jise iski zaroorat hai\n"
-            f"💬 Comment mein likhein: {_vp_comment_cta}\n\n"
-            f"✨ Daily 3-Mantra Reels ke liye follow karein: @puranic._tales\n"
-            f"·\n"
-            f"·\n"
-            f"{' '.join(_vp_tags_5)}\n"
-            f"{_vp_seo_kw}"
-        )
+        if _vp_pkg.get("ig_caption"):
+            _vp_ig_caption = _vp_pkg["ig_caption"]
+        else:
+            import re as _re_vp
+            _vp_raw_script = (_vp_pkg.get("hinglish_script", "") or "").strip()
+            _vp_lines = [l.strip() for l in _vp_raw_script.splitlines() if l.strip()]
+            _vp_hook_src = _vp_lines[0] if _vp_lines else (_vp_pkg.get("title", "") or "")
+            _vp_sent_match = _re_vp.split(r"(?<=[.!?])\s+", _vp_hook_src)
+            _vp_hook = (_vp_sent_match[0] if _vp_sent_match else _vp_hook_src).strip()
+            if len(_vp_hook) > 110:
+                _vp_hook = _vp_hook[:107].rstrip() + "..."
+            _vp_god_raw = (_vp_pkg.get("deity", "") or "").split("(", 1)[0].strip()
+            _vp_god_slug = "".join(ch for ch in _vp_god_raw if ch.isalnum()) or "Bhakti"
+            _vp_topic = (_vp_pkg.get("topic", "") or _vp_pkg.get("title", "")).strip()
+            _vp_cta_m = _re_vp.search(r"comment(?:\s+mein\s+likhein|\s+karein)?\s*[:\-–]\s*([^\n.!?]+)", _vp_raw_script, _re_vp.IGNORECASE)
+            _vp_comment_cta = _vp_cta_m.group(1).strip() if _vp_cta_m else f"Jai {_vp_god_raw}"
+            _vp_tags_5 = [
+                f"#{_vp_god_slug}",
+                "#MantraReels",
+                "#PuranicTales",
+                "#SanatanDharma",
+                "#BhaktiReels",
+            ]
+            _vp_seo_kw = f"{_vp_god_raw} mantra · {_vp_topic} · daily mantra · powerful Hindi mantra · Puranic Tales"
+            _vp_ig_caption = (
+                f"🙏 {_vp_hook}\n\n"
+                f"📌 Save kar lo taaki zaroorat ke waqt turant yaad aaye\n"
+                f"📤 Us dost ya family member ko bhejo jise iski zaroorat hai\n"
+                f"💬 Comment mein likhein: {_vp_comment_cta}\n\n"
+                f"✨ Daily 3-Mantra Reels ke liye follow karein: @puranic._tales\n"
+                f"·\n"
+                f"·\n"
+                f"{' '.join(_vp_tags_5)}\n"
+                f"{_vp_seo_kw}"
+            )
         _vp_ig_html = _vp_ig_caption.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         st.markdown(
             '<div class="pt-report-card"><h4>4. Ready-to-Post Instagram Caption (5 #Hashtags + SEO Keywords)</h4>'
