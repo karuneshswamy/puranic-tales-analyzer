@@ -131,6 +131,7 @@ if _p4_view == "🔥 Viral Playbook":
     )
     from analyzer.viral_stories import (
         VIRAL_ARCHETYPES,
+        apply_elevenlabs_v3_tags,
         generate_viral_story_gemini,
         generate_viral_story_package,
         get_last_viral_story_error,
@@ -267,12 +268,18 @@ if _p4_view == "🔥 Viral Playbook":
         )
         render_copy_button(_vp_pkg["hinglish_script"], label="Copy Hinglish Script")
 
+        _vp_tts_tagged = apply_elevenlabs_v3_tags(
+            _vp_pkg.get("tts_script_hindi", ""),
+            kind="story" if _vp_is_story else "mantra",
+            archetype=_vp_pkg.get("archetype", ""),
+        )
+        _vp_tts_html = _vp_tts_tagged.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         st.markdown(
             '<div class="pt-report-card"><h4>2. TTS Script + ElevenLabs v3 (Devanagari Hindi)</h4>'
-            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{_vp_pkg["tts_script_hindi"]}</div></div>',
+            f'<div style="white-space:pre-wrap;color:#F4F4F5;font-size:0.93rem;line-height:1.6;">{_vp_tts_html}</div></div>',
             unsafe_allow_html=True,
         )
-        render_copy_button(_vp_pkg["tts_script_hindi"], label="Copy Hindi TTS Script")
+        render_copy_button(_vp_tts_tagged, label="Copy Hindi TTS Script")
 
         st.markdown(
             f'<div class="pt-report-card"><h4>3. 100K+ Winner Beat Map &amp; Cover Blueprint ({_vp_pkg["duration_sec"]}s)</h4>'

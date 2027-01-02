@@ -531,6 +531,78 @@ def _build_story_ig_caption(title: str, deity: str, script: str, source_ref: str
     )
 
 
+def apply_elevenlabs_v3_tags(tts_text: str, kind: str = "story", archetype: str = "") -> str:
+    """Attach expressive English [bracket] ElevenLabs v3 tags per line if not already present."""
+    raw = (tts_text or "").strip()
+    if not raw:
+        return raw
+    if re.search(r"\[[a-zA-Z ,'-]{3,32}\]", raw):
+        return raw
+
+    lines = [l.strip() for l in raw.splitlines() if l.strip()]
+    if not lines:
+        return raw
+
+    if kind == "mantra":
+        palette = [
+            "[urgent, intriguing]",
+            "[calm, reverent]",
+            "[warm, steady]",
+            "[slow, devotional]",
+            "[gentle, reassuring]",
+            "[warm, hopeful]",
+        ]
+    elif "Garud" in archetype or "Dark" in archetype:
+        palette = [
+            "[quiet, mysterious]",
+            "[slow, solemn]",
+            "[deep, steady]",
+            "[serious, reflective]",
+            "[calm, wise]",
+            "[warm, sincere]",
+        ]
+    elif "Epic" in archetype or "Moral" in archetype:
+        palette = [
+            "[urgent, dramatic]",
+            "[tense, steady]",
+            "[building, intense]",
+            "[awe-struck, powerful]",
+            "[slow, reverent]",
+            "[warm, heartfelt]",
+        ]
+    elif "POV" in archetype or "Philosophy" in archetype:
+        palette = [
+            "[soft, vulnerable]",
+            "[calm, reflective]",
+            "[gentle, understanding]",
+            "[warm, steady]",
+            "[peaceful, reassuring]",
+            "[warm, heartfelt]",
+        ]
+    else:
+        palette = [
+            "[curious, intriguing]",
+            "[calm, storytelling]",
+            "[steady, dramatic]",
+            "[slow, emotional]",
+            "[reverent, warm]",
+            "[warm, inviting]",
+        ]
+
+    tagged: list[str] = []
+    n = len(lines)
+    for i, ln in enumerate(lines):
+        if i == 0:
+            tag = palette[0]
+        elif i == n - 1:
+            tag = palette[-1]
+        else:
+            idx = 1 + min(len(palette) - 3, int((i - 1) * max(1, len(palette) - 2) / max(1, n - 2)))
+            tag = palette[idx]
+        tagged.append(f"{tag} {ln}")
+    return "\n".join(tagged)
+
+
 def generate_viral_story_package(
     archetype: str = VIRAL_ARCHETYPE_AUTO,
     deity: str = "Auto",
@@ -568,7 +640,7 @@ def generate_viral_story_package(
         "title": picked["title"],
         "duration_sec": str(dur),
         "hinglish_script": picked["hinglish_script"],
-        "tts_script_hindi": picked["tts_script_hindi"],
+        "tts_script_hindi": apply_elevenlabs_v3_tags(picked["tts_script_hindi"], kind="story", archetype=picked["archetype"]),
         "beat_plan": _build_story_beat_plan(picked["title"], picked["deity"], picked["archetype"], picked["source_ref"], dur),
         "ig_caption": _build_story_ig_caption(
             picked["title"], picked["deity"], picked["hinglish_script"], picked["source_ref"], picked["cta_word"]
@@ -626,7 +698,7 @@ def generate_viral_story_gemini(
         f"- Grounded Scripture Accuracy: Cite the real Purana/Parva/Kanda/Adhyaya in 'source_ref'. Zero made-up fake quotes.\n"
         f"- ZERO abstract therapy lectures. Tell a real gripping moment with a twist, sacrifice, paradox, or concrete human truth.\n"
         f"- 'hinglish_script': 100% Roman Hinglish ONLY (zero Devanagari!). Simple emotional desi tone.\n"
-        f"- 'tts_script_hindi': 100% Devanagari Hindi ONLY (zero Roman letters!) matching the exact script line-for-line, respectful deity honorifics (जी/देव/माँ), and spell '@puranic._tales' as 'पुराणिक टेल्स'.\n"
+        f"- 'tts_script_hindi': 100% Devanagari Hindi ONLY outside English [bracket] ElevenLabs v3 emotion tags (e.g. [urgent, intriguing], [slow, solemn], [soft, reverent], [warm, heartfelt], [calm, reassuring]). Put 1 concise [bracket] tag at the start of each line matching the emotional arc, use '...' for breathing pauses, respectful deity honorifics (जी/देव/माँ), and spell '@puranic._tales' as 'पुराणिक टेल्स'.\n"
         f"- Return ONLY valid JSON with these exact keys:\n"
         f'{{"title": "...", "deity": "...", "source_ref": "...", "cta_word": "...", "hinglish_script": "...", "tts_script_hindi": "..."}}'
     )
@@ -677,7 +749,7 @@ def generate_viral_story_gemini(
                     "title": title,
                     "duration_sec": str(dur),
                     "hinglish_script": hs,
-                    "tts_script_hindi": ts,
+                    "tts_script_hindi": apply_elevenlabs_v3_tags(ts, kind="story", archetype=chosen_arch),
                     "beat_plan": _build_story_beat_plan(title, deity_out, chosen_arch, src_ref, dur),
                     "ig_caption": _build_story_ig_caption(title, deity_out, hs, src_ref, cta_word),
                     "source": "gemini_ai",
