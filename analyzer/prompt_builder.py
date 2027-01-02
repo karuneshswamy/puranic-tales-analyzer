@@ -71,7 +71,12 @@ def detect_reel_mode(script_text: str, duration_sec: float = 0.0) -> str:
     """Strictly classify script into STORY or MANTRA/NAAM."""
     txt = (script_text or "").lower()
     is_story_opener = bool(re.search(r"\b(yeh kahani hai|kahani hai|ek baar)\b", txt))
-    has_mantra_cue = bool(re.search(r"\b(naam|mantra|namah|shlok|jaap|teen naam|3 naam|teen mantra|3 mantra|karagre|vasate)\b", txt))
+    has_mantra_cue = bool(
+        re.search(
+            r"\b(mantra|namah|shlok|jaap|stotra|chalisa|teen naam|3 naam|do naam|2 naam|paanch naam|5 naam|teen mantra|3 mantra|karagre|vasate)\b",
+            txt,
+        )
+    )
     if has_mantra_cue and not is_story_opener:
         return "MANTRA/NAAM"
     if is_story_opener or re.search(r"\b(rishi|raja)\b", txt) or duration_sec > 40.0:

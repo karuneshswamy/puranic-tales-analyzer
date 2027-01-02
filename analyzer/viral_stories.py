@@ -40,7 +40,7 @@ _ARCHETYPE_META: dict[str, dict[str, str]] = {
     "Epic Climax / 'What If' Spectacle (77K–5.7M)": {
         "hook_rule": "Open at peak drama: vow-breaking, cosmic reveal, or 'What if [Deity A] was in [Epic B]?' moment.",
         "visual": "High-contrast cinematic widescreen/vertical scale contrast. Glowing aura, macro eye-reflection shot, zero cluttered UI chrome.",
-        "cta": "End with an awe-inspiring comment chant/question ('Comment mein likhein: Jai Shri ...').",
+        "cta": "End with an awe-inspiring comment chant/question ('Comment mein likhein: Jai Shri [Deity]').",
         "audio": "Grand orchestral battle/devotional swell (Hai Katha Sangram Ki vibe)",
     },
     "Deity POV / Emotional Confession (58K–1.6M)": {

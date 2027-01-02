@@ -1110,14 +1110,16 @@
     "image_ref": ""
   },
   {
-    "id": "SHABRI",
+    "name": "Shabri",
     "aliases": [
       "shabri",
       "shabari",
       "mata shabri"
     ],
-    "epic": "Ramayana",
-    "description": "Gentle elderly forest devotee, serene wrinkled oval face, tied grey-white hair, warm muted ochre-ivory saree drape, humble folded/offering hands, carrying a small woven bamboo basket of ber fruits."
+    "series": "Ramayana",
+    "visual_spec": "Gentle elderly forest devotee, serene wrinkled oval face, tied grey-white hair, warm muted ochre-ivory saree drape, humble folded/offering hands, carrying a small woven bamboo basket of ber fruits.",
+    "hand_notes": "Accurate 5-finger geometry, humble folded/offering hands cradling bamboo basket cleanly.",
+    "image_ref": ""
   },
   {
     "name": "Kartikeya",
